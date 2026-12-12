@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learnverse — Student &amp; Parent App (v1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js" defer></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(20, 28, 52, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    body {
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b1020 55%, #060913 100%);
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .card-3d {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transform: translate3d(0, 0, 0);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+      will-change: transform;
+    }
+    .card-3d:hover {
+      transform: translate3d(0, -3px, 0);
+      box-shadow: 0 20px 36px -12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .btn-3d {
+      transform: translate3d(0, 0, 0);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .btn-3d:active {
+      transform: translate3d(0, 3px, 0);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.38);
+    }
+  </style>
+</head>
+<body class="pb-24">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center font-extrabold text-white shadow-lg">L</div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Learnverse</h1>
+          <p id="studentSubtitle" class="text-xs text-slate-400">Grade 8-A (8th Lilac) • Student &amp; Parent App</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connectionBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+          Demo Mode
+        </span>
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/70 rounded-full px-3 py-1 text-xs font-bold">
+          <span title="Streak">🔥 <span id="streakCount">5</span>d</span>
+          <span class="text-slate-600">|</span>
+          <span title="XP" class="text-sky-400">⚡ <span id="xpCount">420</span> XP</span>
+        </div>
+        <button id="authBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Sign In
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Tab Switcher -->
+    <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+      <button data-tab="student" class="tab-btn py-2.5 rounded-xl text-sm font-bold bg-sky-500 text-slate-950 shadow">
+        📚 Student
+      </button>
+      <button data-tab="studyhub" class="tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white">
+        🗂️ Study Hub
+      </button>
+      <button data-tab="parent" class="tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white">
+        🔒 Parent
+      </button>
+    </div>
+
+    <!-- ==================== STUDENT TAB ==================== -->
+    <section id="tab-student" class="space-y-4">
+      <div class="card-3d rounded-2xl p-4 flex items-center justify-between gap-3 border-indigo-500/30">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-indigo-300">📸 AI Notebook Photo Checker</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              Under Development / Coming Soon
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Solve homework in your physical notebook first, complete the quick MCQ check below, and mark done.
+          </p>
+        </div>
+        <button disabled class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-500 border border-slate-700 cursor-not-allowed">
+          Phase 2
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Today's Homework</h2>
+        <span id="hwProgress" class="text-xs font-semibold text-sky-400">0 / 0 Completed</span>
+      </div>
+      <div id="homeworkList" class="space-y-4"></div>
+
+      <div class="card-3d rounded-2xl p-4 space-y-2">
+        <h3 class="text-sm font-bold text-emerald-300">💬 Teacher Notes for You</h3>
+        <div id="studentNotesList" class="space-y-2 text-xs text-slate-300"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDY HUB TAB ==================== -->
+    <section id="tab-studyhub" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Grade 8 Study Hub + Notes &amp; Files</h2>
+        <select id="subjectFilter" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-200">
+          <option value="ALL">All Subjects</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="Science">Science</option>
+          <option value="Social Science">Social Science</option>
+        </select>
+      </div>
+      <div id="studyHubList" class="grid gap-3"></div>
+    </section>
+
+    <!-- ==================== PARENT TAB (ENTER PARENT ID -> CREATE 4-DIGIT PIN -> UNLOCK) ==================== -->
+    <section id="tab-parent" class="hidden space-y-4">
+      <!-- First-Time Parent Activation Prompt -->
+      <div id="parentSetupScreen" class="hidden card-3d rounded-2xl p-6 max-w-sm mx-auto text-center space-y-4 border-emerald-500/30">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center mx-auto text-2xl">
+          🛡️
+        </div>
+        <div>
+          <h2 class="text-lg font-bold">Activate Parent Privacy</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Step 1: Enter your Parent ID to verify, then create your 4-digit Parent PIN.
+          </p>
+        </div>
+
+        <!-- Step 1: Enter Parent ID -->
+        <form id="parentIdVerifyForm" class="space-y-3 text-left">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Parent ID</label>
+            <input id="parentIdInput" type="text" required placeholder="e.g., parent0001"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold focus:outline-none focus:border-emerald-400" />
+          </div>
+          <p id="parentIdError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+          <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">
+            Submit Parent ID
+          </button>
+        </form>
+
+        <!-- Step 2: Create 4-Digit Parent PIN -->
+        <form id="parentSetupForm" class="hidden space-y-3 text-left">
+          <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-300 font-semibold text-center">
+            ✓ Parent ID Verified
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Create 4-Digit Parent PIN</label>
+            <input id="setupPin1" type="password" inputmode="numeric" maxlength="4" required placeholder="••••"
+              class="w-full text-center tracking-[0.5em] text-xl font-extrabold bg-slate-950 border border-slate-700 rounded-xl py-2" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Confirm 4-Digit Parent PIN</label>
+            <input id="setupPin2" type="password" inputmode="numeric" maxlength="4" required placeholder="••••"
+              class="w-full text-center tracking-[0.5em] text-xl font-extrabold bg-slate-950 border border-slate-700 rounded-xl py-2" />
+          </div>
+          <p id="setupPinError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+          <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm">
+            Create 4-Digit Parent PIN
+          </button>
+        </form>
+        <p id="demoParentIdHint" class="text-[11px] text-slate-500">Demo Parent ID: <code class="text-slate-300">parent0001</code></p>
+      </div>
+
+      <!-- PIN Lock Gate (when PIN is already activated) -->
+      <div id="parentLockScreen" class="card-3d rounded-2xl p-6 max-w-sm mx-auto text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center mx-auto text-2xl">
+          🔐
+        </div>
+        <div>
+          <h2 class="text-lg font-bold">Parent PIN Required</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Enter your 4-digit Parent PIN to view private Teacher-to-Parent notes, attendance, and Blank Copy alerts.
+          </p>
+        </div>
+
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+          class="w-36 mx-auto block text-center tracking-[0.6em] text-2xl font-extrabold bg-slate-950 border border-slate-700 rounded-xl py-2.5 focus:outline-none focus:border-sky-400" />
+        <p id="pinError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+
+        <div class="grid grid-cols-3 gap-2 max-w-[220px] mx-auto">
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="1">1</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="2">2</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="3">3</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="4">4</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="5">5</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="6">6</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="7">7</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="8">8</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="9">9</button>
+          <button id="pinClear" class="btn-3d py-2.5 rounded-xl bg-slate-900 text-xs font-bold text-slate-400">Clear</button>
+          <button class="pin-key btn-3d py-2.5 rounded-xl bg-slate-800 font-bold" data-key="0">0</button>
+          <button id="pinUnlockBtn" class="btn-3d py-2.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">Unlock</button>
+        </div>
+        <p id="demoPinHint" class="text-[11px] text-slate-500">Demo mode: <button id="demoResetPinBtn" type="button" class="text-sky-400 underline">Test First-Time Activation</button></p>
+      </div>
+
+      <!-- Unlocked Parent Dashboard -->
+      <div id="parentDashboard" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">Parent Overview (Unlocked)</h2>
+          <button id="lockParentBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+            🔒 Lock Now
+          </button>
+        </div>
+
+        <div class="card-3d rounded-2xl p-4 space-y-2 border-rose-500/30">
+          <h3 class="text-sm font-bold text-rose-300">🚩 Blank Copy / Not Done Alerts</h3>
+          <div id="blankFlagsList" class="space-y-2 text-xs text-slate-300"></div>
+        </div>
+
+        <div class="card-3d rounded-2xl p-4 space-y-2">
+          <h3 class="text-sm font-bold text-sky-300">📩 Private Teacher-to-Parent Notes</h3>
+          <div id="parentNotesList" class="space-y-2 text-xs text-slate-300"></div>
+        </div>
+
+        <div class="card-3d rounded-2xl p-4 space-y-2">
+          <h3 class="text-sm font-bold text-emerald-300">📅 Recent Class Attendance</h3>
+          <div id="parentAttendanceList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sign-In Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Sign in to Learnverse</h3>
+        <button id="closeAuthModal" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <form id="authForm" class="space-y-3">
+        <input id="loginEmail" type="text" required placeholder="Student ID (e.g., rajdeepthorat0001)"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <input id="loginPassword" type="password" required placeholder="Password"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <p id="authError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+        <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm">
+          Sign In with Student ID
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      liveMode: false,
+      demoPin: "1234",
+      verifiedParentCode: "",
+      profile: {
+        id: "demo-student-1",
+        full_name: "Rajdeep Thorat",
+        student_code: "rajdeepthorat0001",
+        parent_code: "parent0001",
+        has_parent_pin: false,
+        grade: "8",
+        class_name: "Grade 8-A (8th Lilac)",
+        xp: 420,
+        streak_count: 5
+      },
+      assignments: [
+        {
+          id: "demo-hw-1",
+          subject: "Mathematics",
+          title: "Linear Equations in One Variable",
+          tasks_text: "Solve Ex 2.2 Q1–Q6 in your notebook before taking the quick check.",
+          due_date: "2026-12-12",
+          done: false,
+          study_resources: { chapter: "Ch 2: Linear Equations", note_url: "#studyhub", youtube_url: "https://www.youtube.com" },
+          mcq_questions: [
+            { id: "q1", question_text: "If 3x - 7 = 11, what is x?", options_json: ["4", "6", "5", "9"], correct_index: 1 },
+            { id: "q2", question_text: "Sum of two consecutive integers is 25. The smaller integer is:", options_json: ["11", "12", "13", "10"], correct_index: 1 }
+          ]
+        },
+        {
+          id: "demo-hw-2",
+          subject: "Science",
+          title: "Microorganisms: Friend & Foe",
+          tasks_text: "Draw the nitrogen cycle diagram in your notebook and label all 4 stages.",
+          due_date: "2026-12-12",
+          done: false,
+          study_resources: { chapter: "Ch 2: Microorganisms", note_url: "#studyhub", youtube_url: "https://www.youtube.com" },
+          mcq_questions: [
+            { id: "q3", question_text: "Which bacterium fixes atmospheric nitrogen in leguminous roots?", options_json: ["Lactobacillus", "Rhizobium", "Vibrio", "Penicillium"], correct_index: 1 }
+          ]
+        }
+      ],
+      studyResources: [
+        { subject: "Mathematics", chapter: "Ch 2: Linear Equations", note_title: "Step-by-Step Word Problem Notes", note_url: "#", youtube_url: "https://www.youtube.com" },
+        { subject: "Science", chapter: "Ch 2: Microorganisms", note_title: "Nitrogen Cycle & Vaccines Summary", note_url: "#", youtube_url: "https://www.youtube.com" },
+        { subject: "Social Science", chapter: "Ch 3: Ruling the Countryside", note_title: "Permanent Settlement Timeline", note_url: "#", youtube_url: "https://www.youtube.com" }
+      ],
+      studentNotes: [
+        { note_text: "Great neatness in yesterday's Algebra notebook! Keep it up.", created_at: "2026-12-11" }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function renderHeader() {
+      const codes = state.profile.student_code ? ` (${state.profile.student_code})` : "";
+      $("studentSubtitle").textContent = `${state.profile.full_name}${codes} • ${state.profile.class_name || "Grade 8-A"}`;
+      $("streakCount").textContent = state.profile.streak_count ?? 0;
+      $("xpCount").textContent = state.profile.xp ?? 0;
+      const badge = $("connectionBadge");
+      if (state.liveMode) {
+        badge.textContent = "Live Supabase";
+        badge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30";
+        $("authBtn").textContent = "Sign Out";
+      } else {
+        badge.textContent = "Demo Mode";
+        badge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30";
+        $("authBtn").textContent = "Sign In";
+      }
+    }
+
+    function renderParentGate() {
+      const unlocked = !$("parentDashboard").classList.contains("hidden");
+      if (unlocked) return;
+      const needsSetup = !state.profile.has_parent_pin;
+      $("parentSetupScreen").classList.toggle("hidden", !needsSetup);
+      $("parentLockScreen").classList.toggle("hidden", needsSetup);
+    }
+
+    function renderHomework() {
+      const list = $("homeworkList");
+      list.innerHTML = "";
+      const doneCount = state.assignments.filter((a) => a.done).length;
+      $("hwProgress").textContent = `${doneCount} / ${state.assignments.length} Completed`;
+
+      state.assignments.forEach((hw) => {
+        const card = document.createElement("div");
+        card.className = "card-3d rounded-2xl p-4 space-y-3";
+
+        const mcqsHtml = (hw.mcq_questions || []).map((q, qi) => `
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2">
+            <p class="text-xs font-semibold text-slate-200">${qi + 1}. ${q.question_text}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${(q.options_json || []).map((opt, oi) => `
+                <label class="flex items-center gap-2 text-xs p-2 rounded-lg border border-slate-800 hover:border-sky-500/50 cursor-pointer bg-slate-900/60">
+                  <input type="radio" name="mcq-${hw.id}-${q.id}" value="${oi}" class="accent-sky-400" ${hw.done ? "disabled" : ""} />
+                  <span>${String.fromCharCode(65 + oi)}. ${opt}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30">${hw.subject}</span>
+              <h3 class="text-base font-bold mt-1.5">${hw.title}</h3>
+              <p class="text-xs text-slate-300 mt-1">${hw.tasks_text}</p>
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">Due ${hw.due_date}</span>
+          </div>
+          ${mcqsHtml}
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button class="open-hub-btn text-xs font-semibold text-sky-300 hover:underline" data-subject="${hw.subject}">
+              📖 Open ${hw.subject} Study Hub →
+            </button>
+            <button class="mark-done-btn btn-3d px-4 py-2 rounded-xl text-xs font-extrabold ${
+              hw.done ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 cursor-default" : "bg-emerald-500 text-slate-950"
+            }" data-id="${hw.id}" ${hw.done ? "disabled" : ""}>
+              ${hw.done ? "✅ Completed (+50 XP)" : "✓ Submit Check & Mark Done"}
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.querySelectorAll(".open-hub-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("subjectFilter").value = btn.dataset.subject;
+          renderStudyHub();
+          switchTab("studyhub");
+        });
+      });
+
+      document.querySelectorAll(".mark-done-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleHomeworkSubmit(btn.dataset.id));
+      });
+    }
+
+    function renderStudyHub() {
+      const filter = $("subjectFilter").value;
+      const container = $("studyHubList");
+      container.innerHTML = "";
+      const items = state.studyResources.filter((r) => filter === "ALL" || r.subject === filter);
+
+      items.forEach((res) => {
+        const el = document.createElement("div");
+        el.className = "card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        el.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold text-sky-300">${res.subject} • ${res.chapter}</span>
+            <h3 class="text-sm font-bold mt-0.5">${res.note_title}</h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="${res.note_url || "#"}" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">📄 Notes</a>
+            <a href="${res.youtube_url || "#"}" target="_blank" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold border border-rose-400/30">▶ Video</a>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function renderStudentNotes() {
+      const el = $("studentNotesList");
+      el.innerHTML = state.studentNotes.length
+        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">${n.note_text}</div>`).join("")
+        : `<p class="text-slate-500">No teacher notes yet.</p>`;
+    }
+
+    async function handleHomeworkSubmit(hwId) {
+      const hw = state.assignments.find((a) => a.id === hwId);
+      if (!hw || hw.done) return;
+
+      let score = 0;
+      (hw.mcq_questions || []).forEach((q) => {
+        const selected = document.querySelector(`input[name="mcq-${hw.id}-${q.id}"]:checked`);
+        if (selected && Number(selected.value) === q.correct_index) score += 1;
+      });
+
+      if (state.liveMode && window.LearnverseAPI) {
+        try {
+          await window.LearnverseAPI.submitHomeworkCheck(hw.id, state.profile.id, score);
+        } catch (err) {
+          alert("Could not save submission: " + err.message);
+          return;
+        }
+      }
+
+      hw.done = true;
+      state.profile.xp += 50;
+      renderHeader();
+      renderHomework();
+    }
+
+    function handleParentIdSubmit(e) {
+      e.preventDefault();
+      $("parentIdError").textContent = "";
+      const entered = $("parentIdInput").value.trim().toLowerCase();
+      const expected = String(state.profile.parent_code || "parent0001").trim().toLowerCase();
+
+      if (!entered || (!state.liveMode && entered !== expected)) {
+        $("parentIdError").textContent = "Parent ID does not match this student account.";
+        return;
+      }
+
+      state.verifiedParentCode = entered;
+      $("parentIdVerifyForm").classList.add("hidden");
+      $("parentSetupForm").classList.remove("hidden");
+    }
+
+    async function handleParentSetup(e) {
+      e.preventDefault();
+      const p1 = $("setupPin1").value.trim();
+      const p2 = $("setupPin2").value.trim();
+      $("setupPinError").textContent = "";
+
+      if (!/^\d{4}$/.test(p1)) {
+        $("setupPinError").textContent = "PIN must be exactly 4 digits.";
+        return;
+      }
+      if (p1 !== p2) {
+        $("setupPinError").textContent = "Both PIN entries must match.";
+        return;
+      }
+
+      if (state.liveMode && window.LearnverseAPI) {
+        try {
+          const res = await window.LearnverseAPI.setupParentPin(state.profile.id, state.verifiedParentCode, p1);
+          if (!res?.activated) {
+            $("setupPinError").textContent = res?.error || "Could not activate PIN.";
+            return;
+          }
+        } catch (err) {
+          $("setupPinError").textContent = err.message || "Activation failed.";
+          return;
+        }
+      } else {
+        state.demoPin = p1;
+      }
+
+      state.profile.has_parent_pin = true;
+      $("parentIdInput").value = "";
+      $("setupPin1").value = "";
+      $("setupPin2").value = "";
+      $("parentIdVerifyForm").classList.remove("hidden");
+      $("parentSetupForm").classList.add("hidden");
+      renderParentGate();
+    }
+
+    async function unlockParentTab() {
+      const pin = $("pinInput").value.trim();
+      $("pinError").textContent = "";
+      if (!/^\d{4}$/.test(pin)) {
+        $("pinError").textContent = "Please enter a 4-digit PIN.";
+        return;
+      }
+
+      let payload;
+      if (state.liveMode && window.LearnverseAPI) {
+        try {
+          payload = await window.LearnverseAPI.verifyParentPinAndGetNotes(state.profile.id, pin);
+        } catch (err) {
+          $("pinError").textContent = err.message || "Incorrect PIN.";
+          return;
+        }
+      } else {
+        if (pin !== state.demoPin) {
+          $("pinError").textContent = `Incorrect PIN (demo PIN is ${state.demoPin}).`;
+          return;
+        }
+        payload = {
+          unlocked: true,
+          blank_flags: [{ flagged_at: "2026-12-10", assignment: { title: "Decimals Worksheet", subject: "Mathematics" } }],
+          notes: [{ note_text: "Rajdeep scored 100% on today's Linear Equations check, but missed Tuesday's copy submission.", created_at: "2026-12-11", teacher: { full_name: "Mrs. Kulkarni" } }],
+          attendance: [
+            { attendance_date: "2026-12-12", status: "present" },
+            { attendance_date: "2026-12-11", status: "present" },
+            { attendance_date: "2026-12-10", status: "absent" }
+          ]
+        };
+      }
+
+      if (!payload?.unlocked) {
+        $("pinError").textContent = payload?.error || "Incorrect PIN.";
+        return;
+      }
+
+      $("blankFlagsList").innerHTML = payload.blank_flags?.length
+        ? payload.blank_flags.map((f) => `<div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/30">${f.assignment?.subject || "Homework"}: <strong>${f.assignment?.title || "Flagged"}</strong></div>`).join("")
+        : `<p class="text-slate-500">No blank copy flags. Great job!</p>`;
+
+      $("parentNotesList").innerHTML = payload.notes?.length
+        ? payload.notes.map((n) => `<div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800"><span class="text-sky-300 font-semibold">${n.teacher?.full_name || "Teacher"}:</span> ${n.note_text}</div>`).join("")
+        : `<p class="text-slate-500">No private parent notes yet.</p>`;
+
+      $("parentAttendanceList").innerHTML = payload.attendance?.length
+        ? payload.attendance.map((a) => `
+          <div class="p-2 rounded-xl border ${a.status === "present" ? "bg-emerald-500/10 border-emerald-400/30 text-emerald-300" : "bg-rose-500/10 border-rose-400/30 text-rose-300"}">
+            ${a.attendance_date}: <strong class="uppercase">${a.status}</strong>
+          </div>`).join("")
+        : `<p class="text-slate-500">No attendance logged yet.</p>`;
+
+      $("parentSetupScreen").classList.add("hidden");
+      $("parentLockScreen").classList.add("hidden");
+      $("parentDashboard").classList.remove("hidden");
+      $("pinInput").value = "";
+    }
+
+    function switchTab(tabName) {
+      ["student", "studyhub", "parent"].forEach((t) => {
+        $(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? "tab-btn py-2.5 rounded-xl text-sm font-bold bg-sky-500 text-slate-950 shadow"
+          : "tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white";
+      });
+      if (tabName === "parent") renderParentGate();
+    }
+
+    async function tryLoadLiveProfile() {
+      if (!window.LearnverseAPI) return;
+      try {
+        const prof = await window.LearnverseAPI.getCurrentProfile();
+        if (!prof) return;
+        state.liveMode = true;
+        state.profile = prof;
+        const gradeMatch = (prof.class_name || "8").match(/\d+/);
+        const grade = gradeMatch ? gradeMatch[0] : "8";
+        const [rows, resources] = await Promise.all([
+          window.LearnverseAPI.getAssignmentsForGrade(grade),
+          window.LearnverseAPI.getStudyResources ? window.LearnverseAPI.getStudyResources(grade) : Promise.resolve(null)
+        ]);
+        if (rows) state.assignments = rows;
+        if (resources && resources.length) state.studyResources = resources;
+        renderHeader();
+        renderHomework();
+        renderStudyHub();
+        renderParentGate();
+      } catch (_) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHeader();
+      renderHomework();
+      renderStudyHub();
+      renderStudentNotes();
+      renderParentGate();
+      tryLoadLiveProfile();
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      $("subjectFilter").addEventListener("change", renderStudyHub);
+
+      $("parentIdVerifyForm").addEventListener("submit", handleParentIdSubmit);
+      $("parentSetupForm").addEventListener("submit", handleParentSetup);
+      $("demoResetPinBtn").addEventListener("click", () => {
+        state.profile.has_parent_pin = false;
+        $("parentIdVerifyForm").classList.remove("hidden");
+        $("parentSetupForm").classList.add("hidden");
+        renderParentGate();
+      });
+
+      document.querySelectorAll(".pin-key").forEach((k) => {
+        k.addEventListener("click", () => {
+          if ($("pinInput").value.length < 4) $("pinInput").value += k.dataset.key;
+        });
+      });
+      $("pinClear").addEventListener("click", () => { $("pinInput").value = ""; $("pinError").textContent = ""; });
+      $("pinUnlockBtn").addEventListener("click", unlockParentTab);
+      $("lockParentBtn").addEventListener("click", () => {
+        $("parentDashboard").classList.add("hidden");
+        renderParentGate();
+      });
+
+      $("authBtn").addEventListener("click", async () => {
+        if (state.liveMode && window.LearnverseAPI) {
+          await window.LearnverseAPI.signOut();
+          location.reload();
+        } else {
+          $("authModal").classList.remove("hidden");
+        }
+      });
+      $("closeAuthModal").addEventListener("click", () => $("authModal").classList.add("hidden"));
+      $("authForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("authError").textContent = "";
+        try {
+          await window.LearnverseAPI.signInWithEmail($("loginEmail").value.trim(), $("loginPassword").value);
+          $("authModal").classList.add("hidden");
+          await tryLoadLiveProfile();
+        } catch (err) {
+          $("authError").textContent = err.message || "Sign-in failed.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

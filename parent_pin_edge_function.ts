@@ -1,0 +1,51 @@
+// Deploy as "parent-pin". Acts only on the signed-in student's own account.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const hash = async (s: string) =>
+  Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const token = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+    const { data: { user } } = await db.auth.getUser(token);
+    if (!user) return reply({ error: "Please sign in again." }, 401);
+    const { action, pin, parent_code } = await req.json();
+    const fail = (error: string) => reply({ activated: false, unlocked: false, error });
+    if (!/^\d{4}$/.test(String(pin))) return fail("PIN must be exactly 4 digits.");
+    const { data: ok } = await db.rpc("use_pin_attempt", { sid: user.id });
+    if (!ok) return fail("Cannot verify now. Try again in 15 minutes or ask the school.");
+    const { data: s } = await db.from("parent_secrets").select("*").eq("student_id", user.id).single();
+    const pinHash = await hash(`${user.id}:${pin}`);
+
+    if (action === "setup_pin") {
+      const code = String(parent_code ?? "").trim().toLowerCase();
+      if (s.pin_hash) return fail("Parent PIN is already set.");
+      if (!s.parent_code || code !== s.parent_code.trim().toLowerCase()) return fail("Parent ID does not match.");
+      const a = await db.from("parent_secrets").update({ pin_hash: pinHash, tries: 0 }).eq("student_id", user.id);
+      const b = await db.from("profiles").update({ has_parent_pin: true }).eq("id", user.id);
+      if (a.error || b.error) return fail("Could not save the PIN.");
+      return reply({ activated: true });
+    }
+    if (s.pin_hash !== pinHash) return fail("Incorrect 4-digit Parent PIN.");
+    await db.from("parent_secrets").update({ tries: 0 }).eq("student_id", user.id);
+    const [notes, attendance, flags] = await Promise.all([
+      db.from("private_notes").select("id, note_text, created_at, teacher:profiles!private_notes_teacher_id_fkey(full_name)")
+        .eq("student_id", user.id).eq("audience", "parent").order("created_at", { ascending: false }),
+      db.from("attendance").select("attendance_date, status, class_name")
+        .eq("student_id", user.id).order("attendance_date", { ascending: false }).limit(30),
+      db.from("submissions").select("id, flagged_at, assignment:assignments(title, subject, due_date)")
+        .eq("student_id", user.id).eq("blank_copy_flagged", true),
+    ]);
+    return reply({ unlocked: true, notes: notes.data ?? [], attendance: attendance.data ?? [], blank_flags: flags.data ?? [] });
+  } catch (_) {
+    return reply({ error: "Server error." }, 500);
+  }
+});

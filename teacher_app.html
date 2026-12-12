@@ -1,0 +1,814 @@
+<!--
+  Learnverse — Verified Teacher Portal (v1)
+  Summary of UI & Functionality Updates:
+  - Added subtle, high-contrast 3D visual styling (tactile cards, layered shadows, keyboard focus rings) with visual icon cues and minimal text.
+  - Restricted Assigned Grades to signed-in teachers with checkboxes for Grade 1–Grade 10 and class sections (Lilac, Pansy, Tulip, Zinnia).
+  - Filtered homework options, textbook suggestions, and history to only the teacher's selected grade.
+  - Added in-class teacher quick fields (date picker and roll-number input) alongside Class Teacher attendance.
+  - Updated Student Control tab with Assigned Grade selector, Class dropdown (Lilac, Pansy, Tulip, Zinnia), and per-class student search.
+  - Changed sign-in button text to exactly "Sign in." without altering backend auth or data logic.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learnverse — Teacher Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js" defer></script>
+  <script src="class_teacher_attendance.js" defer></script>
+  <style>
+    :root {
+      --bg-top: #111b36;
+      --bg-bottom: #060913;
+      --card: rgba(19, 28, 52, 0.92);
+      --card-border: rgba(148, 163, 184, 0.22);
+    }
+    body {
+      background: radial-gradient(circle at 85% 5%, var(--bg-top) 0%, #0b1020 50%, var(--bg-bottom) 100%);
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .card-3d {
+      background: linear-gradient(165deg, rgba(30, 41, 72, 0.92), var(--card));
+      border: 1px solid var(--card-border);
+      box-shadow:
+        0 18px 34px -14px rgba(0, 0, 0, 0.75),
+        0 2px 0 rgba(255, 255, 255, 0.06) inset,
+        0 -3px 0 rgba(2, 6, 23, 0.6) inset;
+      transform: translate3d(0, 0, 0);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+      will-change: transform;
+    }
+    .card-3d:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow:
+        0 22px 40px -14px rgba(56, 189, 248, 0.22),
+        0 2px 0 rgba(255, 255, 255, 0.1) inset,
+        0 -3px 0 rgba(2, 6, 23, 0.65) inset;
+    }
+    .btn-3d {
+      transform: translate3d(0, 0, 0);
+      box-shadow: 0 4px 0 rgba(2, 6, 23, 0.65), 0 8px 16px -6px rgba(0, 0, 0, 0.5);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .btn-3d:active {
+      transform: translate3d(0, 3px, 0);
+      box-shadow: 0 1px 0 rgba(2, 6, 23, 0.65);
+    }
+    .pill-3d {
+      box-shadow: 0 3px 0 rgba(2, 6, 23, 0.55);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-950/85 border-b border-slate-800/90">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center font-extrabold text-slate-950 shadow-lg pill-3d">
+          T
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Learnverse Teacher</h1>
+          <p id="teacherSubtitle" class="text-xs text-slate-400">Not signed in</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connectionBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+          Signed Out
+        </span>
+        <button id="authBtn" class="btn-3d text-xs font-bold px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950">
+          Sign in.
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Tab Switcher -->
+    <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-900/95 border border-slate-800 shadow-lg">
+      <button data-tab="homework" class="tab-btn py-2.5 rounded-xl text-sm font-bold bg-emerald-400 text-slate-950 pill-3d">
+        📝 Homework
+      </button>
+      <button data-tab="students" class="tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white">
+        🎓 Student Control
+      </button>
+      <button data-tab="classteacher" id="classTeacherTabBtn" class="tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white">
+        📋 In-Class
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: HOMEWORK & ASSIGNED GRADES ==================== -->
+    <section id="tab-homework" class="space-y-5">
+      <!-- Sign-in Gate for Assigned Grades -->
+      <div id="assignedGradesLocked" class="card-3d rounded-2xl p-5 flex items-center justify-between gap-4 border-amber-500/30">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl" aria-hidden="true">🔐</span>
+          <div>
+            <h2 class="text-sm font-bold text-amber-300">Assigned Grades</h2>
+            <p class="text-xs text-slate-400">Sign in to select your assigned grades and upload homework.</p>
+          </div>
+        </div>
+        <button id="openSignInFromCard" type="button" class="btn-3d px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold shrink-0">
+          Sign in.
+        </button>
+      </div>
+
+      <!-- Assigned Grades (Visible ONLY after sign-in) -->
+      <div id="assignedGradesSection" class="hidden card-3d rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg" aria-hidden="true">🏫</span>
+            <h2 class="text-sm font-bold text-slate-100">Assigned Grades</h2>
+          </div>
+          <span id="selectedGradeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            Grade 8
+          </span>
+        </div>
+
+        <!-- Checkboxes for all grades -->
+        <div id="gradeCheckboxes" class="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-label="Select assigned grades"></div>
+
+        <!-- Active Grade Filter Pills (shows only checked grades) -->
+        <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400">Active View:</span>
+          <div id="activeGradePills" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Grade-Filtered Options & Form (Visible ONLY when signed in & a grade is selected) -->
+      <div id="gradeWorkspace" class="hidden space-y-5">
+        <!-- Quick Suggestions -->
+        <div class="card-3d rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">📚 Quick Suggestions</h3>
+            <span id="selectedGradeLabel" class="text-xs font-bold text-emerald-300">Grade 8</span>
+          </div>
+          <div id="suggestionsList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Homework + 4-Option MCQ Builder Form -->
+        <form id="homeworkForm" class="card-3d rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <span aria-hidden="true">🚀</span>
+            <span>Assign Homework</span>
+          </h3>
+
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label for="hwClassSection" class="block text-xs text-slate-400 mb-1">Class</label>
+              <select id="hwClassSection" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+                <option value="Lilac">Lilac</option>
+                <option value="Pansy">Pansy</option>
+                <option value="Tulip">Tulip</option>
+                <option value="Zinnia">Zinnia</option>
+              </select>
+            </div>
+            <div>
+              <label for="hwSubject" class="block text-xs text-slate-400 mb-1">Subject</label>
+              <input id="hwSubject" type="text" required value="Mathematics"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label for="hwDueDate" class="block text-xs text-slate-400 mb-1">Due Date</label>
+              <input id="hwDueDate" type="date" required value="2026-12-13"
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="hwTitle" class="block text-xs text-slate-400 mb-1">Title</label>
+            <input id="hwTitle" type="text" required placeholder="e.g., Linear Equations — Ex 2.2"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+
+          <div>
+            <label for="hwTasks" class="block text-xs text-slate-400 mb-1">Notebook Instructions</label>
+            <textarea id="hwTasks" rows="2" required placeholder="Solve Q1–Q6 in notebook..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm"></textarea>
+          </div>
+
+          <!-- Dynamic 4-Option MCQ Builder -->
+          <div class="space-y-3 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">4-Option MCQs</h4>
+              <button type="button" id="addMcqBtn" class="btn-3d text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+                + Add MCQ
+              </button>
+            </div>
+            <div id="mcqBuilderList" class="space-y-3"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <p id="publishStatus" class="text-xs text-emerald-300"></p>
+            <button type="submit" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">
+              Publish Homework
+            </button>
+          </div>
+        </form>
+
+        <!-- Homework History Table -->
+        <div class="card-3d rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold text-slate-200">History</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Class</th>
+                  <th class="py-2 pr-3">Subject</th>
+                  <th class="py-2 pr-3">Title</th>
+                  <th class="py-2 pr-3">MCQs</th>
+                  <th class="py-2">Due</th>
+                </tr>
+              </thead>
+              <tbody id="hwHistoryBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STUDENT CONTROL ==================== -->
+    <section id="tab-students" class="hidden space-y-4">
+      <div class="card-3d rounded-2xl p-4 space-y-3">
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div>
+            <label for="scGradeSelect" class="block text-xs font-bold text-sky-300 mb-1">1. Assigned Grade</label>
+            <select id="scGradeSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm"></select>
+          </div>
+          <div>
+            <label for="scClassSelect" class="block text-xs font-bold text-sky-300 mb-1">2. Class</label>
+            <select id="scClassSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+              <option value="Lilac">Lilac</option>
+              <option value="Pansy">Pansy</option>
+              <option value="Tulip">Tulip</option>
+              <option value="Zinnia">Zinnia</option>
+            </select>
+          </div>
+          <div>
+            <label for="studentSearchInput" class="block text-xs font-bold text-sky-300 mb-1">3. Search Student</label>
+            <div class="flex gap-2">
+              <input id="studentSearchInput" type="search" placeholder="Name or roll #..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+              <button type="button" id="clearSearchBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="studentProfilesList" class="grid gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: IN-CLASS TEACHER ==================== -->
+    <section id="tab-classteacher" class="hidden space-y-4">
+      <!-- Quick In-Class Date & Roll Number Bar -->
+      <div class="card-3d rounded-2xl p-4 grid sm:grid-cols-3 gap-3 items-end">
+        <div>
+          <label for="inClassDate" class="block text-xs font-bold text-amber-300 mb-1">📅 Date</label>
+          <input id="inClassDate" type="date" value="2026-12-12"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label for="inClassRollInput" class="block text-xs font-bold text-amber-300 mb-1">🔢 Quick Roll Number</label>
+          <input id="inClassRollInput" type="number" min="1" placeholder="e.g., 1"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button id="inClassJumpBtn" type="button" class="btn-3d py-2 px-4 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">
+          Highlight Roll #
+        </button>
+      </div>
+
+      <div id="classTeacherMount" class="card-3d rounded-2xl p-5 text-sm text-slate-300">
+        <p class="font-bold text-amber-300">In-Class Attendance</p>
+        <p class="text-xs text-slate-400 mt-1">
+          Loading <code class="text-slate-200">class_teacher_attendance.js</code>...
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sign-In Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Teacher Sign In</h3>
+        <button id="closeAuthModal" class="text-slate-400 hover:text-white text-sm" aria-label="Close">✕</button>
+      </div>
+      <form id="authForm" class="space-y-3">
+        <input id="loginEmail" type="email" required placeholder="teacher1@learnverse.school"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <input id="loginPassword" type="password" required placeholder="Password"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <p id="authError" class="text-xs text-rose-400 min-h-[1rem]"></p>
+        <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">Sign in.</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Private Note Modal -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d rounded-2xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="noteModalTitle" class="text-base font-bold">Private Note</h3>
+        <button id="closeNoteModal" class="text-slate-400 hover:text-white text-sm" aria-label="Close">✕</button>
+      </div>
+      <form id="noteForm" class="space-y-3">
+        <select id="noteAudience" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+          <option value="parent">🔒 Teacher-to-Parent (PIN-Locked)</option>
+          <option value="student">💬 Teacher-to-Student</option>
+        </select>
+        <textarea id="noteText" rows="3" required placeholder="Write note..."
+          class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm"></textarea>
+        <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm">
+          Send Note
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ALL_GRADES = ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10"];
+    const CLASS_SECTIONS = ["Lilac", "Pansy", "Tulip", "Zinnia"];
+
+    const state = {
+      signedIn: false,
+      liveMode: false,
+      teacher: {
+        id: "demo-teacher-1",
+        full_name: "Mrs. Kulkarni",
+        is_verified_teacher: true,
+        assigned_grades: ["Grade 7", "Grade 8", "Grade 9"],
+        homeroom_class: "Grade 8 - Lilac"
+      },
+      activeGrade: "Grade 8",
+      mcqs: [
+        { question_text: "", options_json: ["", "", "", ""], correct_index: 0 }
+      ],
+      history: [
+        { id: "demo-hw-1", grade: "Grade 8", class_name: "Grade 8 - Lilac", subject: "Mathematics", title: "Linear Equations in One Variable", mcq_count: 2, due_date: "2026-12-12" },
+        { id: "demo-hw-2", grade: "Grade 8", class_name: "Grade 8 - Lilac", subject: "Science", title: "Microorganisms: Friend & Foe", mcq_count: 1, due_date: "2026-12-12" },
+        { id: "demo-hw-3", grade: "Grade 7", class_name: "Grade 7 - Pansy", subject: "Mathematics", title: "Integers & Number Line", mcq_count: 2, due_date: "2026-12-12" }
+      ],
+      students: [
+        { id: "demo-student-1", roll_number: 1, full_name: "Rajdeep Thorat", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 420, streak_count: 5, blank_flagged: false },
+        { id: "demo-student-2", roll_number: 2, full_name: "Parv Oswal", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 510, streak_count: 7, blank_flagged: false },
+        { id: "demo-student-3", roll_number: 3, full_name: "Aayush Thigale", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 240, streak_count: 0, blank_flagged: true },
+        { id: "demo-student-4", roll_number: 4, full_name: "Swaraj Patil", grade: "Grade 8", section: "Pansy", class_name: "Grade 8 - Pansy", xp: 390, streak_count: 4, blank_flagged: false }
+      ],
+      noteTargetStudent: null
+    };
+
+    const TEXTBOOK_SUGGESTIONS = {
+      "Grade 7": [
+        { subject: "Mathematics", title: "Fractions & Decimals — Ex 2.1", tasks: "Solve Ex 2.1 Q1–Q5 in notebook." },
+        { subject: "Science", title: "Nutrition in Plants", tasks: "Draw stomata diagram & answer Q1–Q3." }
+      ],
+      "Grade 8": [
+        { subject: "Mathematics", title: "Linear Equations — Ex 2.2", tasks: "Solve word problems Q1–Q6 in notebook." },
+        { subject: "Science", title: "Force and Pressure", tasks: "Write 5 real-life pressure examples & solve Q1–Q4." }
+      ],
+      "Grade 9": [
+        { subject: "Mathematics", title: "Polynomials — Ex 2.3", tasks: "Verify remainder theorem on Q1–Q5." },
+        { subject: "Science", title: "Motion — Velocity-Time Graphs", tasks: "Plot distance-time and v-t graphs for Q1–Q3." }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function normalizeGrade(val) {
+      const s = String(val || "").trim();
+      return s.startsWith("Grade ") ? s : `Grade ${s}`;
+    }
+
+    function renderHeader() {
+      const badge = $("connectionBadge");
+      if (state.signedIn) {
+        const grades = (state.teacher.assigned_grades || []).join(", ");
+        $("teacherSubtitle").textContent = `${state.teacher.full_name} • ${grades || "No grades selected"}`;
+        badge.textContent = state.liveMode ? "Live Supabase" : "Signed In";
+        badge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30";
+        $("authBtn").textContent = "Sign out";
+      } else {
+        $("teacherSubtitle").textContent = "Not signed in";
+        badge.textContent = "Signed Out";
+        badge.className = "text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30";
+        $("authBtn").textContent = "Sign in.";
+      }
+      $("assignedGradesLocked").classList.toggle("hidden", state.signedIn);
+      $("assignedGradesSection").classList.toggle("hidden", !state.signedIn);
+      $("gradeWorkspace").classList.toggle("hidden", !state.signedIn || !state.activeGrade);
+    }
+
+    function renderGradeCheckboxes() {
+      const box = $("gradeCheckboxes");
+      box.innerHTML = "";
+      ALL_GRADES.forEach((g) => {
+        const checked = state.teacher.assigned_grades.includes(g);
+        const label = document.createElement("label");
+        label.className = `flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+          checked ? "bg-sky-500/15 border-sky-400/50 text-sky-200" : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600"
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" value="${g}" class="grade-chk accent-sky-400 w-4 h-4" ${checked ? "checked" : ""} />
+          <span>${g}</span>
+        `;
+        box.appendChild(label);
+      });
+
+      document.querySelectorAll(".grade-chk").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          state.teacher.assigned_grades = Array.from(document.querySelectorAll(".grade-chk:checked")).map((c) => c.value);
+          if (!state.teacher.assigned_grades.includes(state.activeGrade)) {
+            state.activeGrade = state.teacher.assigned_grades[0] || "";
+          }
+          renderHeader();
+          renderGradeCheckboxes();
+          renderActiveGradePills();
+          renderStudentControlSelectors();
+          renderSuggestions();
+          renderHistory();
+        });
+      });
+    }
+
+    function renderActiveGradePills() {
+      const bar = $("activeGradePills");
+      bar.innerHTML = "";
+      state.teacher.assigned_grades.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = g === state.activeGrade;
+        btn.className = active
+          ? "pill-3d px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700";
+        btn.textContent = g;
+        btn.addEventListener("click", () => {
+          state.activeGrade = g;
+          $("selectedGradeBadge").textContent = g;
+          $("selectedGradeLabel").textContent = g;
+          renderHeader();
+          renderActiveGradePills();
+          renderSuggestions();
+          renderHistory();
+        });
+        bar.appendChild(btn);
+      });
+      if (state.activeGrade) {
+        $("selectedGradeBadge").textContent = state.activeGrade;
+        $("selectedGradeLabel").textContent = state.activeGrade;
+      }
+    }
+
+    function renderSuggestions() {
+      const box = $("suggestionsList");
+      box.innerHTML = "";
+      const items = TEXTBOOK_SUGGESTIONS[state.activeGrade] || [
+        { subject: "Mathematics", title: `${state.activeGrade} Practice Set`, tasks: "Solve Q1–Q5 in notebook." },
+        { subject: "Science", title: `${state.activeGrade} Chapter Review`, tasks: "Write key definitions & Q1–Q3." }
+      ];
+      items.forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-sky-200 font-semibold";
+        btn.textContent = `+ ${s.subject}: ${s.title}`;
+        btn.addEventListener("click", () => {
+          $("hwSubject").value = s.subject;
+          $("hwTitle").value = s.title;
+          $("hwTasks").value = s.tasks;
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function renderMcqBuilder() {
+      const list = $("mcqBuilderList");
+      list.innerHTML = "";
+      state.mcqs.forEach((m, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-300">Question ${idx + 1}</span>
+            ${state.mcqs.length > 1 ? `<button type="button" data-idx="${idx}" class="remove-mcq text-xs text-rose-400 hover:underline">Remove</button>` : ""}
+          </div>
+          <input type="text" data-q="${idx}" class="mcq-q w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs" placeholder="Enter question..." value="${m.question_text}" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${[0, 1, 2, 3].map((oi) => `
+              <div class="flex items-center gap-2">
+                <input type="radio" name="correct-${idx}" value="${oi}" class="mcq-correct accent-emerald-400" data-q="${idx}" ${m.correct_index === oi ? "checked" : ""} />
+                <input type="text" data-q="${idx}" data-o="${oi}" class="mcq-opt w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs" placeholder="Option ${String.fromCharCode(65 + oi)}" value="${m.options_json[oi]}" />
+              </div>
+            `).join("")}
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.querySelectorAll(".mcq-q").forEach((inp) => {
+        inp.addEventListener("input", (e) => { state.mcqs[Number(e.target.dataset.q)].question_text = e.target.value; });
+      });
+      document.querySelectorAll(".mcq-opt").forEach((inp) => {
+        inp.addEventListener("input", (e) => { state.mcqs[Number(e.target.dataset.q)].options_json[Number(e.target.dataset.o)] = e.target.value; });
+      });
+      document.querySelectorAll(".mcq-correct").forEach((rad) => {
+        rad.addEventListener("change", (e) => { state.mcqs[Number(e.target.dataset.q)].correct_index = Number(e.target.value); });
+      });
+      document.querySelectorAll(".remove-mcq").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          state.mcqs.splice(Number(e.target.dataset.idx), 1);
+          renderMcqBuilder();
+        });
+      });
+    }
+
+    function renderHistory() {
+      const tbody = $("hwHistoryBody");
+      const rows = state.history.filter((h) => normalizeGrade(h.grade) === state.activeGrade);
+      tbody.innerHTML = rows.length
+        ? rows.map((h) => `
+          <tr>
+            <td class="py-2 pr-3 font-semibold">${h.class_name}</td>
+            <td class="py-2 pr-3 text-sky-300">${h.subject}</td>
+            <td class="py-2 pr-3">${h.title}</td>
+            <td class="py-2 pr-3">${h.mcq_count ?? (h.mcq_questions?.length || 0)}</td>
+            <td class="py-2 text-slate-400">${h.due_date}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="5" class="py-3 text-slate-500">No homework uploaded for ${state.activeGrade} yet.</td></tr>`;
+    }
+
+    function renderStudentControlSelectors() {
+      const sel = $("scGradeSelect");
+      const prev = sel.value;
+      sel.innerHTML = state.teacher.assigned_grades.length
+        ? state.teacher.assigned_grades.map((g) => `<option value="${g}">${g}</option>`).join("")
+        : `<option value="">Select grades first</option>`;
+      if (state.teacher.assigned_grades.includes(prev)) sel.value = prev;
+      else if (state.activeGrade) sel.value = state.activeGrade;
+    }
+
+    function renderStudents() {
+      const selectedGrade = $("scGradeSelect").value;
+      const selectedClass = $("scClassSelect").value;
+      const q = $("studentSearchInput").value.trim().toLowerCase();
+      const box = $("studentProfilesList");
+      box.innerHTML = "";
+
+      const filtered = state.students.filter((s) => {
+        const gradeMatch = !selectedGrade || normalizeGrade(s.grade || s.class_name) === selectedGrade || (s.class_name || "").startsWith(selectedGrade);
+        const classMatch = !selectedClass || (s.section === selectedClass) || (s.class_name || "").includes(selectedClass);
+        const queryMatch = !q || s.full_name.toLowerCase().includes(q) || String(s.roll_number).includes(q);
+        return gradeMatch && classMatch && queryMatch;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card-3d rounded-2xl p-4 text-xs text-slate-400">No matching students in ${selectedGrade || "this grade"} — ${selectedClass}.</div>`;
+        return;
+      }
+
+      filtered.forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-800 text-slate-200">Roll #${s.roll_number}</span>
+              <h3 class="text-sm font-bold">${s.full_name}</h3>
+              ${s.blank_flagged ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">🚩 Blank Copy</span>` : ""}
+            </div>
+            <p class="text-xs text-slate-400 mt-1">${s.class_name} • 🔥 ${s.streak_count}d • ⚡ ${s.xp} XP</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl text-xs font-bold ${
+              s.blank_flagged ? "bg-rose-950/60 text-rose-300 border border-rose-500/30" : "bg-rose-500 text-slate-950"
+            }">
+              ${s.blank_flagged ? "🚩 Flagged" : "🚩 Blank Copy"}
+            </button>
+            <button data-id="${s.id}" class="open-note-btn btn-3d px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold">
+              💬 Note
+            </button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+
+      document.querySelectorAll(".flag-blank-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleFlagBlank(btn.dataset.id));
+      });
+      document.querySelectorAll(".open-note-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.noteTargetStudent = state.students.find((s) => s.id === btn.dataset.id);
+          if (!state.noteTargetStudent) return;
+          $("noteModalTitle").textContent = `Note for ${state.noteTargetStudent.full_name}`;
+          $("noteModal").classList.remove("hidden");
+        });
+      });
+    }
+
+    async function handleFlagBlank(studentId) {
+      const s = state.students.find((st) => st.id === studentId);
+      if (!s) return;
+      const latestHw = state.history.find((h) => normalizeGrade(h.grade) === state.activeGrade);
+      if (state.liveMode && window.LearnverseAPI && latestHw) {
+        try {
+          await window.LearnverseAPI.flagBlankCopy(latestHw.id, s.id, state.teacher.id);
+        } catch (err) {
+          alert("Could not flag blank copy: " + err.message);
+          return;
+        }
+      }
+      s.blank_flagged = true;
+      s.streak_count = 0;
+      s.xp = Math.max(0, s.xp - 50);
+      renderStudents();
+    }
+
+    function switchTab(tabName) {
+      ["homework", "students", "classteacher"].forEach((t) => {
+        $(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? "tab-btn py-2.5 rounded-xl text-sm font-bold bg-emerald-400 text-slate-950 pill-3d"
+          : "tab-btn py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:text-white";
+      });
+      if (tabName === "classteacher" && window.LearnverseAttendance?.mount) {
+        window.LearnverseAttendance.mount("classTeacherMount", {
+          teacher: state.teacher,
+          students: state.liveMode ? state.students.filter((s) => s.class_name === state.teacher.homeroom_class) : state.students,
+          liveMode: state.liveMode
+        });
+      }
+    }
+
+    async function tryLoadLiveTeacher() {
+      if (!window.LearnverseAPI) return;
+      try {
+        const prof = await window.LearnverseAPI.getCurrentProfile();
+        if (!prof || prof.role !== "teacher" || !prof.is_verified_teacher) return;
+        state.signedIn = true;
+        state.liveMode = true;
+        state.teacher = {
+          ...prof,
+          assigned_grades: (prof.assigned_grades || ["8"]).map(normalizeGrade)
+        };
+        state.activeGrade = state.teacher.assigned_grades[0] || "Grade 8";
+        const gradeNum = state.activeGrade.replace(/\D+/g, "") || "8";
+        const rows = await window.LearnverseAPI.getAssignmentsForGrade(gradeNum);
+        if (rows) state.history = rows;
+        const { data: pupils, error: pErr } = await window.LearnverseAPI.supabaseClient
+          .from("profiles").select("id, full_name, class_name, roll_number, xp, streak_count")
+          .eq("role", "student").order("roll_number");
+        if (pErr) alert("Could not load students: " + pErr.message);
+        const sections = { A: "Lilac", B: "Pansy", C: "Tulip", D: "Zinnia" };
+        state.students = (pupils || []).map((p) => {
+          const m = (p.class_name || "").match(/(\d+)\s*-\s*([A-D])\b/);
+          return { ...p, grade: m ? `Grade ${m[1]}` : p.class_name, section: m ? sections[m[2]] : "" };
+        });
+        renderHeader();
+        renderGradeCheckboxes();
+        renderActiveGradePills();
+        renderStudentControlSelectors();
+        renderSuggestions();
+        renderHistory();
+        renderStudents();
+      } catch (_) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHeader();
+      renderGradeCheckboxes();
+      renderActiveGradePills();
+      renderStudentControlSelectors();
+      renderSuggestions();
+      renderMcqBuilder();
+      renderHistory();
+      renderStudents();
+      tryLoadLiveTeacher();
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      $("addMcqBtn").addEventListener("click", () => {
+        state.mcqs.push({ question_text: "", options_json: ["", "", "", ""], correct_index: 0 });
+        renderMcqBuilder();
+      });
+
+      $("homeworkForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("publishStatus").textContent = "";
+        const validMcqs = state.mcqs.filter((m) => m.question_text.trim() && m.options_json.every((o) => o.trim()));
+        const gradeNum = state.activeGrade.replace(/\D+/g, "") || "8";
+        const section = $("hwClassSection").value;
+        const payload = {
+          teacherId: state.teacher.id,
+          grade: gradeNum,
+          className: `${state.activeGrade} - ${section}`,
+          subject: $("hwSubject").value.trim(),
+          title: $("hwTitle").value.trim(),
+          tasksText: $("hwTasks").value.trim(),
+          mcqs: validMcqs
+        };
+
+        if (state.liveMode && window.LearnverseAPI) {
+          try {
+            const created = await window.LearnverseAPI.publishAssignmentWithMcqs(payload);
+            state.history.unshift({ ...created, grade: state.activeGrade, mcq_count: validMcqs.length });
+          } catch (err) {
+            alert("Publish failed: " + err.message);
+            return;
+          }
+        } else {
+          state.history.unshift({
+            id: "demo-hw-" + Date.now(),
+            grade: state.activeGrade,
+            class_name: payload.className,
+            subject: payload.subject,
+            title: payload.title,
+            mcq_count: validMcqs.length,
+            due_date: $("hwDueDate").value
+          });
+        }
+
+        $("publishStatus").textContent = `Published to ${payload.className}!`;
+        $("hwTitle").value = "";
+        $("hwTasks").value = "";
+        state.mcqs = [{ question_text: "", options_json: ["", "", "", ""], correct_index: 0 }];
+        renderMcqBuilder();
+        renderHistory();
+      });
+
+      $("scGradeSelect").addEventListener("change", renderStudents);
+      $("scClassSelect").addEventListener("change", renderStudents);
+      $("studentSearchInput").addEventListener("input", renderStudents);
+      $("clearSearchBtn").addEventListener("click", () => { $("studentSearchInput").value = ""; renderStudents(); });
+
+      $("inClassJumpBtn").addEventListener("click", () => {
+        const roll = $("inClassRollInput").value.trim();
+        const dateVal = $("inClassDate").value;
+        const attDate = document.getElementById("attDateInput");
+        if (attDate && dateVal) {
+          attDate.value = dateVal;
+          attDate.dispatchEvent(new Event("change"));
+        }
+        if (roll) {
+          const match = document.querySelector(`.att-roll[value="${roll}"]`);
+          if (match) match.focus();
+        }
+      });
+
+      $("closeNoteModal").addEventListener("click", () => $("noteModal").classList.add("hidden"));
+      $("noteForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.noteTargetStudent) return;
+        const audience = $("noteAudience").value;
+        const noteText = $("noteText").value.trim();
+        if (state.liveMode && window.LearnverseAPI) {
+          try {
+            await window.LearnverseAPI.sendPrivateNote(state.teacher.id, state.noteTargetStudent.id, audience, noteText);
+          } catch (err) {
+            alert("Failed to send note: " + err.message);
+            return;
+          }
+        }
+        $("noteText").value = "";
+        $("noteModal").classList.add("hidden");
+      });
+
+      $("openSignInFromCard").addEventListener("click", () => $("authModal").classList.remove("hidden"));
+      $("authBtn").addEventListener("click", async () => {
+        if (state.signedIn) {
+          if (state.liveMode && window.LearnverseAPI) await window.LearnverseAPI.signOut();
+          state.signedIn = false;
+          state.liveMode = false;
+          renderHeader();
+        } else {
+          $("authModal").classList.remove("hidden");
+        }
+      });
+      $("closeAuthModal").addEventListener("click", () => $("authModal").classList.add("hidden"));
+      $("authForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("authError").textContent = "";
+        try {
+          await window.LearnverseAPI.signInWithEmail($("loginEmail").value.trim(), $("loginPassword").value);
+          $("authModal").classList.add("hidden");
+          await tryLoadLiveTeacher();
+        } catch (err) {
+          $("authError").textContent = err.message || "Sign-in failed.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
