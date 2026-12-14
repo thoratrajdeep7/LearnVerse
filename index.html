@@ -25,13 +25,41 @@
       --success: #13745b;
       --glass-bg: rgba(255, 255, 255, 0.85);
     }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
     body {
       background: linear-gradient(125deg, #f3f8ff 0%, #eaf1fb 55%, #f3f8ff 100%);
       color: var(--foreground);
       font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
       overflow-x: hidden;
+      overflow-x: clip;
+      position: relative;
+    }
+    section, header, footer, aside, main, .card-3d {
+      max-width: 100%;
+    }
+    .card-3d {
+      overflow-wrap: break-word;
+    }
+    .grid > *, .flex > * {
+      min-width: 0;
+    }
+    input, select, textarea {
+      max-width: 100%;
+      min-width: 0;
+    }
+    @media (max-width: 640px) {
+      .scroll-3d {
+        transform: none !important;
+      }
     }
     h1, h2, h3, h4, .font-display {
       font-family: 'Sora', ui-sans-serif, system-ui, sans-serif;
@@ -228,19 +256,19 @@
 </head>
 <body class="pb-24 md:pb-16">
   <!-- Toast Banner (replaces alert/confirm) -->
-  <div id="toastBanner" class="hidden fixed bottom-36 md:bottom-24 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b] shadow-xl"></div>
+  <div id="toastBanner" class="hidden fixed bottom-36 md:bottom-24 left-3 right-3 sm:left-auto sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm px-4 py-3 rounded-2xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b] shadow-xl"></div>
 
   <!-- Floating Centered Glass Header -->
-  <header class="sticky top-3 z-30 px-4">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 rounded-2xl glass-nav flex items-center justify-between gap-3">
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left">
-        <div class="w-[42px] h-[42px] rounded-xl flex items-center justify-center font-display font-bold text-white text-lg shadow-sm"
+  <header class="sticky top-3 z-30 px-3 sm:px-4 w-full">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 rounded-2xl glass-nav flex items-center justify-between gap-2 min-w-0">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-left min-w-0 shrink">
+        <div class="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-xl flex items-center justify-center font-display font-bold text-white text-base sm:text-lg shadow-sm"
              style="background: linear-gradient(140deg, #1455e8 0%, #0369a1 60%, #06b6d4 100%);">
           L
         </div>
-        <div>
-          <h1 class="text-base font-bold leading-tight tracking-tight text-[#10234b]">Learnverse</h1>
-          <p id="headerSubtitle" class="text-xs text-[#526583]">School Ecosystem</p>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight text-[#10234b] truncate">Learnverse</h1>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-[#526583] truncate">School Ecosystem</p>
         </div>
       </button>
 
@@ -250,16 +278,16 @@
         <a href="#home-faq" class="hover:text-[#1455e8] transition-colors">FAQ</a>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <span id="connectionBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="connectionBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] whitespace-nowrap">
           Ready
         </span>
-        <div id="studentStatsPill" class="hidden items-center gap-1.5 bg-[#eaf1fb] border border-[#d7e3f3] rounded-full px-3 py-1 text-xs font-bold text-[#10234b]">
-          <span>🔥 <span id="streakCount">0</span>d Streak</span>
+        <div id="studentStatsPill" class="hidden items-center gap-1 sm:gap-1.5 bg-[#eaf1fb] border border-[#d7e3f3] rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#10234b] whitespace-nowrap">
+          <span>🔥 <span id="streakCount">0</span>d<span class="hidden sm:inline"> Streak</span></span>
           <span class="text-[#b7cef0]">|</span>
           <span class="text-[#1455e8]">⚡ <span id="xpCount">0</span> XP</span>
         </div>
-        <button id="headerSignOutBtn" type="button" class="hidden btn-3d text-xs font-bold px-3.5 py-2 rounded-xl bg-white text-[#10234b] border border-[#d7e3f3] hover:bg-[#eaf1fb]">
+        <button id="headerSignOutBtn" type="button" class="hidden btn-3d text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white text-[#10234b] border border-[#d7e3f3] hover:bg-[#eaf1fb] whitespace-nowrap">
           Sign out
         </button>
       </div>
@@ -267,7 +295,7 @@
   </header>
 
   <!-- ==================== VIEW 1: 3D HOME PAGE ==================== -->
-  <section id="view-home" class="max-w-5xl mx-auto px-4 pt-10 space-y-16 perspective-stage">
+  <section id="view-home" class="w-full max-w-5xl mx-auto px-3 sm:px-4 pt-8 sm:pt-10 space-y-14 sm:space-y-16 perspective-stage overflow-x-clip">
     <!-- Hero 2-Column Split -->
     <div class="grid lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-7 space-y-6">
@@ -300,63 +328,135 @@
           <span class="flex items-center gap-1.5"><span class="text-[#46358d]">●</span> Full-Month Attendance</span>
         </div>
 
-        <!-- Role Chooser (Revealed on Get Started) -->
+        <!-- Role Chooser (Bold Student & Parent / Teacher Sign-In Cards) -->
         <div id="roleChooser" class="pt-4 grid sm:grid-cols-2 gap-4 text-left">
-          <button id="chooseStudentBtn" type="button" class="card-3d rounded-2xl p-5 space-y-2 text-left">
-            <div class="flex items-center justify-between">
-              <span class="w-10 h-10 rounded-xl bg-[#eaf1fb] text-[#1455e8] flex items-center justify-center text-lg">🎓</span>
-              <span class="text-xs font-bold text-[#1455e8]">Student &amp; Parent →</span>
+          <button id="chooseStudentBtn" type="button" class="card-3d group rounded-3xl p-5 space-y-3 text-left border-2 border-[#1455e8]/30 hover:border-[#1455e8]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(140deg, #1455e8 0%, #0369a1 60%, #06b6d4 100%);">
+                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#1455e8] text-white shadow-sm">Student &amp; Parent</span>
             </div>
-            <h3 class="text-base font-bold text-[#10234b]">Student Sign In</h3>
-            <p class="text-xs text-[#526583]">View teacher-posted homework, Study Hub, and PIN-locked Parent tab.</p>
+            <div>
+              <h3 class="text-lg font-extrabold tracking-tight text-[#10234b]">Student &amp; Parent Sign In</h3>
+              <p class="text-xs font-medium text-[#526583] mt-1 leading-relaxed">Daily homework, Study Hub, and 4-digit PIN-locked Parent dashboard.</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-xs font-extrabold text-[#1455e8]">
+              <span>Open Student / Parent Portal</span>
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#eaf1fb] group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
           </button>
 
-          <button id="chooseTeacherBtn" type="button" class="card-3d rounded-2xl p-5 space-y-2 text-left">
-            <div class="flex items-center justify-between">
-              <span class="w-10 h-10 rounded-xl bg-[#e6e1ff] text-[#46358d] flex items-center justify-center text-lg">👩‍🏫</span>
-              <span class="text-xs font-bold text-[#13745b]">Teacher Portal →</span>
+          <button id="chooseTeacherBtn" type="button" class="card-3d group rounded-3xl p-5 space-y-3 text-left border-2 border-[#13745b]/30 hover:border-[#13745b]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md shrink-0" style="background: linear-gradient(140deg, #46358d 0%, #0f766e 60%, #13745b 100%);">
+                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="12" rx="2"/>
+                  <path d="M7 20h10"/>
+                  <path d="M12 16v4"/>
+                  <path d="M8 10l2.5 2.5L16 8"/>
+                </svg>
+              </div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#13745b] text-white shadow-sm">Teacher Portal</span>
             </div>
-            <h3 class="text-base font-bold text-[#10234b]">Teacher Sign In</h3>
-            <p class="text-xs text-[#526583]">Assign homework by grade, flag blank copies, and mark roll-number attendance.</p>
+            <div>
+              <h3 class="text-lg font-extrabold tracking-tight text-[#10234b]">Teacher Sign In</h3>
+              <p class="text-xs font-medium text-[#526583] mt-1 leading-relaxed">Post homework by grade, flag blank copies, and mark roll-number attendance.</p>
+            </div>
+            <div class="pt-1 flex items-center justify-between text-xs font-extrabold text-[#13745b]">
+              <span>Open Teacher Portal</span>
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#eaf1fb] group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
           </button>
         </div>
       </div>
 
-      <!-- Right Column: Interactive Product UI Preview Card -->
+      <!-- Right Column: Student, Parent & Teacher 3D Visual Showcase -->
       <div class="lg:col-span-5 scroll-3d">
-        <div class="card-3d rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-[#d7e3f3] pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold"
-                    style="background: linear-gradient(140deg, #062a3d, #0369a1 55%, #06b6d4);">8A</span>
+        <div id="heroVisualShowcase" class="card-3d rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#1455e8]">Connected School Roles</span>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#13745b]">● Live Sync</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Student & Parent Visual Card -->
+            <div class="rounded-2xl p-3.5 bg-[#f3f8ff] border border-[#d7e3f3] flex flex-col items-center text-center space-y-2.5">
+              <svg class="w-24 h-24 drop-shadow-md" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Student and Parent illustration">
+                <defs>
+                  <linearGradient id="stuBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1455e8"/>
+                    <stop offset="100%" stop-color="#06b6d4"/>
+                  </linearGradient>
+                  <linearGradient id="stuCap" x1="20" y1="18" x2="100" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#10234b"/>
+                    <stop offset="100%" stop-color="#1e40af"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="54" fill="url(#stuBg)" fill-opacity="0.14"/>
+                <!-- Shoulders / Uniform -->
+                <path d="M28 102C28 84 42 74 60 74C78 74 92 84 92 102" fill="url(#stuBg)"/>
+                <!-- Head -->
+                <circle cx="60" cy="52" r="20" fill="#FDE6D2"/>
+                <!-- Eyes & Smile -->
+                <circle cx="53" cy="51" r="2.2" fill="#10234b"/>
+                <circle cx="67" cy="51" r="2.2" fill="#10234b"/>
+                <path d="M54 59C56.5 62 63.5 62 66 59" stroke="#10234b" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Graduation Cap -->
+                <path d="M60 20L94 34L60 47L26 34L60 20Z" fill="url(#stuCap)"/>
+                <path d="M40 40V51C40 55 49 58 60 58C71 58 80 55 80 51V40" fill="#1e3a8a"/>
+                <line x1="88" y1="36" x2="88" y2="54" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="88" cy="55" r="3" fill="#f59e0b"/>
+                <!-- Parent PIN Shield Badge -->
+                <rect x="74" y="72" width="34" height="34" rx="10" fill="#ffffff" stroke="#1455e8" stroke-width="2.5"/>
+                <rect x="84" y="87" width="14" height="11" rx="3" fill="#1455e8"/>
+                <path d="M87 87V83C87 80.8 88.8 79 91 79C93.2 79 95 80.8 95 83V87" stroke="#1455e8" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
               <div>
-                <p class="text-xs font-bold text-[#10234b]">Grade 8 — Lilac</p>
-                <p class="text-[11px] text-[#526583]">Daily Notebook Check</p>
+                <p class="text-xs font-extrabold text-[#10234b]">Student &amp; Parent</p>
+                <p class="text-[11px] font-medium text-[#526583]">Notebook + 4-Digit PIN</p>
               </div>
             </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8]">⚡ +25 XP</span>
-          </div>
 
-          <div class="rounded-xl p-3.5 bg-[#f3f8ff] border border-[#d7e3f3] space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-bold text-[#1455e8]">
-              <span>MATHEMATICS</span>
-              <span class="text-[#13745b]">● Live</span>
+            <!-- Teacher Visual Card -->
+            <div class="rounded-2xl p-3.5 bg-[#f3f8ff] border border-[#d7e3f3] flex flex-col items-center text-center space-y-2.5">
+              <svg class="w-24 h-24 drop-shadow-md" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teacher illustration">
+                <defs>
+                  <linearGradient id="tchBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#46358d"/>
+                    <stop offset="100%" stop-color="#13745b"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="54" fill="url(#tchBg)" fill-opacity="0.14"/>
+                <!-- Smartboard behind -->
+                <rect x="20" y="18" width="80" height="44" rx="8" fill="#10234b" stroke="#06b6d4" stroke-width="2"/>
+                <path d="M32 34H62M32 44H52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="82" cy="39" r="9" fill="#13745b"/>
+                <path d="M78 39L81 42L87 36" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Teacher Avatar -->
+                <path d="M30 104C30 87 43 78 60 78C77 78 90 87 90 104" fill="url(#tchBg)"/>
+                <circle cx="60" cy="59" r="17" fill="#FDE6D2"/>
+                <path d="M43 57C43 46 50 40 60 40C70 40 77 46 77 57" fill="#312e81"/>
+                <!-- Glasses & Smile -->
+                <rect x="49" y="55" width="9" height="7" rx="2.5" stroke="#10234b" stroke-width="1.8" fill="#ffffff" fill-opacity="0.4"/>
+                <rect x="62" y="55" width="9" height="7" rx="2.5" stroke="#10234b" stroke-width="1.8" fill="#ffffff" fill-opacity="0.4"/>
+                <line x1="58" y1="58.5" x2="62" y2="58.5" stroke="#10234b" stroke-width="1.8"/>
+                <path d="M55 67C57.5 69.5 62.5 69.5 65 67" stroke="#10234b" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <p class="text-xs font-extrabold text-[#10234b]">Class Teacher</p>
+                <p class="text-[11px] font-medium text-[#526583]">Homework &amp; Attendance</p>
+              </div>
             </div>
-            <p class="text-sm font-bold text-[#10234b]">Linear Equations in One Variable</p>
-            <p class="text-xs text-[#526583]">Solve Ex 2.2 Q1–Q6 in your physical notebook, then answer the 3-minute check.</p>
           </div>
 
-          <div class="space-y-2">
-            <p class="text-xs font-semibold text-[#10234b]">Quick Check: If 3x − 7 = 11, what is x?</p>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583]">A. 4</div>
-              <div class="px-3 py-2 rounded-xl border border-[#1455e8] bg-[#eaf1fb] text-[#1455e8] font-bold">B. 6 ✓</div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-2 border-t border-[#d7e3f3] text-[11px] font-semibold">
-            <span class="text-[#13745b]">🔒 4-Digit Parent PIN Active</span>
-            <span class="text-[#46358d] px-2 py-0.5 rounded-full bg-[#e6e1ff]">Attendance Synced</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#d7e3f3] text-[11px] font-bold">
+            <span class="text-[#1455e8]">⚡ Instant MCQ XP</span>
+            <span class="text-[#13745b]">🔒 4-Digit Parent PIN</span>
+            <span class="text-[#46358d] px-2.5 py-0.5 rounded-full bg-[#e6e1ff]">Grades 1–10</span>
           </div>
         </div>
       </div>
@@ -451,6 +551,59 @@
       </div>
     </div>
 
+    <!-- Lower Live Homework Preview Section (Moved below Workflow) -->
+    <div id="home-preview" class="grid lg:grid-cols-12 gap-8 items-center pt-4">
+      <div class="lg:col-span-5 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#1455e8]">Live Homework Preview</p>
+        <h3 class="font-display text-2xl sm:text-3xl font-semibold text-[#10234b]">See how daily homework looks</h3>
+        <p class="text-xs sm:text-sm text-[#526583] leading-relaxed">
+          Once signed in, students see teacher-posted assignments for their exact grade and division, solve them in physical notebooks, and complete a 3-minute MCQ check.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+          <span class="px-3 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8]">Notebook-First</span>
+          <span class="px-3 py-1 rounded-full bg-[#e6e1ff] text-[#46358d]">Auto-Graded MCQ</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 scroll-3d">
+        <div class="card-3d rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#d7e3f3] pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold"
+                    style="background: linear-gradient(140deg, #062a3d, #0369a1 55%, #06b6d4);">8A</span>
+              <div>
+                <p class="text-xs font-bold text-[#10234b]">Grade 8 — Lilac</p>
+                <p class="text-[11px] text-[#526583]">Daily Notebook Check</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8]">⚡ +25 XP</span>
+          </div>
+
+          <div class="rounded-xl p-3.5 bg-[#f3f8ff] border border-[#d7e3f3] space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-[#1455e8]">
+              <span>MATHEMATICS</span>
+              <span class="text-[#13745b]">● Live</span>
+            </div>
+            <p class="text-sm font-bold text-[#10234b]">Linear Equations in One Variable</p>
+            <p class="text-xs text-[#526583]">Solve Ex 2.2 Q1–Q6 in your physical notebook, then answer the 3-minute check.</p>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-[#10234b]">Quick Check: If 3x − 7 = 11, what is x?</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583]">A. 4</div>
+              <div class="px-3 py-2 rounded-xl border border-[#1455e8] bg-[#eaf1fb] text-[#1455e8] font-bold">B. 6 ✓</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-[#d7e3f3] text-[11px] font-semibold">
+            <span class="text-[#13745b]">🔒 4-Digit Parent PIN Active</span>
+            <span class="text-[#46358d] px-2 py-0.5 rounded-full bg-[#e6e1ff]">Attendance Synced</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- FAQ Section (2-column split with unified white accordion card) -->
     <div id="home-faq" class="grid lg:grid-cols-12 gap-8 items-start pt-4">
       <div class="lg:col-span-4 space-y-2">
@@ -500,7 +653,7 @@
   </section>
 
   <!-- ==================== VIEW 2: STUDENT + PARENT + HISTORY + SETTINGS (SIDEBAR) ==================== -->
-  <section id="view-student" class="hidden max-w-6xl mx-auto px-4 pt-6">
+  <section id="view-student" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-4 pt-6 overflow-x-clip">
     <div class="flex flex-col md:flex-row gap-6 items-start">
       <!-- Clean VisionaryCourses-style Left Sidebar -->
       <aside id="studentTabBar" class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
@@ -513,6 +666,9 @@
         </button>
         <button data-stab="history" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>🕘</span><span>History</span>
+        </button>
+        <button data-stab="analytics" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
+          <span>📊</span><span>Analytics</span>
         </button>
         <button data-stab="studyhub" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>🗂️</span><span>Study Hub</span>
@@ -554,12 +710,35 @@
         <button disabled class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-[#eaf1fb] text-[#526583] border border-[#d7e3f3] cursor-not-allowed">Phase 2</button>
       </div>
 
-      <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#526583] px-1">Teacher-Posted Homework</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#526583]">Teacher-Posted Homework</h2>
+        <div class="flex items-center gap-2">
+          <span id="studentFeedSyncedAt" class="text-[11px] font-semibold text-[#526583]">Live</span>
+          <button id="studentRefreshFeedBtn" type="button" class="btn-3d px-3 py-1 rounded-xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-extrabold hover:bg-[#dfe9f8]">🔄 Refresh</button>
+        </div>
+      </div>
       <div id="studentHomeworkList" class="space-y-4"></div>
 
       <div class="card-3d rounded-2xl p-4 space-y-2">
         <h3 class="text-sm font-bold text-[#13745b]">💬 Teacher Notes for You</h3>
         <div id="studentNotesList" class="space-y-2 text-xs text-[#526583]"></div>
+      </div>
+    </div>
+
+    <!-- Sub-tab: Student Analytics -->
+    <div id="stab-analytics" class="hidden space-y-4 tab-animate">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#526583]">Personal Learning Analytics</h2>
+        <span id="stuAnalyticsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Live Metrics</span>
+      </div>
+      <div id="studentAnalyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div class="card-3d rounded-3xl p-5 space-y-3">
+        <h3 class="text-sm font-bold text-[#10234b]">📚 Subject-Wise Mastery</h3>
+        <div id="studentAnalyticsSubjects" class="space-y-3 text-xs"></div>
+      </div>
+      <div class="card-3d rounded-3xl p-5 space-y-3">
+        <h3 class="text-sm font-bold text-[#1455e8]">🎯 Assignment &amp; MCQ Breakdown</h3>
+        <div id="studentAnalyticsBreakdown" class="space-y-2 text-xs"></div>
       </div>
     </div>
 
@@ -628,24 +807,51 @@
           <button type="button" class="pin-key btn-3d py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] font-bold border border-[#d7e3f3]" data-key="0">0</button>
           <button id="pinUnlockBtn" type="button" class="btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">Unlock</button>
         </div>
+        <div class="pt-1">
+          <button id="forgotPinToggleBtn" type="button" class="text-[11px] font-bold text-[#1455e8] hover:underline">Forgot Parent PIN?</button>
+          <div id="forgotPinHelpBox" class="hidden mt-2 p-3 rounded-xl bg-[#f3f8ff] border border-[#d7e3f3] text-[11px] text-[#526583] text-left leading-relaxed">
+            For student privacy protection, only a <strong>Verified Teacher</strong> can reset a forgotten Parent PIN from <em>Teacher Portal → Student Control → Reset PIN</em>. After reset, the parent can create a new 4-digit PIN here.
+          </div>
+        </div>
       </div>
 
-      <div id="parentDashboard" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-[#1455e8]">Parent Overview</h2>
-          <button id="lockParentBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3]">🔒 Lock</button>
+      <div id="parentDashboard" class="hidden space-y-4 tab-animate">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-2xl bg-[#eaf1fb] border border-[#d7e3f3] gap-1">
+            <button id="parentSubOverviewBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#1455e8] text-white pill-3d">📋 Overview</button>
+            <button id="parentSubAnalyticsBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#526583] hover:text-[#10234b]">📊 Analytics</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="parentRefreshBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">🔄 Refresh</button>
+            <button id="lockParentBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3]">🔒 Lock</button>
+          </div>
         </div>
-        <div class="card-3d rounded-2xl p-4 space-y-2 border-rose-200">
-          <h3 class="text-sm font-bold text-rose-700">🚩 Blank Copy Alerts</h3>
-          <div id="blankFlagsList" class="space-y-2 text-xs text-[#526583]"></div>
+
+        <div id="parentOverviewView" class="space-y-4">
+          <div class="card-3d rounded-2xl p-4 space-y-2 border-rose-200">
+            <h3 class="text-sm font-bold text-rose-700">🚩 Blank Copy Alerts</h3>
+            <div id="blankFlagsList" class="space-y-2 text-xs text-[#526583]"></div>
+          </div>
+          <div class="card-3d rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-bold text-[#1455e8]">📩 Teacher-to-Parent Notes</h3>
+            <div id="parentNotesList" class="space-y-2 text-xs text-[#526583]"></div>
+          </div>
+          <div class="card-3d rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-bold text-[#13745b]">📅 Attendance</h3>
+            <div id="parentAttendanceList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+          </div>
         </div>
-        <div class="card-3d rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-bold text-[#1455e8]">📩 Teacher-to-Parent Notes</h3>
-          <div id="parentNotesList" class="space-y-2 text-xs text-[#526583]"></div>
-        </div>
-        <div class="card-3d rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-bold text-[#13745b]">📅 Attendance</h3>
-          <div id="parentAttendanceList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+
+        <div id="parentAnalyticsView" class="hidden space-y-4 tab-animate">
+          <div id="parentAnalyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div class="card-3d rounded-3xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#13745b]">📅 Attendance Consistency</h3>
+            <div id="parentAnalyticsAttendanceBar" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="card-3d rounded-3xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#1455e8]">📚 Child's Subject Progress</h3>
+            <div id="parentAnalyticsSubjects" class="space-y-2.5 text-xs"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -718,17 +924,18 @@
       </div>
     </div>
     <!-- Mobile App Bottom Dock (Student) -->
-    <nav id="studentMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-2 py-1.5 grid grid-cols-5 gap-1">
-      <button data-stab="homework" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📚</span><span>Homework</span></button>
+    <nav id="studentMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
+      <button data-stab="homework" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📚</span><span>HW</span></button>
       <button data-stab="history" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🕘</span><span>History</span></button>
+      <button data-stab="analytics" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📊</span><span>Stats</span></button>
       <button data-stab="studyhub" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🗂️</span><span>Study</span></button>
       <button data-stab="parent" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🔒</span><span>Parent</span></button>
-      <button data-stab="settings" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">⚙️</span><span>Settings</span></button>
+      <button data-stab="settings" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">⚙️</span><span>Set</span></button>
     </nav>
   </section>
 
   <!-- ==================== VIEW 3: TEACHER PORTAL (SIDEBAR) ==================== -->
-  <section id="view-teacher" class="hidden max-w-6xl mx-auto px-4 pt-6">
+  <section id="view-teacher" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-4 pt-6 overflow-x-clip">
     <div class="flex flex-col md:flex-row gap-6 items-start">
       <aside class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
         <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1">
@@ -743,6 +950,9 @@
         </button>
         <button data-ttab="inclass" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>📋</span><span>In-Class</span>
+        </button>
+        <button data-ttab="analytics" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
+          <span>📊</span><span>Analytics</span>
         </button>
         <button data-ttab="tsettings" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>⚙️</span><span>Settings</span>
@@ -819,12 +1029,57 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="text-[#526583] border-b border-[#d7e3f3]">
-              <tr><th class="py-2 pr-3">Class</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Title</th><th class="py-2">Due</th></tr>
+              <tr><th class="py-2 pr-3">Class</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Due</th><th class="py-2 text-right">Actions</th></tr>
             </thead>
             <tbody id="hwHistoryBody" class="divide-y divide-[#d7e3f3]"></tbody>
           </table>
         </div>
       </div>
+
+      <!-- Task 12: Study Hub Resource Publisher -->
+      <form id="studyResourceForm" class="card-3d rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-[#10234b]">📚 Publish Study Hub Resource</h3>
+            <p class="text-xs text-[#526583]">Add chapter notes, PDF links, or YouTube tutorials for your active grade.</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Study Hub</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label for="resSubjectInput" class="block text-xs font-semibold text-[#526583] mb-1">Subject</label>
+            <select id="resSubjectInput" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold">
+              <option value="Mathematics">Mathematics</option>
+              <option value="Science">Science</option>
+              <option value="English">English</option>
+              <option value="Social Studies">Social Studies</option>
+              <option value="Computer Science">Computer Science</option>
+            </select>
+          </div>
+          <div>
+            <label for="resChapterInput" class="block text-xs font-semibold text-[#526583] mb-1">Chapter</label>
+            <input id="resChapterInput" type="text" required placeholder="e.g., Ch. 4: Quadratic Equations" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="resTitleInput" class="block text-xs font-semibold text-[#526583] mb-1">Resource Title</label>
+          <input id="resTitleInput" type="text" required placeholder="e.g., Formula Sheet & Worked Examples" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label for="resNoteUrlInput" class="block text-xs font-semibold text-[#526583] mb-1">Notes / PDF URL (optional)</label>
+            <input id="resNoteUrlInput" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+          </div>
+          <div>
+            <label for="resYoutubeUrlInput" class="block text-xs font-semibold text-[#526583] mb-1">YouTube URL (optional)</label>
+            <input id="resYoutubeUrlInput" type="url" placeholder="https://youtube.com/..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <p id="resPublishStatus" class="text-xs text-[#13745b]"></p>
+          <button id="publishResourceBtn" type="submit" class="btn-3d px-4 py-2 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">Publish Resource</button>
+        </div>
+      </form>
     </div>
 
     <!-- Teacher Tab 2: Student Control -->
@@ -869,6 +1124,29 @@
     </div>
 
     <!-- Teacher Tab 4: Settings (Go to students / Main screen) -->
+    <!-- Teacher Sub-tab: Analytics -->
+    <div id="ttab-analytics" class="hidden space-y-5 tab-animate">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#526583]">Class &amp; Homework Analytics</h2>
+        <span id="teacherAnalyticsGradeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Grade 8</span>
+      </div>
+      <div id="teacherAnalyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div class="card-3d rounded-3xl p-5 space-y-3">
+        <h3 class="text-sm font-bold text-[#10234b]">📝 Assignment Completion Rates</h3>
+        <div id="teacherAnalyticsAssignments" class="space-y-3 text-xs"></div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="card-3d rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#13745b]">🏆 Top Performers</h3>
+          <div id="teacherAnalyticsTop" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="card-3d rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-rose-700">🚩 Needs Attention</h3>
+          <div id="teacherAnalyticsAttention" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+
     <div id="ttab-tsettings" class="hidden space-y-4">
       <div class="card-3d rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3">
@@ -894,11 +1172,12 @@
       </div>
     </div>
     <!-- Mobile App Bottom Dock (Teacher) -->
-    <nav id="teacherMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-2 py-1.5 grid grid-cols-4 gap-1">
-      <button data-ttab="homework" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📝</span><span>Homework</span></button>
+    <nav id="teacherMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1.5 py-1.5 grid grid-cols-5 gap-1">
+      <button data-ttab="homework" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📝</span><span>HW</span></button>
       <button data-ttab="students" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🎓</span><span>Students</span></button>
       <button data-ttab="inclass" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📋</span><span>In-Class</span></button>
-      <button data-ttab="tsettings" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">⚙️</span><span>Settings</span></button>
+      <button data-ttab="analytics" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📊</span><span>Stats</span></button>
+      <button data-ttab="tsettings" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">⚙️</span><span>Set</span></button>
     </nav>
   </section>
 
@@ -1060,10 +1339,105 @@
         <textarea id="noteText" rows="3" required placeholder="Write note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></textarea>
         <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Send Note</button>
       </form>
+      <div class="pt-3 border-t border-[#d7e3f3] space-y-2">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#526583]">Previously Sent Notes</p>
+        <div id="teacherSentNotesList" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blank Copy Assignment Selector & Undo Modal (Task 9) -->
+  <div id="blankCopyModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d rounded-3xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="blankModalTitle" class="text-base font-bold text-[#10234b]">Blank Copy Check</h3>
+          <p id="blankModalSub" class="text-xs text-[#526583]">Select which assignment to flag or undo.</p>
+        </div>
+        <button id="closeBlankCopyModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label for="blankAssignmentSelect" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Assignment</label>
+        <select id="blankAssignmentSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold"></select>
+      </div>
+      <p id="blankModalStatus" class="text-xs text-[#526583] min-h-[1rem]"></p>
+      <div class="flex flex-wrap gap-2">
+        <button id="confirmBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🚩 Flag Blank Copy</button>
+        <button id="undoBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">↩️ Undo Flag</button>
+      </div>
     </div>
   </div>
 
   <!-- Task Completion Congratulations Modal -->
+  <!-- Verified Teacher Parent PIN Reset Modal -->
+  <div id="resetPinModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 max-w-sm w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="resetPinModalTitle" class="text-base font-bold text-[#10234b]">Reset Parent PIN</h3>
+          <p id="resetPinModalSub" class="text-xs text-[#526583]"></p>
+        </div>
+        <button id="closeResetPinModal" type="button" class="text-xs font-bold text-[#526583]">✕</button>
+      </div>
+      <p class="text-xs text-[#526583] leading-relaxed bg-[#f8fbff] border border-[#d7e3f3] rounded-xl p-3">
+        This clears the student's forgotten 4-digit Parent PIN and resets failed attempts so their parent can set a new PIN on next login.
+      </p>
+      <p id="resetPinModalStatus" class="text-xs text-[#13745b] min-h-[1rem]"></p>
+      <div class="flex gap-2">
+        <button id="confirmResetPinBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-amber-600 text-white font-extrabold text-xs">🔑 Confirm PIN Reset</button>
+        <button id="cancelResetPinBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] font-bold text-xs">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task 12: Edit Homework Modal -->
+  <div id="editHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="editHwForm" class="modal-3d-enter card-3d rounded-3xl p-6 max-w-md w-full space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-[#10234b]">Edit Assignment</h3>
+          <p id="editHwSub" class="text-xs text-[#526583]"></p>
+        </div>
+        <button id="closeEditHwModal" type="button" class="text-xs font-bold text-[#526583]">✕</button>
+      </div>
+      <div>
+        <label for="editHwSubject" class="block text-xs font-semibold text-[#526583] mb-1">Subject</label>
+        <input id="editHwSubject" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+      </div>
+      <div>
+        <label for="editHwTitle" class="block text-xs font-semibold text-[#526583] mb-1">Title</label>
+        <input id="editHwTitle" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+      </div>
+      <div>
+        <label for="editHwDueDate" class="block text-xs font-semibold text-[#526583] mb-1">Due Date</label>
+        <input id="editHwDueDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+      </div>
+      <div>
+        <label for="editHwTasks" class="block text-xs font-semibold text-[#526583] mb-1">Instructions</label>
+        <textarea id="editHwTasks" rows="3" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs"></textarea>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="submit" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Save Changes</button>
+        <button id="cancelEditHwBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] font-bold text-xs">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Task 12: Delete Homework Confirmation Modal -->
+  <div id="deleteHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 max-w-sm w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-rose-700">Delete Assignment?</h3>
+        <button id="closeDeleteHwModal" type="button" class="text-xs font-bold text-[#526583]">✕</button>
+      </div>
+      <p id="deleteHwDesc" class="text-xs text-[#526583] leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button id="confirmDeleteHwBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🗑️ Delete</button>
+        <button id="cancelDeleteHwBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] font-bold text-xs">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div id="congratsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-2xl p-6 sm:p-8 w-full max-w-sm text-center space-y-4">
       <div class="w-16 h-16 rounded-2xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] flex items-center justify-center mx-auto text-3xl">
@@ -1165,6 +1539,8 @@
       activeGrade: "Grade 8",
       assignments: [],
       teacherSubmissions: [],
+      teacherSentNotes: {},
+      blankTargetStudent: null,
       studyResources: [
         { subject: "Mathematics", chapter: "Ch 2: Linear Equations", note_title: "Word Problem Notes", note_url: "https://ncert.nic.in", youtube_url: "https://www.youtube.com" },
         { subject: "Science", chapter: "Ch 2: Microorganisms", note_title: "Nitrogen Cycle Summary", note_url: "https://ncert.nic.in", youtube_url: "https://www.youtube.com" }
@@ -1352,15 +1728,35 @@
           }
           return;
         }
-        // Fetch true streak_count and xp updated by Supabase trigger
+        const prevXp = Number(state.profile.xp || 0);
+        // Fetch true streak_count and xp updated by Supabase trigger (005_streak_xp_sync.sql)
         const { data: freshProf } = await sb
           .from("profiles")
-          .select("xp, streak_count")
+          .select("xp, streak_count, last_active_date")
           .eq("id", state.profile.id)
-          .single();
-        if (freshProf) {
-          state.profile.xp = freshProf.xp ?? state.profile.xp;
+          .maybeSingle();
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (freshProf && Number(freshProf.xp || 0) > prevXp) {
+          state.profile.xp = freshProf.xp;
           state.profile.streak_count = freshProf.streak_count ?? state.profile.streak_count;
+          state.profile.last_active_date = freshProf.last_active_date || todayStr;
+        } else {
+          // Fallback persistence if 005_streak_xp_sync.sql trigger is not yet applied
+          const earnedXp = 50 + (score * 10);
+          const nextXp = prevXp + earnedXp;
+          const prevDate = freshProf?.last_active_date || state.profile.last_completed_date || "";
+          const yday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          const nextStreak = prevDate === todayStr
+            ? Math.max(Number(freshProf?.streak_count ?? state.profile.streak_count ?? 1), 1)
+            : (prevDate === yday ? Number(freshProf?.streak_count ?? state.profile.streak_count ?? 0) + 1 : 1);
+          state.profile.xp = nextXp;
+          state.profile.streak_count = nextStreak;
+          state.profile.last_completed_date = todayStr;
+          await sb.from("profiles").update({
+            xp: nextXp,
+            streak_count: nextStreak,
+            last_active_date: todayStr
+          }).eq("id", state.profile.id);
         }
       } else {
         const todayStr = new Date().toISOString().slice(0, 10);
@@ -1382,6 +1778,7 @@
       $("xpCount").textContent = state.profile.xp ?? 0;
       renderStudentHomework();
       renderHistoryTab();
+      renderStudentAnalytics();
 
       const remaining = state.assignments.filter((a) => !a.done).length;
       $("congratsTitle").textContent = remaining === 0 ? "Congratulations!" : "Great job!";
@@ -1538,8 +1935,39 @@
       const gradeNum = state.activeGrade.replace(/\D+/g, "");
       const rows = state.assignments.filter((h) => normalizeGrade(h.grade) === state.activeGrade || String(h.grade) === gradeNum);
       tbody.innerHTML = rows.length
-        ? rows.map((h) => `<tr><td class="py-2 pr-3 font-semibold">${h.class_name}</td><td class="py-2 pr-3 text-[#1455e8]">${h.subject}</td><td class="py-2 pr-3">${h.title}</td><td class="py-2 text-[#526583]">${h.due_date}</td></tr>`).join("")
-        : `<tr><td colspan="4" class="py-3 text-[#526583]">No homework posted for ${state.activeGrade}.</td></tr>`;
+        ? rows.map((h) => `<tr>
+            <td class="py-2 pr-3 font-semibold whitespace-nowrap">${h.class_name}</td>
+            <td class="py-2 pr-3 text-[#1455e8] whitespace-nowrap">${h.subject}</td>
+            <td class="py-2 pr-3">${h.title}</td>
+            <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${h.due_date}</td>
+            <td class="py-2 text-right whitespace-nowrap">
+              <button type="button" data-id="${h.id}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] hover:bg-[#dce8fb] mr-1">✏️ Edit</button>
+              <button type="button" data-id="${h.id}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100">🗑️</button>
+            </td>
+          </tr>`).join("")
+        : `<tr><td colspan="5" class="py-3 text-[#526583]">No homework posted for ${state.activeGrade}.</td></tr>`;
+      tbody.querySelectorAll(".edit-hw-btn").forEach((b) => b.addEventListener("click", () => openEditHwModal(b.dataset.id)));
+      tbody.querySelectorAll(".delete-hw-btn").forEach((b) => b.addEventListener("click", () => openDeleteHwModal(b.dataset.id)));
+    }
+
+    function openEditHwModal(hwId) {
+      const hw = state.assignments.find((a) => a.id === hwId);
+      if (!hw) return;
+      state.editingHwId = hwId;
+      $("editHwSub").textContent = hw.class_name || state.activeGrade;
+      $("editHwSubject").value = hw.subject || "";
+      $("editHwTitle").value = hw.title || "";
+      $("editHwDueDate").value = hw.due_date || "";
+      $("editHwTasks").value = hw.tasks_text || "";
+      $("editHwModal").classList.remove("hidden");
+    }
+
+    function openDeleteHwModal(hwId) {
+      const hw = state.assignments.find((a) => a.id === hwId);
+      if (!hw) return;
+      state.deletingHwId = hwId;
+      $("deleteHwDesc").textContent = `Remove "${hw.title}" (${hw.class_name})? This will also remove student submissions linked to this assignment.`;
+      $("deleteHwModal").classList.remove("hidden");
     }
 
     function renderStudentControlSelectors() {
@@ -1575,40 +2003,116 @@
             </div>
             <p class="text-xs text-[#526583] mt-1">${s.class_name} • 🔥 ${s.streak_count}d • ⚡ ${s.xp} XP</p>
           </div>
-          <div class="flex gap-2">
-            <button type="button" data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">🚩 Blank Copy</button>
-            <button type="button" data-id="${s.id}" class="open-note-btn btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">💬 Note</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600" : "bg-rose-600"} text-white text-xs font-bold">${s.blank_flagged ? "🚩 Manage Flag" : "🚩 Blank Copy"}</button>
+            <button type="button" data-id="${s.id}" class="open-note-btn btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">💬 Notes</button>
+            <button type="button" data-id="${s.id}" class="reset-pin-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
           </div>
         `;
         box.appendChild(card);
       });
-      document.querySelectorAll(".flag-blank-btn").forEach((b) => b.addEventListener("click", () => handleFlagBlank(b.dataset.id)));
-      document.querySelectorAll(".open-note-btn").forEach((b) => b.addEventListener("click", () => {
-        state.noteTargetStudent = state.students.find((st) => st.id === b.dataset.id);
-        if (!state.noteTargetStudent) return;
-        $("noteModalTitle").textContent = `Note for ${state.noteTargetStudent.full_name}`;
-        $("noteModal").classList.remove("hidden");
-      }));
+      document.querySelectorAll(".flag-blank-btn").forEach((b) => b.addEventListener("click", () => openBlankCopyModal(b.dataset.id)));
+      document.querySelectorAll(".open-note-btn").forEach((b) => b.addEventListener("click", () => openTeacherNoteModal(b.dataset.id)));
+      document.querySelectorAll(".reset-pin-btn").forEach((b) => b.addEventListener("click", () => openResetPinModal(b.dataset.id)));
     }
 
-    async function handleFlagBlank(studentId) {
+    async function openBlankCopyModal(studentId) {
       const s = state.students.find((st) => st.id === studentId);
       if (!s) return;
+      state.blankTargetStudent = s;
+      $("blankModalTitle").textContent = `Blank Copy: ${s.full_name}`;
+      $("blankModalSub").textContent = `${s.class_name || "Class"} • Roll #${s.roll_number}`;
+      await fetchTeacherSubmissions();
+
       const studentKey = normalizeClassKey(s.class_name);
-      const hw = state.assignments.find((a) => normalizeClassKey(a.class_name) === studentKey) || state.assignments[0];
-      if (state.liveMode && sb && hw) {
-        const { error } = await sb.from("submissions").upsert(
-          { assignment_id: hw.id, student_id: s.id, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: new Date().toISOString() },
-          { onConflict: "assignment_id,student_id" }
-        );
-        if (error) { showToast("Flag failed: " + error.message); return; }
+      const matchingHw = state.assignments.filter((a) => {
+        const hk = normalizeClassKey(a.class_name);
+        return !hk || !studentKey || hk === studentKey;
+      });
+      const pool = matchingHw.length ? matchingHw : state.assignments;
+      const sel = $("blankAssignmentSelect");
+      if (pool.length) {
+        sel.innerHTML = pool.map((a) => {
+          const isFlagged = (state.teacherSubmissions || []).some((sub) => sub.assignment_id === a.id && sub.student_id === s.id && sub.blank_copy_flagged);
+          return `<option value="${a.id}">${isFlagged ? "🚩 " : ""}[${a.subject}] ${a.title} (${a.due_date || ""})</option>`;
+        }).join("");
+      } else {
+        sel.innerHTML = `<option value="">No assignments posted for this class</option>`;
       }
-      s.blank_flagged = true;
-      s.streak_count = 0;
-      s.xp = Math.max(0, s.xp - 50);
+      $("blankModalStatus").textContent = s.blank_flagged
+        ? "Currently flagged for Blank Copy. Select an assignment to flag or undo."
+        : "Select the assignment to flag if the physical notebook was blank.";
+      $("blankCopyModal").classList.remove("hidden");
+    }
+
+    async function applyBlankFlag(shouldFlag) {
+      const s = state.blankTargetStudent;
+      if (!s) return;
+      const hwId = $("blankAssignmentSelect")?.value;
+      if (!hwId) {
+        showToast("No assignment selected.");
+        return;
+      }
+      if (state.liveMode && sb) {
+        const payload = shouldFlag
+          ? { assignment_id: hwId, student_id: s.id, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: new Date().toISOString() }
+          : { assignment_id: hwId, student_id: s.id, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null };
+        const { error } = await sb.from("submissions").upsert(payload, { onConflict: "assignment_id,student_id" });
+        if (error) { showToast("Update failed: " + error.message); return; }
+      }
+      await fetchTeacherSubmissions();
+      const stillFlagged = (state.teacherSubmissions || []).some((sub) => sub.student_id === s.id && sub.blank_copy_flagged);
+      s.blank_flagged = shouldFlag ? true : stillFlagged;
+      if (shouldFlag) {
+        s.streak_count = 0;
+        s.xp = Math.max(0, (s.xp || 0) - 50);
+      } else {
+        s.xp = (s.xp || 0) + 50;
+      }
+      $("blankCopyModal").classList.add("hidden");
       renderStudents();
-      showToast(`Flagged Blank Copy for ${s.full_name}`);
       if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
+      showToast(shouldFlag ? `Flagged Blank Copy for ${s.full_name}` : `Removed Blank Copy flag for ${s.full_name}`);
+    }
+
+    async function openTeacherNoteModal(studentId) {
+      const s = state.students.find((st) => st.id === studentId);
+      if (!s) return;
+      state.noteTargetStudent = s;
+      $("noteModalTitle").textContent = `Notes for ${s.full_name}`;
+      $("noteModal").classList.remove("hidden");
+      await renderTeacherSentNotes(s.id);
+    }
+
+    async function renderTeacherSentNotes(studentId) {
+      const box = $("teacherSentNotesList");
+      if (!box) return;
+      box.innerHTML = `<p class="text-[#526583]">Loading notes...</p>`;
+      let notes = state.teacherSentNotes[studentId] || [];
+      if (state.liveMode && sb && state.teacher?.id) {
+        const { data } = await sb
+          .from("private_notes")
+          .select("id, audience, note_text, created_at")
+          .eq("student_id", studentId)
+          .eq("teacher_id", state.teacher.id)
+          .order("created_at", { ascending: false })
+          .limit(20);
+        if (data) {
+          notes = data;
+          state.teacherSentNotes[studentId] = data;
+        }
+      }
+      box.innerHTML = notes.length
+        ? notes.map((n) => `
+            <div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] space-y-0.5">
+              <div class="flex items-center justify-between text-[10px] font-bold">
+                <span class="${n.audience === "parent" ? "text-[#46358d]" : "text-[#13745b]"}">${n.audience === "parent" ? "🔒 Parent" : "💬 Student"}</span>
+                <span class="text-[#526583]">${String(n.created_at || "").slice(0, 10) || "Today"}</span>
+              </div>
+              <p class="text-[#10234b]">${n.note_text}</p>
+            </div>
+          `).join("")
+        : `<p class="text-[#526583]">No previous notes sent to this student yet.</p>`;
     }
 
     function getMonthDays(ym) {
@@ -2265,7 +2769,7 @@
 
       // Student Sidebar Tabs
       function switchStudentTab(tabName) {
-        ["homework", "history", "studyhub", "parent", "settings"].forEach((t) => {
+        ["homework", "history", "analytics", "studyhub", "parent", "settings"].forEach((t) => {
           const el = $(`stab-${t}`);
           el.classList.toggle("hidden", t !== tabName);
           if (t === tabName) el.classList.add("tab-animate");
@@ -2282,6 +2786,7 @@
         });
         if (tabName === "parent") renderParentGate();
         if (tabName === "history") renderHistoryTab();
+        if (tabName === "analytics") renderStudentAnalytics();
       }
       document.querySelectorAll(".stab-btn, .stab-m-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchStudentTab(btn.dataset.stab));
@@ -2356,6 +2861,7 @@
             attendance: [{ attendance_date: "2026-12-12", status: "present" }]
           };
         }
+        state.lastUnlockedPin = pin;
         state.parentHistoryPayload = payload;
         renderHistoryTab();
         $("blankFlagsList").innerHTML = payload.blank_flags?.length
@@ -2367,14 +2873,109 @@
         $("parentAttendanceList").innerHTML = payload.attendance?.length
           ? payload.attendance.map((a) => `<div class="p-2 rounded-xl border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></div>`).join("")
           : `<p class="text-[#526583]">No attendance yet.</p>`;
+        renderParentAnalytics();
         $("parentLockScreen").classList.add("hidden");
         $("parentDashboard").classList.remove("hidden");
       });
-      $("lockParentBtn").addEventListener("click", () => { $("parentDashboard").classList.add("hidden"); renderParentGate(); });
+      $("lockParentBtn").addEventListener("click", () => { state.lastUnlockedPin = ""; $("parentDashboard").classList.add("hidden"); renderParentGate(); });
+
+      // Task 10: Live Feed Refresh (Student & Parent) + Focus Auto-Refresh + Verified Teacher PIN Reset
+      let lastAutoSyncMs = 0;
+      async function refreshStudentPortalFeed(manual = false) {
+        if (state.liveMode && sb && state.profile?.id && !String(state.profile.id).startsWith("demo-")) {
+          await loadStudentLiveFeed(state.profile);
+        }
+        renderStudentHomework();
+        renderStudentNotes();
+        renderStudyHub();
+        renderStudentAnalytics();
+        renderHistoryTab();
+        if ($("studentFeedSyncedAt")) {
+          const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          $("studentFeedSyncedAt").textContent = `Synced ${nowStr}`;
+        }
+        if (manual) showToast("Student homework feed refreshed.");
+      }
+
+      $("studentRefreshFeedBtn")?.addEventListener("click", () => refreshStudentPortalFeed(true));
+
+      $("parentRefreshBtn")?.addEventListener("click", async () => {
+        if (state.liveMode && sb && state.lastUnlockedPin) {
+          const { data, error } = await sb.functions.invoke("parent-pin", {
+            body: { student_id: state.profile.id, pin: state.lastUnlockedPin }
+          });
+          if (!error && data?.unlocked) {
+            state.parentHistoryPayload = data;
+            renderHistoryTab();
+            $("blankFlagsList").innerHTML = data.blank_flags?.length
+              ? data.blank_flags.map((f) => `<div class="p-2 rounded-xl bg-rose-950/40 border border-rose-200">${f.assignment?.title || "Flagged"}</div>`).join("")
+              : `<p class="text-[#526583]">No blank copy flags.</p>`;
+            $("parentNotesList").innerHTML = data.notes?.length
+              ? data.notes.map((n) => `<div class="p-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]"><span class="text-[#1455e8] font-semibold">${n.teacher?.full_name || "Teacher"}:</span> ${n.note_text}</div>`).join("")
+              : `<p class="text-[#526583]">No notes yet.</p>`;
+            $("parentAttendanceList").innerHTML = data.attendance?.length
+              ? data.attendance.map((a) => `<div class="p-2 rounded-xl border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></div>`).join("")
+              : `<p class="text-[#526583]">No attendance yet.</p>`;
+            renderParentAnalytics();
+          }
+        }
+        showToast("Parent dashboard refreshed.");
+      });
+
+      $("forgotPinToggleBtn")?.addEventListener("click", () => {
+        $("forgotPinHelpBox")?.classList.toggle("hidden");
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.view === "student" && Date.now() - lastAutoSyncMs > 30000) {
+          lastAutoSyncMs = Date.now();
+          refreshStudentPortalFeed(false);
+        }
+      });
+      window.addEventListener("focus", () => {
+        if (state.view === "student" && Date.now() - lastAutoSyncMs > 30000) {
+          lastAutoSyncMs = Date.now();
+          refreshStudentPortalFeed(false);
+        }
+      });
+
+      function openResetPinModal(studentId) {
+        const s = state.students.find((st) => st.id === studentId);
+        if (!s) return;
+        state.resetPinTargetStudent = s;
+        $("resetPinModalTitle").textContent = `Reset Parent PIN: ${s.full_name}`;
+        $("resetPinModalSub").textContent = `${s.class_name || "Class"} • Roll #${s.roll_number}`;
+        $("resetPinModalStatus").textContent = "";
+        $("resetPinModal").classList.remove("hidden");
+      }
+      $("closeResetPinModal")?.addEventListener("click", () => $("resetPinModal")?.classList.add("hidden"));
+      $("cancelResetPinBtn")?.addEventListener("click", () => $("resetPinModal")?.classList.add("hidden"));
+      $("confirmResetPinBtn")?.addEventListener("click", async () => {
+        const s = state.resetPinTargetStudent;
+        if (!s) return;
+        if (state.liveMode && sb) {
+          if (!state.teacher?.is_verified_teacher) {
+            $("resetPinModalStatus").textContent = "Verified teacher account required.";
+            return;
+          }
+          const { data, error } = await sb.functions.invoke("parent-pin", {
+            body: { action: "teacher_reset_pin", student_id: s.id }
+          });
+          if (error || !data?.reset) {
+            $("resetPinModalStatus").textContent = data?.error || error?.message || "Reset failed.";
+            return;
+          }
+        } else if (state.profile?.id === s.id) {
+          state.profile.has_parent_pin = false;
+        }
+        s.has_parent_pin = false;
+        $("resetPinModal").classList.add("hidden");
+        showToast(`Parent PIN reset for ${s.full_name}. Parent can set a new PIN on next login.`);
+      });
 
       // Teacher Sub-tabs (Sidebar + Mobile Dock)
       function switchTeacherTab(tabName) {
-        ["homework", "students", "inclass", "tsettings"].forEach((t) => {
+        ["homework", "students", "inclass", "analytics", "tsettings"].forEach((t) => {
           const el = $(`ttab-${t}`);
           el.classList.toggle("hidden", t !== tabName);
           if (t === tabName) el.classList.add("tab-animate");
@@ -2390,6 +2991,7 @@
             : "ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]";
         });
         if (tabName === "inclass") renderAttendanceTable();
+        if (tabName === "analytics") renderTeacherAnalytics();
       }
       document.querySelectorAll(".ttab-btn, .ttab-m-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchTeacherTab(btn.dataset.ttab));
@@ -2451,6 +3053,84 @@
         if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
       });
 
+      $("closeEditHwModal")?.addEventListener("click", () => $("editHwModal")?.classList.add("hidden"));
+      $("cancelEditHwBtn")?.addEventListener("click", () => $("editHwModal")?.classList.add("hidden"));
+      $("editHwForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const hw = state.assignments.find((a) => a.id === state.editingHwId);
+        if (!hw) return;
+        const updates = {
+          subject: $("editHwSubject").value.trim(),
+          title: $("editHwTitle").value.trim(),
+          due_date: $("editHwDueDate").value,
+          tasks_text: $("editHwTasks").value.trim()
+        };
+        if (state.liveMode && sb) {
+          if (!state.teacher?.is_verified_teacher) { showToast("Verified teacher account required."); return; }
+          const { error } = await sb.from("assignments").update(updates).eq("id", hw.id);
+          if (error) { showToast("Update failed: " + error.message); return; }
+        }
+        Object.assign(hw, updates);
+        $("editHwModal").classList.add("hidden");
+        renderHistory();
+        renderStudentHomework();
+        if (typeof renderTeacherAnalytics === "function") renderTeacherAnalytics();
+        showToast("Assignment updated!");
+      });
+
+      $("closeDeleteHwModal")?.addEventListener("click", () => $("deleteHwModal")?.classList.add("hidden"));
+      $("cancelDeleteHwBtn")?.addEventListener("click", () => $("deleteHwModal")?.classList.add("hidden"));
+      $("confirmDeleteHwBtn")?.addEventListener("click", async () => {
+        const hwId = state.deletingHwId;
+        if (!hwId) return;
+        if (state.liveMode && sb) {
+          if (!state.teacher?.is_verified_teacher) { showToast("Verified teacher account required."); return; }
+          const { error } = await sb.from("assignments").delete().eq("id", hwId);
+          if (error) { showToast("Delete failed: " + error.message); return; }
+        }
+        state.assignments = state.assignments.filter((a) => a.id !== hwId);
+        $("deleteHwModal").classList.add("hidden");
+        renderHistory();
+        renderStudentHomework();
+        if (typeof renderTeacherAnalytics === "function") renderTeacherAnalytics();
+        showToast("Assignment deleted.");
+      });
+
+      $("studyResourceForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const gradeNum = state.activeGrade.replace(/\D+/g, "") || "8";
+        const newRes = {
+          id: "res-" + Date.now(),
+          grade: gradeNum,
+          subject: $("resSubjectInput").value,
+          chapter: $("resChapterInput").value.trim(),
+          note_title: $("resTitleInput").value.trim(),
+          note_url: $("resNoteUrlInput").value.trim() || null,
+          youtube_url: $("resYoutubeUrlInput").value.trim() || null
+        };
+        if (state.liveMode && sb) {
+          if (!state.teacher?.is_verified_teacher) { showToast("Verified teacher account required."); return; }
+          const { data, error } = await sb.from("study_resources").insert({
+            grade: newRes.grade,
+            subject: newRes.subject,
+            chapter: newRes.chapter,
+            note_title: newRes.note_title,
+            note_url: newRes.note_url,
+            youtube_url: newRes.youtube_url
+          }).select().single();
+          if (error) { showToast("Resource publish failed: " + error.message); return; }
+          if (data) newRes.id = data.id;
+        }
+        state.studyResources.unshift(newRes);
+        renderStudyHub();
+        $("resChapterInput").value = "";
+        $("resTitleInput").value = "";
+        $("resNoteUrlInput").value = "";
+        $("resYoutubeUrlInput").value = "";
+        $("resPublishStatus").textContent = `Published "${newRes.note_title}" to Grade ${gradeNum} Study Hub!`;
+        showToast("Study Hub resource published!");
+      });
+
       $("scGradeSelect").addEventListener("change", renderStudents);
       $("scClassSelect").addEventListener("change", renderStudents);
       $("studentSearchInput").addEventListener("input", renderStudents);
@@ -2472,6 +3152,9 @@
       });
 
       $("closeNoteModal").addEventListener("click", () => $("noteModal").classList.add("hidden"));
+      $("closeBlankCopyModal")?.addEventListener("click", () => $("blankCopyModal").classList.add("hidden"));
+      $("confirmBlankFlagBtn")?.addEventListener("click", () => applyBlankFlag(true));
+      $("undoBlankFlagBtn")?.addEventListener("click", () => applyBlankFlag(false));
       // Neon Black Mode Theme Toggle + Persistence
       function applyTheme(mode) {
         const isNeon = mode === "neon-black";
@@ -2508,9 +3191,12 @@
           });
           if (error) { showToast("Note failed: " + error.message); return; }
         }
+        const sid = state.noteTargetStudent.id;
+        if (!state.teacherSentNotes[sid]) state.teacherSentNotes[sid] = [];
+        state.teacherSentNotes[sid].unshift({ audience, note_text: noteText, created_at: new Date().toISOString() });
         if (audience === "student") state.studentNotes.unshift({ note_text: noteText });
         $("noteText").value = "";
-        $("noteModal").classList.add("hidden");
+        await renderTeacherSentNotes(sid);
         showToast("Private note sent!");
       });
 
@@ -3114,12 +3800,250 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           toggleLearny(false);
         }
       });
+
+      // ==================== ANALYTICS ENGINES (STUDENT, PARENT, TEACHER) ====================
+      function kpiCardHtml(label, value, sub, accent = "text-[#1455e8]") {
+        return `
+          <div class="card-3d rounded-2xl p-4 space-y-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">${label}</p>
+            <p class="font-display text-2xl font-extrabold ${accent}">${value}</p>
+            <p class="text-[11px] text-[#526583]">${sub}</p>
+          </div>
+        `;
+      }
+
+      function renderStudentAnalytics() {
+        const snap = getStudentPersonalSnapshot();
+        if ($("stuAnalyticsBadge")) $("stuAnalyticsBadge").textContent = snap.className;
+        if ($("studentAnalyticsKpis")) {
+          $("studentAnalyticsKpis").innerHTML = [
+            kpiCardHtml("Homework Done", `${snap.completionPct}%`, `${snap.doneCount} of ${snap.totalHw} tasks`),
+            kpiCardHtml("MCQ Accuracy", snap.mcqPct !== null ? `${snap.mcqPct}%` : "—", snap.mcqTotal ? `${snap.mcqEarned}/${snap.mcqTotal} correct` : "No quizzes yet", "text-[#13745b]"),
+            kpiCardHtml("Active Streak", `${snap.streak}d`, "Keep daily check-ins", "text-amber-600"),
+            kpiCardHtml("Total XP", `${snap.xp}`, "+50 XP per homework", "text-[#46358d]")
+          ].join("");
+        }
+
+        const bySubject = {};
+        state.assignments.forEach((a) => {
+          const sub = a.subject || "General";
+          if (!bySubject[sub]) bySubject[sub] = { total: 0, done: 0, earned: 0, qTotal: 0 };
+          bySubject[sub].total += 1;
+          if (a.done) bySubject[sub].done += 1;
+          const qLen = (a.mcq_questions || []).length;
+          if (typeof a.mcq_score === "number" && qLen > 0) {
+            bySubject[sub].earned += a.mcq_score;
+            bySubject[sub].qTotal += qLen;
+          }
+        });
+
+        const subBox = $("studentAnalyticsSubjects");
+        if (subBox) {
+          const entries = Object.entries(bySubject);
+          subBox.innerHTML = entries.length
+            ? entries.map(([subj, d]) => {
+                const pct = Math.round((d.done / d.total) * 100);
+                const mcqText = d.qTotal ? `• MCQ ${Math.round((d.earned / d.qTotal) * 100)}%` : "";
+                return `
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between font-bold text-[#10234b]">
+                      <span>${subj}</span>
+                      <span class="text-[#1455e8]">${d.done}/${d.total} (${pct}%) ${mcqText}</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-[#eaf1fb] border border-[#d7e3f3] overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-[#1455e8] to-[#06b6d4]" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")
+            : `<p class="text-[#526583]">No homework subjects recorded yet.</p>`;
+        }
+
+        const brBox = $("studentAnalyticsBreakdown");
+        if (brBox) {
+          brBox.innerHTML = state.assignments.length
+            ? state.assignments.map((a) => {
+                const qLen = (a.mcq_questions || []).length;
+                const scoreBadge = typeof a.mcq_score === "number" && qLen > 0
+                  ? `<span class="px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] font-bold">MCQ ${a.mcq_score}/${qLen}</span>`
+                  : "";
+                return `
+                  <div class="p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase text-[#1455e8]">${a.subject}</span>
+                      <p class="font-bold text-[#10234b]">${a.title}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${scoreBadge}
+                      <span class="px-2.5 py-0.5 rounded-full font-bold ${a.done ? "bg-emerald-50 text-[#13745b]" : "bg-amber-50 text-amber-700"}">${a.done ? "✓ Done" : "Pending"}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")
+            : `<p class="text-[#526583]">No assignments yet.</p>`;
+        }
+      }
+
+      function renderParentAnalytics() {
+        const snap = getStudentPersonalSnapshot();
+        const att = state.parentHistoryPayload?.attendance || [];
+        const flags = state.parentHistoryPayload?.blank_flags || [];
+        const presentDays = att.filter((a) => a.status === "present").length;
+        const attPct = att.length ? Math.round((presentDays / att.length) * 100) : null;
+
+        if ($("parentAnalyticsKpis")) {
+          $("parentAnalyticsKpis").innerHTML = [
+            kpiCardHtml("Attendance", attPct !== null ? `${attPct}%` : "—", att.length ? `${presentDays}/${att.length} days present` : "No records yet", "text-[#13745b]"),
+            kpiCardHtml("HW Completion", `${snap.completionPct}%`, `${snap.doneCount}/${snap.totalHw} completed`),
+            kpiCardHtml("MCQ Accuracy", snap.mcqPct !== null ? `${snap.mcqPct}%` : "—", snap.mcqTotal ? `${snap.mcqEarned}/${snap.mcqTotal} correct` : "No quizzes yet", "text-[#46358d]"),
+            kpiCardHtml("Blank Copy Flags", `${flags.length}`, flags.length ? "Action needed" : "Clean record", flags.length ? "text-rose-600" : "text-[#13745b]")
+          ].join("");
+        }
+
+        if ($("parentAnalyticsAttendanceBar")) {
+          const pct = attPct ?? 0;
+          $("parentAnalyticsAttendanceBar").innerHTML = att.length
+            ? `
+              <div class="flex justify-between font-bold text-[#10234b]">
+                <span>Present: ${presentDays} day(s)</span>
+                <span>Absent: ${att.length - presentDays} day(s)</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-rose-100 border border-[#d7e3f3] overflow-hidden">
+                <div class="h-full rounded-full bg-[#13745b]" style="width:${pct}%"></div>
+              </div>
+            `
+            : `<p class="text-[#526583]">No attendance records synced yet.</p>`;
+        }
+
+        if ($("parentAnalyticsSubjects")) {
+          const bySub = {};
+          state.assignments.forEach((a) => {
+            const s = a.subject || "General";
+            if (!bySub[s]) bySub[s] = { total: 0, done: 0 };
+            bySub[s].total++;
+            if (a.done) bySub[s].done++;
+          });
+          const entries = Object.entries(bySub);
+          $("parentAnalyticsSubjects").innerHTML = entries.length
+            ? entries.map(([s, d]) => {
+                const p = Math.round((d.done / d.total) * 100);
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-bold"><span>${s}</span><span class="text-[#1455e8]">${d.done}/${d.total} (${p}%)</span></div>
+                    <div class="w-full h-2 rounded-full bg-[#eaf1fb] overflow-hidden"><div class="h-full rounded-full bg-[#1455e8]" style="width:${p}%"></div></div>
+                  </div>
+                `;
+              }).join("")
+            : `<p class="text-[#526583]">No subject data yet.</p>`;
+        }
+      }
+
+      async function renderTeacherAnalytics() {
+        await fetchTeacherSubmissions();
+        const tSnap = getTeacherSnapshot();
+        if ($("teacherAnalyticsGradeBadge")) $("teacherAnalyticsGradeBadge").textContent = tSnap.activeGrade;
+
+        const subs = state.teacherSubmissions || [];
+        const latestRate = tSnap.students.length && tSnap.latestHw
+          ? Math.round((tSnap.doneStudents.length / tSnap.students.length) * 100)
+          : 0;
+
+        let mcqSum = 0;
+        let mcqMax = 0;
+        subs.forEach((sub) => {
+          const hw = state.assignments.find((a) => a.id === sub.assignment_id);
+          const qLen = (hw?.mcq_questions || []).length;
+          if (typeof sub.mcq_score === "number" && qLen > 0) {
+            mcqSum += sub.mcq_score;
+            mcqMax += qLen;
+          }
+        });
+        const avgMcq = mcqMax ? `${Math.round((mcqSum / mcqMax) * 100)}%` : "—";
+        const attTotal = tSnap.presentCount + tSnap.absentCount;
+        const attRate = attTotal ? `${Math.round((tSnap.presentCount / attTotal) * 100)}%` : "—";
+
+        if ($("teacherAnalyticsKpis")) {
+          $("teacherAnalyticsKpis").innerHTML = [
+            kpiCardHtml("Class Students", `${tSnap.students.length}`, tSnap.activeGrade),
+            kpiCardHtml("Latest HW Rate", `${latestRate}%`, `${tSnap.doneStudents.length}/${tSnap.students.length} submitted`, "text-[#13745b]"),
+            kpiCardHtml("Avg MCQ Score", avgMcq, mcqMax ? `${mcqSum}/${mcqMax} total pts` : "Awaiting submissions", "text-[#46358d]"),
+            kpiCardHtml("Day Attendance", attRate, `${tSnap.presentCount} P / ${tSnap.absentCount} A (${tSnap.dayIso})`, "text-amber-600")
+          ].join("");
+        }
+
+        if ($("teacherAnalyticsAssignments")) {
+          $("teacherAnalyticsAssignments").innerHTML = state.assignments.length
+            ? state.assignments.slice(0, 6).map((hw) => {
+                const hwSubs = subs.filter((s) => s.assignment_id === hw.id && s.marked_done);
+                const pct = tSnap.students.length ? Math.round((hwSubs.length / tSnap.students.length) * 100) : 0;
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-bold text-[#10234b]">
+                      <span>[${hw.subject}] ${hw.title}</span>
+                      <span class="text-[#1455e8]">${hwSubs.length}/${tSnap.students.length} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-[#eaf1fb] border border-[#d7e3f3] overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-[#1455e8] to-[#13745b]" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")
+            : `<p class="text-[#526583]">No homework posted for ${tSnap.activeGrade} yet.</p>`;
+        }
+
+        if ($("teacherAnalyticsTop")) {
+          const top = [...tSnap.students].sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 5);
+          $("teacherAnalyticsTop").innerHTML = top.length
+            ? top.map((s, idx) => `
+                <div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between">
+                  <span class="font-bold text-[#10234b]">#${idx + 1} ${s.full_name} <span class="text-[#526583]">(Roll #${s.roll_number})</span></span>
+                  <span class="font-bold text-[#13745b]">⚡ ${s.xp || 0} XP • 🔥 ${s.streak_count || 0}d</span>
+                </div>
+              `).join("")
+            : `<p class="text-[#526583]">No students found.</p>`;
+        }
+
+        if ($("teacherAnalyticsAttention")) {
+          const low = [...tSnap.students]
+            .filter((s) => s.blank_flagged || (s.xp || 0) < 100 || (s.streak_count || 0) === 0)
+            .sort((a, b) => (a.xp || 0) - (b.xp || 0))
+            .slice(0, 5);
+          $("teacherAnalyticsAttention").innerHTML = low.length
+            ? low.map((s) => `
+                <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center justify-between">
+                  <span class="font-bold text-[#10234b]">${s.full_name} (Roll #${s.roll_number})</span>
+                  <span class="font-bold text-rose-700">${s.blank_flagged ? "🚩 Blank Copy" : `⚡ ${s.xp || 0} XP`}</span>
+                </div>
+              `).join("")
+            : `<p class="text-[#13745b] font-semibold">All students are on track!</p>`;
+        }
+      }
+
+      function switchParentSubView(view) {
+        const isAn = view === "analytics";
+        $("parentOverviewView")?.classList.toggle("hidden", isAn);
+        $("parentAnalyticsView")?.classList.toggle("hidden", !isAn);
+        if ($("parentSubOverviewBtn")) {
+          $("parentSubOverviewBtn").className = !isAn
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#1455e8] text-white pill-3d"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#526583] hover:text-[#10234b]";
+        }
+        if ($("parentSubAnalyticsBtn")) {
+          $("parentSubAnalyticsBtn").className = isAn
+            ? "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#1455e8] text-white pill-3d"
+            : "px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#526583] hover:text-[#10234b]";
+        }
+        if (isAn) renderParentAnalytics();
+      }
+      $("parentSubOverviewBtn")?.addEventListener("click", () => switchParentSubView("overview"));
+      $("parentSubAnalyticsBtn")?.addEventListener("click", () => switchParentSubView("analytics"));
+
     });
   </script>
 
   <!-- ==================== LEARNY DIAMOND FLOATING ISLAND CHATBOT ==================== -->
-  <div id="learnyWidget" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-40 flex flex-col items-end gap-3">
-    <div id="learnyPanel" class="hidden modal-3d-enter w-[330px] sm:w-[375px] max-h-[75vh] flex flex-col rounded-3xl bg-white/95 backdrop-blur-xl border border-[#d7e3f3] shadow-2xl overflow-hidden">
+  <div id="learnyWidget" class="fixed bottom-20 md:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end gap-3 max-w-[calc(100vw-1.5rem)]">
+    <div id="learnyPanel" class="hidden modal-3d-enter w-[min(calc(100vw-1.5rem),375px)] max-h-[75vh] flex flex-col rounded-3xl bg-white/95 backdrop-blur-xl border border-[#d7e3f3] shadow-2xl overflow-hidden">
       <div class="px-4 py-3.5 bg-gradient-to-r from-[#1455e8] to-[#0284c7] text-white flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center rotate-45 shrink-0">
