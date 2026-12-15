@@ -2092,7 +2092,7 @@
       if (state.liveMode && sb && state.teacher?.id) {
         const { data } = await sb
           .from("private_notes")
-          .select("id, audience, note_text, created_at")
+          .select("id, audience, note_text, created_at, parent_acknowledged_at")
           .eq("student_id", studentId)
           .eq("teacher_id", state.teacher.id)
           .order("created_at", { ascending: false })
@@ -2103,15 +2103,24 @@
         }
       }
       box.innerHTML = notes.length
-        ? notes.map((n) => `
+        ? notes.map((n) => {
+            const seenBadge = n.audience === "parent"
+              ? (n.parent_acknowledged_at
+                  ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${String(n.parent_acknowledged_at).slice(0, 10)}</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">⏳ Unread</span>`)
+              : "";
+            return `
             <div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] space-y-0.5">
-              <div class="flex items-center justify-between text-[10px] font-bold">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold">
                 <span class="${n.audience === "parent" ? "text-[#46358d]" : "text-[#13745b]"}">${n.audience === "parent" ? "🔒 Parent" : "💬 Student"}</span>
-                <span class="text-[#526583]">${String(n.created_at || "").slice(0, 10) || "Today"}</span>
+                <div class="flex items-center gap-1.5">
+                  ${seenBadge}
+                  <span class="text-[#526583]">${String(n.created_at || "").slice(0, 10) || "Today"}</span>
+                </div>
               </div>
               <p class="text-[#10234b]">${n.note_text}</p>
-            </div>
-          `).join("")
+            </div>`;
+          }).join("")
         : `<p class="text-[#526583]">No previous notes sent to this student yet.</p>`;
     }
 
@@ -2163,6 +2172,25 @@
         }
       }
 
+      const markedDays = days.filter((d) =>
+        classStudents.some((s) => {
+          const st = state.attendanceRecords[`${s.id}__${d.iso}`];
+          return st === "present" || st === "absent";
+        })
+      );
+      let totalPresentCells = 0;
+      let totalMarkedCells = 0;
+      markedDays.forEach((d) => {
+        classStudents.forEach((s) => {
+          const st = state.attendanceRecords[`${s.id}__${d.iso}`];
+          if (st === "present" || st === "absent") {
+            totalMarkedCells++;
+            if (st === "present") totalPresentCells++;
+          }
+        });
+      });
+      const classAttRate = totalMarkedCells ? Math.round((totalPresentCells / totalMarkedCells) * 100) : null;
+
       root.innerHTML = `
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -2176,10 +2204,25 @@
             </div>
           </div>
 
+          <!-- Multi-Date Attendance History Summary -->
+          <div class="p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-bold text-[#10234b]">📅 Marked Days: <span class="text-[#1455e8]">${markedDays.length}</span> / ${days.length}</span>
+              <span class="font-bold text-[#13745b]">📈 Class Rate: ${classAttRate !== null ? `${classAttRate}%` : "—"}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${markedDays.length
+                ? `<span class="text-[11px] font-semibold text-[#526583]">Jump to marked:</span>` +
+                  markedDays.slice(-6).map((d) => `<button type="button" data-iso="${d.iso}" class="att-day-pill px-2 py-0.5 rounded-lg text-[11px] font-bold border ${d.iso === state.attendanceDay ? "bg-[#1455e8] text-white border-[#1455e8]" : "bg-[#eaf1fb] text-[#1455e8] border-[#d7e3f3]"}">${d.day} ${d.weekday}</button>`).join("")
+                : `<span class="text-[11px] text-[#526583]">No days marked yet this month</span>`}
+            </div>
+          </div>
+
           <!-- Calendar Day Strip with Accurate Weekdays (e.g., 12 Sat, 13 Sun) -->
           <div class="flex gap-1.5 overflow-x-auto pb-2">
             ${days.map((d) => {
               const selected = d.iso === state.attendanceDay;
+              const isMarked = markedDays.some((md) => md.iso === d.iso);
               const base = selected
                 ? "bg-[#1455e8] text-white border-sky-400 pill-3d"
                 : d.isSunday
@@ -2187,7 +2230,7 @@
                   : "bg-slate-900 text-[#526583] border-[#d7e3f3] hover:border-slate-600";
               return `<button type="button" data-iso="${d.iso}" class="att-day-pill shrink-0 px-2.5 py-1.5 rounded-xl border text-center ${base}">
                 <div class="text-[10px] font-bold uppercase">${d.weekday}</div>
-                <div class="text-xs font-extrabold">${d.day}</div>
+                <div class="text-xs font-extrabold">${d.day}${isMarked ? ' <span class="text-emerald-400">•</span>' : ""}</div>
               </button>`;
             }).join("")}
           </div>
@@ -2196,7 +2239,7 @@
             <span class="font-bold text-[#1455e8]">
               Selected: ${activeDayObj.iso} (${activeDayObj.weekday})${activeDayObj.isSunday ? " — Sunday" : ""}
             </span>
-            <span class="text-[#526583]">Present / Absent retained across all ${days.length} days</span>
+            <span class="text-[#526583]">Green dot (•) = saved date • Click any date to view/edit</span>
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-[#d7e3f3] bg-slate-950/60">
@@ -2214,6 +2257,11 @@
                   const key = `${s.id}__${state.attendanceDay}`;
                   const isPresent = state.attendanceRecords[key] === "present";
                   const monthPresent = days.filter((d) => state.attendanceRecords[`${s.id}__${d.iso}`] === "present").length;
+                  const studentMarked = days.filter((d) => {
+                    const st = state.attendanceRecords[`${s.id}__${d.iso}`];
+                    return st === "present" || st === "absent";
+                  }).length;
+                  const stuRate = studentMarked ? Math.round((monthPresent / studentMarked) * 100) : null;
                   return `
                     <tr>
                       <td class="py-2 px-3 font-bold">${s.roll_number}</td>
@@ -2221,7 +2269,7 @@
                       <td class="py-2 px-3 text-center">
                         <input type="checkbox" data-id="${s.id}" class="att-chk w-4 h-4 accent-emerald-400 cursor-pointer" ${isPresent ? "checked" : ""} />
                       </td>
-                      <td class="py-2 px-3 text-right font-bold text-[#13745b]">${monthPresent} / ${days.length}</td>
+                      <td class="py-2 px-3 text-right font-bold text-[#13745b]">${monthPresent} / ${studentMarked || 0}${stuRate !== null ? ` (${stuRate}%)` : ""}</td>
                     </tr>
                   `;
                 }).join("")}
@@ -2725,6 +2773,25 @@
         showToast("You can set up your Parent PIN anytime in the Parent tab.");
       });
 
+            // Task 13: Resilient Parent PIN helper (Edge Function primary + PostgreSQL RPC fallback)
+      async function invokeParentPin(payload) {
+        if (!sb) return { data: null, error: { message: "Supabase unavailable." } };
+        try {
+          const { data, error } = await sb.functions.invoke("parent-pin", { body: payload });
+          if (!error && data) return { data, error: null };
+          const msg = String(error?.message || "");
+          const isEdgeUnreachable = !data || msg.includes("Failed to send a request") || msg.includes("FunctionsFetchError") || msg.includes("Relay Error");
+          if (!isEdgeUnreachable) return { data, error };
+        } catch (_) {}
+        if (payload.action === "setup_pin") {
+          return await sb.rpc("setup_parent_pin_rpc", { p_parent_code: payload.parent_code || "", p_pin: payload.pin || "" });
+        }
+        if (payload.action === "teacher_reset_pin") {
+          return await sb.rpc("teacher_reset_parent_pin_rpc", { p_student_id: payload.student_id });
+        }
+        return await sb.rpc("verify_parent_pin_rpc", { p_pin: payload.pin || "" });
+      }
+
       $("parentProfileModalForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         $("modalParentErr").textContent = "";
@@ -2736,8 +2803,8 @@
           return;
         }
         if (state.liveMode && sb) {
-          const { data, error } = await sb.functions.invoke("parent-pin", {
-            body: { student_id: state.profile.id, action: "setup_pin", parent_code: pid || state.profile.parent_code, pin: p1 }
+          const { data, error } = await invokeParentPin({
+            student_id: state.profile.id, action: "setup_pin", parent_code: pid || state.profile.parent_code, pin: p1
           });
           if (error || !data?.activated) {
             $("modalParentErr").textContent = data?.error || error?.message || "Setup failed.";
@@ -2818,8 +2885,8 @@
           return;
         }
         if (state.liveMode && sb) {
-          const { data, error } = await sb.functions.invoke("parent-pin", {
-            body: { student_id: state.profile.id, action: "setup_pin", parent_code: state.verifiedParentCode, pin: p1 }
+          const { data, error } = await invokeParentPin({
+            student_id: state.profile.id, action: "setup_pin", parent_code: state.verifiedParentCode, pin: p1
           });
           if (error || !data?.activated) {
             $("setupPinError").textContent = data?.error || error?.message || "Activation failed.";
@@ -2844,12 +2911,73 @@
         if ($("pinInput").value.length < 4) { $("pinInput").value += k.dataset.key; syncPinDots(); }
       }));
       $("pinClear").addEventListener("click", () => { $("pinInput").value = ""; $("pinError").textContent = ""; syncPinDots(); });
+            async function acknowledgeParentItem(itemType, itemId) {
+        const payload = state.parentHistoryPayload;
+        if (!payload) return;
+        let ackAt = new Date().toISOString();
+        if (state.liveMode && sb && state.lastUnlockedPin) {
+          const { data, error } = await sb.rpc("acknowledge_parent_item_rpc", {
+            p_item_type: itemType,
+            p_item_id: itemId,
+            p_pin: state.lastUnlockedPin
+          });
+          if (error || !data?.acknowledged) {
+            showToast(data?.error || error?.message || "Could not acknowledge right now.");
+            return;
+          }
+          if (data.acknowledged_at) ackAt = data.acknowledged_at;
+        }
+        const list = itemType === "blank_flag" ? (payload.blank_flags || []) : (payload.notes || []);
+        const target = list.find((x) => String(x.id) === String(itemId));
+        if (target) target.parent_acknowledged_at = ackAt;
+        renderUnlockedParentLists(payload);
+        showToast("Acknowledged ✓");
+      }
+
+      function renderUnlockedParentLists(payload) {
+        $("blankFlagsList").innerHTML = payload.blank_flags?.length
+          ? payload.blank_flags.map((f, idx) => {
+              const fid = f.id || `demo-flag-${idx}`;
+              if (!f.id) f.id = fid;
+              const ackHtml = f.parent_acknowledged_at
+                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${String(f.parent_acknowledged_at).slice(0, 10)})</span>`
+                : `<button type="button" data-ack-type="blank_flag" data-ack-id="${fid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
+              return `<div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+                <span>${f.assignment?.title || "Flagged"}</span>
+                ${ackHtml}
+              </div>`;
+            }).join("")
+          : `<p class="text-[#526583]">No blank copy flags.</p>`;
+
+        $("parentNotesList").innerHTML = payload.notes?.length
+          ? payload.notes.map((n, idx) => {
+              const nid = n.id || `demo-note-${idx}`;
+              if (!n.id) n.id = nid;
+              const ackHtml = n.parent_acknowledged_at
+                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${String(n.parent_acknowledged_at).slice(0, 10)})</span>`
+                : `<button type="button" data-ack-type="note" data-ack-id="${nid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
+              return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
+                <div><span class="text-[#1455e8] font-semibold">${n.teacher?.full_name || "Teacher"}:</span> ${n.note_text}</div>
+                ${ackHtml}
+              </div>`;
+            }).join("")
+          : `<p class="text-[#526583]">No notes yet.</p>`;
+
+        $("parentAttendanceList").innerHTML = payload.attendance?.length
+          ? payload.attendance.map((a) => `<div class="p-2 rounded-xl border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></div>`).join("")
+          : `<p class="text-[#526583]">No attendance yet.</p>`;
+
+        document.querySelectorAll(".ack-parent-item-btn").forEach((btn) => {
+          btn.addEventListener("click", () => acknowledgeParentItem(btn.dataset.ackType, btn.dataset.ackId));
+        });
+      }
+
       $("pinUnlockBtn").addEventListener("click", async () => {
         const pin = $("pinInput").value.trim();
         $("pinError").textContent = "";
         let payload;
         if (state.liveMode && sb) {
-          const { data, error } = await sb.functions.invoke("parent-pin", { body: { student_id: state.profile.id, pin } });
+          const { data, error } = await invokeParentPin({ student_id: state.profile.id, pin });
           if (error || !data?.unlocked) { $("pinError").textContent = data?.error || "Incorrect PIN."; return; }
           payload = data;
         } else {
@@ -2864,15 +2992,7 @@
         state.lastUnlockedPin = pin;
         state.parentHistoryPayload = payload;
         renderHistoryTab();
-        $("blankFlagsList").innerHTML = payload.blank_flags?.length
-          ? payload.blank_flags.map((f) => `<div class="p-2 rounded-xl bg-rose-950/40 border border-rose-200">${f.assignment?.title || "Flagged"}</div>`).join("")
-          : `<p class="text-[#526583]">No blank copy flags.</p>`;
-        $("parentNotesList").innerHTML = payload.notes?.length
-          ? payload.notes.map((n) => `<div class="p-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]"><span class="text-[#1455e8] font-semibold">${n.teacher?.full_name || "Teacher"}:</span> ${n.note_text}</div>`).join("")
-          : `<p class="text-[#526583]">No notes yet.</p>`;
-        $("parentAttendanceList").innerHTML = payload.attendance?.length
-          ? payload.attendance.map((a) => `<div class="p-2 rounded-xl border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></div>`).join("")
-          : `<p class="text-[#526583]">No attendance yet.</p>`;
+        renderUnlockedParentLists(payload);
         renderParentAnalytics();
         $("parentLockScreen").classList.add("hidden");
         $("parentDashboard").classList.remove("hidden");
@@ -2901,21 +3021,13 @@
 
       $("parentRefreshBtn")?.addEventListener("click", async () => {
         if (state.liveMode && sb && state.lastUnlockedPin) {
-          const { data, error } = await sb.functions.invoke("parent-pin", {
-            body: { student_id: state.profile.id, pin: state.lastUnlockedPin }
+          const { data, error } = await invokeParentPin({
+            student_id: state.profile.id, pin: state.lastUnlockedPin
           });
           if (!error && data?.unlocked) {
             state.parentHistoryPayload = data;
             renderHistoryTab();
-            $("blankFlagsList").innerHTML = data.blank_flags?.length
-              ? data.blank_flags.map((f) => `<div class="p-2 rounded-xl bg-rose-950/40 border border-rose-200">${f.assignment?.title || "Flagged"}</div>`).join("")
-              : `<p class="text-[#526583]">No blank copy flags.</p>`;
-            $("parentNotesList").innerHTML = data.notes?.length
-              ? data.notes.map((n) => `<div class="p-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]"><span class="text-[#1455e8] font-semibold">${n.teacher?.full_name || "Teacher"}:</span> ${n.note_text}</div>`).join("")
-              : `<p class="text-[#526583]">No notes yet.</p>`;
-            $("parentAttendanceList").innerHTML = data.attendance?.length
-              ? data.attendance.map((a) => `<div class="p-2 rounded-xl border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></div>`).join("")
-              : `<p class="text-[#526583]">No attendance yet.</p>`;
+            renderUnlockedParentLists(data);
             renderParentAnalytics();
           }
         }
@@ -2958,8 +3070,8 @@
             $("resetPinModalStatus").textContent = "Verified teacher account required.";
             return;
           }
-          const { data, error } = await sb.functions.invoke("parent-pin", {
-            body: { action: "teacher_reset_pin", student_id: s.id }
+          const { data, error } = await invokeParentPin({
+            action: "teacher_reset_pin", student_id: s.id
           });
           if (error || !data?.reset) {
             $("resetPinModalStatus").textContent = data?.error || error?.message || "Reset failed.";
@@ -3368,22 +3480,138 @@
         };
       }
 
+      function getFullIdentityReply() {
+        const modeLabel = state.liveMode ? "Live Supabase" : "Demo Mode";
+        if (isTeacherLearnyMode()) {
+          const tSnap = getTeacherSnapshot();
+          const t = state.teacher || {};
+          const grades = Array.isArray(t.assigned_grades) && t.assigned_grades.length ? t.assigned_grades.join(", ") : "7, 8, 9";
+          const verifiedLabel = t.is_verified_teacher ? "Verified Teacher ✅" : "Teacher (Pending Verification)";
+          const homeroomLabel = t.homeroom_class ? formatClassDisplay(t.homeroom_class) : "None assigned";
+          return `🪪 Your Learnverse Identity\n` +
+            `• Name: ${tSnap.teacherName}\n` +
+            `• Role: ${verifiedLabel}\n` +
+            `• School: ${t.school_name || "Learnverse Academy"}\n` +
+            `• Homeroom (Class Teacher): ${homeroomLabel}\n` +
+            `• Assigned Grades: Grade ${grades} (Viewing: ${tSnap.activeGrade})\n` +
+            `• Connection: ${modeLabel}\n` +
+            `• Class Summary: ${tSnap.students.length} students | ${tSnap.totalHw} posted HW | ✅ ${tSnap.doneStudents.length} done on latest`;
+        }
+        if (state.authenticatedRole === "student") {
+          const snap = getStudentPersonalSnapshot();
+          const p = state.profile || {};
+          const pinStatus = p.has_parent_pin ? "Active 🔒" : "Not set yet (tap Parent tab to set)";
+          const mcqLine = snap.mcqPct !== null ? `${snap.mcqEarned}/${snap.mcqTotal} (${snap.mcqPct}%)` : "No quizzes yet";
+          return `🪪 Your Learnverse Identity\n` +
+            `• Name: ${snap.fullName}\n` +
+            `• Role: Student & Parent Shared Portal\n` +
+            `• School: ${snap.schoolName}\n` +
+            `• Class & Roll #: ${snap.className} (Roll #${snap.rollNumber})\n` +
+            `• Student ID: ${p.student_code || "Not assigned"} | Parent ID: ${p.parent_code || "parent0001"}\n` +
+            `• Parent PIN: ${pinStatus}\n` +
+            `• Progress: 🔥 ${snap.streak}d Streak | ⚡ ${snap.xp} XP | 📚 ${snap.doneCount}/${snap.totalHw} HW | 🎯 ${mcqLine}\n` +
+            `• Connection: ${modeLabel}`;
+        }
+        return `🪪 You are currently not signed in (Landing / Guest Mode).\n\n` +
+          `To see your full profile, class, XP, and records:\n` +
+          `1. Tap "Open Student / Parent Portal" (for Students & Parents), OR\n` +
+          `2. Tap "Open Teacher Portal" (for Verified Teachers).\n` +
+          `3. Sign in with Google or Email OTP (6-digit code).\n\nAsk "How to sign in?" anytime for step-by-step instructions!`;
+      }
+
+      function answerLearnverseAppGuide(q, isTeacher) {
+        const low = String(q || "").toLowerCase();
+
+        if (low.includes("sign in") || low.includes("signin") || low.includes("log in") || low.includes("login") || low.includes("otp") || low.includes("google") || low.includes("sign out") || low.includes("switch account") || low.includes("how to enter") || low.includes("account")) {
+          return `🔑 How to Sign In & Switch Accounts in Learnverse:\n` +
+            `1. Student & Parent Portal: Tap "Open Student / Parent Portal →" on the home screen, then choose "Continue with Google" or enter your Email to get a 6-digit OTP code.\n` +
+            `2. First-Time Profile Setup: Enter your Full Name, School Name, Grade & Division (e.g., Grade 8 - Lilac), Roll #, and optional Parent ID (e.g., parent0001).\n` +
+            `3. Verified Teacher Portal: Tap "Open Teacher Portal →" (or go to Student Settings → "Sign in with teacher" on a shared browser). Only accounts with Verified Teacher status can post/edit homework, flag Blank Copies, reset Parent PINs, or mark Attendance.\n` +
+            `4. Sign Out: Open Settings → Sign Out anytime.`;
+        }
+
+        if (low.includes("pin") || low.includes("parent0001") || low.includes("forgot") || low.includes("unlock") || low.includes("parent tab") || low.includes("parent portal")) {
+          return `🔒 4-Digit Parent PIN & Parent Dashboard Guide:\n` +
+            `• Activate PIN: Open the "Parent" tab → enter your Parent ID (seeded accounts: parent0001–parent0010; new users: e.g. parent0001) → Submit → create a 4-digit PIN.\n` +
+            `• What It Unlocks: Private Teacher-to-Parent notes, Attendance history, and Blank Copy alerts (kept hidden from Student view).\n` +
+            `• Forgot Parent PIN? Ask your Verified Teacher to open Teacher Portal → Student Control → "Reset PIN" for your profile. Once reset, you can create a new 4-digit PIN in the Parent tab.`;
+        }
+
+        if (low.includes("blank copy") || low.includes("undo flag") || low.includes("flag")) {
+          return `🚩 Blank Copy Flag & Undo Guide:\n` +
+            `• For Teachers: Go to Student Control → search or pick a student → click "🚩 Blank Copy" → choose the assignment → Flag Blank Copy (or "↩️ Undo Flag" if flagged by mistake).\n` +
+            `• Effect: Deducts that assignment's +50 XP and notifies parents inside their PIN-locked Parent Dashboard.`;
+        }
+
+        if (low.includes("edit homework") || low.includes("delete homework") || low.includes("publish resource") || low.includes("post homework") || low.includes("study resource")) {
+          return `📝 Teacher Homework & Study Hub Publisher Guide:\n` +
+            `• Post Homework: In Teacher Portal → Homework tab, select your Grade & Division, fill Subject/Title/Tasks + 4-option MCQs (or ask me "Make Science homework on Microorganisms" to auto-fill!), then click Publish.\n` +
+            `• Edit / Delete HW: In Posted Homework History below the form, click Edit or Delete on any assignment you posted.\n` +
+            `• Publish Study Resource: Use the Study Hub Resource Publisher in Teacher Portal to add chapter Notes URLs or YouTube links directly to students' Study Hub.`;
+        }
+
+        if (low.includes("attendance") || low.includes("csv") || low.includes("excel") || low.includes("in-class") || low.includes("in class")) {
+          return `📋 Class Teacher Attendance & CSV Export Guide:\n` +
+            `• Open Teacher Portal → "In-Class" tab (visible to verified Class Teachers for their homeroom).\n` +
+            `• Pick a Month and tap any Date pill (marked dates show a dot; Sundays are highlighted).\n` +
+            `• Check Present boxes (or tap "☑ Select All Present"), then click "✓ Save Day" to mark unchecked students Absent and save to Supabase.\n` +
+            `• Click "⬇ Export Full Month CSV" to download the entire month's roll-number report for Excel.`;
+        }
+
+        if (low.includes("history") || low.includes("analytics") || low.includes("refresh") || low.includes("sync")) {
+          return `📊 History, Analytics & Live Sync Guide:\n` +
+            `• History Tab: Review completed homework, past MCQ scores, and unlocked Parent records.\n` +
+            `• Analytics Tab: View Homework completion %, MCQ accuracy, Streak, XP, and Attendance Rate.\n` +
+            `• Live Sync: Tap "🔄 Refresh" on Homework or Parent Dashboard anytime (or switch back to the browser tab) to fetch the latest teacher updates.`;
+        }
+
+        if (low.includes("ai photo") || low.includes("camera") || low.includes("photo check")) {
+          return `📸 AI Notebook Photo Checker is currently in Phase 2 (Under Development / Coming Soon). For now, write homework in your physical notebook first and complete the 3-minute 4-option MCQ check to earn +50 XP!`;
+        }
+
+        if (low.includes("theme") || low.includes("neon") || low.includes("dark") || low.includes("black") || low.includes("daylight")) {
+          return `🎨 Theme Guide: Open Settings → Appearance to switch between Daylight Mode and Neon Black Mode anytime!`;
+        }
+
+        if (low.includes("help") || low.includes("what can you do") || low.includes("how to use") || low.includes("app guide") || low.includes("features") || low.includes("everything")) {
+          return `✦ I'm Learny, your complete Learnverse guide! Here's what I can help with:\n` +
+            `• Identity & Status: Ask "Who am I?" to see your role, school, class, roll #, IDs, XP & streak.\n` +
+            `• Sign In & Setup: Ask "How to sign in?", "How to set Parent PIN?", or "Forgot Parent PIN".\n` +
+            `• Daily Study: Ask "What is my homework?", "My progress", "Study Hub", "History", or solve math like "3x - 7 = 11".\n` +
+            `• Teacher Tools: Ask "Make Science homework on Force", "How to edit homework?", "Blank Copy guide", or "How to export attendance CSV?".`;
+        }
+
+        return null;
+      }
+
       function renderLearnyChips() {
         const box = $("learnyChips");
         if (!box) return;
-        const chips = isTeacherLearnyMode()
-          ? [
-              { label: "📝 Draft HW + MCQ", q: "Draft homework for my class" },
-              { label: "✅ Who Did HW?", q: "Check who has done homework" },
-              { label: "🚩 Blank Copy & Alerts", q: "Show blank copy flags and low XP students" },
-              { label: "📋 Attendance", q: "Show today's attendance summary" }
-            ]
-          : [
-              { label: "📊 My Progress", q: "Show my personal progress report" },
-              { label: "📚 Pending HW", q: "What is my homework today?" },
-              { label: "🎯 Scores & Notes", q: "Show my MCQ scores and teacher notes" },
-              { label: "📝 My Goals", q: "What are my study goals?" }
-            ];
+        let chips;
+        if (isTeacherLearnyMode()) {
+          chips = [
+            { label: "🪪 Who Am I?", q: "Who am I?" },
+            { label: "📝 Draft HW + MCQ", q: "Draft homework for my class" },
+            { label: "✅ Who Did HW?", q: "Check who has done homework" },
+            { label: "🚩 Blank Copy", q: "Show blank copy flags and low XP students" },
+            { label: "📋 Attendance", q: "Show today's attendance summary" }
+          ];
+        } else if (state.authenticatedRole === "student") {
+          chips = [
+            { label: "🪪 Who Am I?", q: "Who am I?" },
+            { label: "📊 My Progress", q: "Show my personal progress report" },
+            { label: "📚 Pending HW", q: "What is my homework today?" },
+            { label: "🔒 Parent PIN", q: "How to set Parent PIN?" },
+            { label: "📝 My Goals", q: "What are my study goals?" }
+          ];
+        } else {
+          chips = [
+            { label: "🔑 How to Sign In", q: "How to sign in?" },
+            { label: "🪪 Who Am I?", q: "Who am I?" },
+            { label: "🔒 Parent PIN", q: "How to set Parent PIN?" },
+            { label: "✦ App Guide", q: "What can you do?" }
+          ];
+        }
         box.innerHTML = chips.map((c) =>
           `<button type="button" data-q="${c.q}" class="learny-chip px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] text-[11px] font-bold border border-[#d7e3f3] hover:brightness-95">${c.label}</button>`
         ).join("");
@@ -3580,6 +3808,9 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
       async function answerTeacherQuery(q) {
         const low = q.toLowerCase();
+        if (low.includes("who am i") || low.includes("my identity") || low.includes("my profile") || low.includes("my account") || low.includes("about me")) {
+          return getFullIdentityReply();
+        }
         await fetchTeacherSubmissions();
         const tSnap = getTeacherSnapshot();
 
@@ -3636,11 +3867,16 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             `⏳ Unmarked: ${unmarked}\n\nOpen the "In-Class" tab to mark or export full-month CSV!`;
         }
 
-        // 5. Math solver fallback
+        // 5. Full Learnverse App Guide
+        const guideAns = answerLearnverseAppGuide(q, true);
+        if (guideAns) return guideAns;
+
+        // 6. Math solver fallback
         const mathAns = solveMathOrEquation(q);
         if (mathAns) return mathAns;
 
         return `I'm your Teacher Assistant, ${tSnap.teacherName}! Try asking:\n` +
+          `• "Who am I?" or "How to edit homework?"\n` +
           `• "Make Science homework on Microorganisms" (auto-fills form + MCQs!)\n` +
           `• "Check who has done homework"\n` +
           `• "Show blank copy flags and low XP students"\n` +
@@ -3680,10 +3916,19 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         const mathAns = solveMathOrEquation(q);
         if (mathAns) return mathAns;
 
+        // 2b. Full Identity ("Who am I?") — works when signed out, Student, or Teacher
+        if (low.includes("who am i") || low.includes("my identity") || low.includes("my account") || low.includes("about me")) {
+          return getFullIdentityReply();
+        }
+
+        // 2c. Full Learnverse App Guide (Sign-in, Parent PIN, Study Hub, Teacher tools, Help)
+        const appGuide = answerLearnverseAppGuide(q, false);
+        if (appGuide) return appGuide;
+
         // 3. Personal Progress Report / Records / Profile
-        if (low.includes("progress") || low.includes("record") || low.includes("report") || low.includes("summary") || low.includes("my stats") || low.includes("who am i") || low.includes("my profile")) {
+        if (low.includes("progress") || low.includes("record") || low.includes("report") || low.includes("summary") || low.includes("my stats") || low.includes("my profile")) {
           if (!snap.isStudent) {
-            return "Sign in as a Student first so I can load and track your personal records!";
+            return getFullIdentityReply();
           }
           const mcqLine = snap.mcqPct !== null
             ? `🎯 MCQ Accuracy: ${snap.mcqEarned}/${snap.mcqTotal} (${snap.mcqPct}%)`
@@ -3816,11 +4061,16 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         const snap = getStudentPersonalSnapshot();
         if ($("stuAnalyticsBadge")) $("stuAnalyticsBadge").textContent = snap.className;
         if ($("studentAnalyticsKpis")) {
+          const attRows = snap.attendance || [];
+          const attPresent = attRows.filter((a) => a.status === "present").length;
+          const attRateVal = attRows.length ? `${Math.round((attPresent / attRows.length) * 100)}%` : (snap.parentUnlocked ? "—" : "🔒 PIN");
+          const attRateSub = attRows.length ? `${attPresent}/${attRows.length} days present` : (snap.parentUnlocked ? "No attendance marked" : "Unlock in Parent tab");
           $("studentAnalyticsKpis").innerHTML = [
             kpiCardHtml("Homework Done", `${snap.completionPct}%`, `${snap.doneCount} of ${snap.totalHw} tasks`),
             kpiCardHtml("MCQ Accuracy", snap.mcqPct !== null ? `${snap.mcqPct}%` : "—", snap.mcqTotal ? `${snap.mcqEarned}/${snap.mcqTotal} correct` : "No quizzes yet", "text-[#13745b]"),
             kpiCardHtml("Active Streak", `${snap.streak}d`, "Keep daily check-ins", "text-amber-600"),
-            kpiCardHtml("Total XP", `${snap.xp}`, "+50 XP per homework", "text-[#46358d]")
+            kpiCardHtml("Total XP", `${snap.xp}`, "+50 XP per homework", "text-[#46358d]"),
+            kpiCardHtml("Attendance", attRateVal, attRateSub, "text-[#13745b]")
           ].join("");
         }
 
