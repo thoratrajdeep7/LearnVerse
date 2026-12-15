@@ -12,7 +12,7 @@ create or replace function public.verify_parent_pin_rpc(p_pin text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -40,7 +40,7 @@ begin
     return jsonb_build_object('unlocked', false, 'error', 'Parent PIN is not set up yet.');
   end if;
 
-  v_hash := encode(digest(v_uid::text || ':' || p_pin, 'sha256'), 'hex');
+  v_hash := encode(digest(convert_to(v_uid::text || ':' || p_pin, 'utf8'), 'sha256'), 'hex');
   if v_secret.pin_hash <> v_hash then
     return jsonb_build_object('unlocked', false, 'error', 'Incorrect 4-digit Parent PIN.');
   end if;
@@ -97,7 +97,7 @@ create or replace function public.acknowledge_parent_item_rpc(p_item_type text, 
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -118,7 +118,7 @@ begin
     return jsonb_build_object('acknowledged', false, 'error', 'Parent PIN is not set up.');
   end if;
 
-  v_hash := encode(digest(v_uid::text || ':' || p_pin, 'sha256'), 'hex');
+  v_hash := encode(digest(convert_to(v_uid::text || ':' || p_pin, 'utf8'), 'sha256'), 'hex');
   if v_secret.pin_hash <> v_hash then
     return jsonb_build_object('acknowledged', false, 'error', 'Parent session expired. Re-enter PIN.');
   end if;
