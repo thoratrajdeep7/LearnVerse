@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Learnverse — School Homework, Parent PIN &amp; Attendance Portal</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -261,16 +262,23 @@
   <!-- Floating Centered Glass Header -->
   <header class="sticky top-3 z-30 px-3 sm:px-4 w-full">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 rounded-2xl glass-nav flex items-center justify-between gap-2 min-w-0">
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-left min-w-0 shrink">
-        <div class="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-xl flex items-center justify-center font-display font-bold text-white text-base sm:text-lg shadow-sm"
-             style="background: linear-gradient(140deg, #1455e8 0%, #0369a1 60%, #06b6d4 100%);">
-          L
-        </div>
+      <div class="flex items-center gap-2 min-w-0 shrink">
+        <button id="mobileSidebarBtn" type="button" title="Tap to open sidebar." aria-label="Tap to open sidebar." class="hidden md:hidden relative group shrink-0 w-9 h-9 rounded-xl bg-[#eaf1fb] border border-[#d7e3f3] text-[#10234b] flex items-center justify-center hover:border-[#1455e8] hover:text-[#1455e8] transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-0 top-full mt-1.5 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#10234b] text-white text-[11px] font-semibold shadow-lg z-50">Tap to open sidebar.</span>
+        </button>
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-left min-w-0 shrink">
+        <img src="logo.png" alt="Learnverse Ecosystem" class="w-[50px] h-[34px] sm:w-[58px] sm:h-[40px] shrink-0 rounded-xl object-cover shadow-sm border border-[#d7e3f3]" />
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight text-[#10234b] truncate">Learnverse</h1>
           <p id="headerSubtitle" class="text-[11px] sm:text-xs text-[#526583] truncate">School Ecosystem</p>
         </div>
-      </button>
+        </button>
+      </div>
 
       <nav id="homeTopNav" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#526583]">
         <a href="#home-features" class="hover:text-[#1455e8] transition-colors">Features</a>
@@ -639,8 +647,7 @@
     <!-- Footer -->
     <footer class="bg-[#f8fbff] border border-[#d7e3f3] rounded-2xl px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#526583]">
       <div class="flex items-center gap-2.5">
-        <span class="w-7 h-7 rounded-lg flex items-center justify-center font-display font-bold text-white text-xs"
-              style="background: linear-gradient(140deg, #1455e8 0%, #0369a1 60%, #06b6d4 100%);">L</span>
+        <img src="logo.png" alt="Learnverse Ecosystem" class="w-10 h-7 rounded-lg object-cover border border-[#d7e3f3]" />
         <span class="font-bold text-[#10234b]">Learnverse</span>
         <span>• School Homework &amp; Attendance Ecosystem</span>
       </div>
@@ -657,9 +664,12 @@
     <div class="flex flex-col md:flex-row gap-6 items-start">
       <!-- Clean VisionaryCourses-style Left Sidebar -->
       <aside id="studentTabBar" class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
-        <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-[#1455e8]">Student Portal</p>
-          <p id="sidebarStudentSchool" class="text-xs font-semibold text-[#526583] truncate mt-0.5">Learnverse Academy</p>
+        <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1 flex items-center gap-2.5">
+          <img src="logo.png" alt="Learnverse" class="w-10 h-7 rounded-lg object-cover shrink-0 border border-[#d7e3f3]" />
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-[#1455e8]">Student Portal</p>
+            <p id="sidebarStudentSchool" class="text-xs font-semibold text-[#526583] truncate mt-0.5">Learnverse Academy</p>
+          </div>
         </div>
         <button data-stab="homework" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1455e8] text-white pill-3d text-left">
           <span>📚</span><span>Homework</span>
@@ -937,10 +947,13 @@
   <!-- ==================== VIEW 3: TEACHER PORTAL (SIDEBAR) ==================== -->
   <section id="view-teacher" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-4 pt-6 overflow-x-clip">
     <div class="flex flex-col md:flex-row gap-6 items-start">
-      <aside class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
-        <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-[#13745b]">Teacher Portal</p>
-          <p class="text-xs font-semibold text-[#526583] mt-0.5">Class &amp; Grade Control</p>
+      <aside id="teacherTabBar" class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
+        <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1 flex items-center gap-2.5">
+          <img src="logo.png" alt="Learnverse" class="w-10 h-7 rounded-lg object-cover shrink-0 border border-[#d7e3f3]" />
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-[#13745b]">Teacher Portal</p>
+            <p class="text-xs font-semibold text-[#526583] mt-0.5">Class &amp; Grade Control</p>
+          </div>
         </div>
         <button data-ttab="homework" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1455e8] text-white pill-3d text-left">
           <span>📝</span><span>Homework</span>
@@ -1592,8 +1605,21 @@
     }, { passive: true });
 
     // ==================== VIEW ROUTER ====================
+    function toggleMobileSidebar(forceOpen) {
+      const inStudent = !$("view-student")?.classList.contains("hidden");
+      const inTeacher = !$("view-teacher")?.classList.contains("hidden");
+      const aside = inStudent ? $("studentTabBar") : (inTeacher ? $("teacherTabBar") : null);
+      if (!aside) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : aside.classList.contains("hidden");
+      aside.classList.toggle("hidden", !shouldOpen);
+      if (shouldOpen) aside.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
     function setView(viewName) {
       state.view = viewName;
+      if (viewName !== "student" && typeof lockParentDashboard === "function") lockParentDashboard();
+      $("mobileSidebarBtn")?.classList.toggle("hidden", viewName === "home");
+      $("studentTabBar")?.classList.add("hidden");
+      $("teacherTabBar")?.classList.add("hidden");
       $("view-home").classList.toggle("hidden", viewName !== "home");
       $("homeTopNav").classList.toggle("md:flex", viewName === "home");
       $("view-student").classList.toggle("hidden", viewName !== "student");
@@ -2851,12 +2877,25 @@
             ? "stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"
             : "stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]";
         });
-        if (tabName === "parent") renderParentGate();
+        if (tabName !== "parent") {
+          lockParentDashboard();
+        } else {
+          renderParentGate();
+        }
         if (tabName === "history") renderHistoryTab();
         if (tabName === "analytics") renderStudentAnalytics();
       }
+      $("mobileSidebarBtn")?.addEventListener("click", () => toggleMobileSidebar());
       document.querySelectorAll(".stab-btn, .stab-m-btn").forEach((btn) => {
-        btn.addEventListener("click", () => switchStudentTab(btn.dataset.stab));
+        btn.addEventListener("click", () => {
+          switchStudentTab(btn.dataset.stab);
+          if (window.innerWidth < 768) toggleMobileSidebar(false);
+        });
+      });
+      document.querySelectorAll(".ttab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (window.innerWidth < 768) toggleMobileSidebar(false);
+        });
       });
       $("historyUnlockParentBtn").addEventListener("click", () => switchStudentTab("parent"));
       $("subjectFilter").addEventListener("change", renderStudyHub);
@@ -2997,7 +3036,16 @@
         $("parentLockScreen").classList.add("hidden");
         $("parentDashboard").classList.remove("hidden");
       });
-      $("lockParentBtn").addEventListener("click", () => { state.lastUnlockedPin = ""; $("parentDashboard").classList.add("hidden"); renderParentGate(); });
+      function lockParentDashboard() {
+        state.lastUnlockedPin = "";
+        state.parentHistoryPayload = null;
+        if ($("pinInput")) $("pinInput").value = "";
+        if ($("pinError")) $("pinError").textContent = "";
+        if (typeof syncPinDots === "function") syncPinDots();
+        $("parentDashboard")?.classList.add("hidden");
+        renderParentGate();
+      }
+      $("lockParentBtn").addEventListener("click", () => lockParentDashboard());
 
       // Task 10: Live Feed Refresh (Student & Parent) + Focus Auto-Refresh + Verified Teacher PIN Reset
       let lastAutoSyncMs = 0;
