@@ -3004,7 +3004,11 @@
       if ($("getStartedBtn")) $("getStartedBtn").textContent = "Continue to Portal →";
       if (role === "teacher") {
         state.teacher = { ...prof, assigned_grades: (prof.assigned_grades || ["8"]).map(normalizeGrade) };
-        state.activeGrade = state.teacher.assigned_grades[0] || "Grade 8";
+        const homeroomGrade = (prof.homeroom_class || "").match(/\d+/)?.[0];
+        const homeroomNorm = homeroomGrade ? normalizeGrade(homeroomGrade) : "";
+        state.activeGrade = (homeroomNorm && state.teacher.assigned_grades.includes(homeroomNorm))
+          ? homeroomNorm
+          : (state.teacher.assigned_grades[0] || "Grade 8");
         const { data: pupils } = await sb.from("profiles").select("id, full_name, class_name, roll_number, xp, streak_count").eq("role", "student").order("roll_number");
         if (pupils) {
           state.students = pupils.map((p) => {
@@ -3012,8 +3016,11 @@
             return { ...p, grade: m ? `Grade ${m[1]}` : p.class_name, section: m ? SECTION_MAP[m[2]] : "" };
           });
         }
-        const gradeNum = state.activeGrade.replace(/\D+/g, "") || "8";
-        const { data: hwRows } = await sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").eq("grade", gradeNum).order("created_at", { ascending: false });
+        const gradeNums = [...new Set(state.teacher.assigned_grades.map((g) => String(g).replace(/\D+/g, "")).filter(Boolean))];
+        const hwQuery = sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").order("created_at", { ascending: false });
+        const { data: hwRows } = gradeNums.length
+          ? await hwQuery.in("grade", gradeNums)
+          : await hwQuery;
         if (hwRows) state.assignments = hwRows;
         if (typeof fetchTeacherSubmissions === "function") await fetchTeacherSubmissions();
         setView("teacher");
@@ -3597,7 +3604,7 @@
         let payload;
         if (state.liveMode && sb) {
           const { data, error } = await invokeParentPin({ student_id: state.profile.id, pin });
-          if (error || !data?.unlocked) { $("pinError").textContent = data?.error || "Incorrect PIN."; return; }
+          if (error || !data?.unlocked) { $("pinError").textContent = data?.error || error?.message || "Incorrect PIN."; return; }
           payload = data;
         } else {
           if (pin !== state.demoPin) { $("pinError").textContent = `Incorrect PIN (demo: ${state.demoPin}).`; return; }
