@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Learnverse — School Homework, Parent PIN &amp; Attendance Portal</title>
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1455e8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Learnverse" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -85,6 +92,51 @@
       -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
       box-shadow: 0 -10px 30px -12px rgba(16, 35, 75, 0.16);
+    }
+    /* Duolingo-Style Streak Fire Celebration Animation */
+    @keyframes lvFlamePop {
+      0% { transform: scale(0.35) translateY(18px); opacity: 0; }
+      55% { transform: scale(1.18) translateY(-6px); opacity: 1; }
+      80% { transform: scale(0.96) translateY(0); }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes lvFlameFlicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 18px rgba(249,115,22,0.7)); }
+      50% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 28px rgba(251,146,60,0.95)); }
+    }
+    @keyframes lvRingPulse {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .lv-flame-enter { animation: lvFlamePop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .lv-flame-live { animation: lvFlameFlicker 950ms ease-in-out infinite; }
+    .lv-flame-ring { animation: lvRingPulse 1.1s ease-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .lv-flame-enter, .lv-flame-live, .lv-flame-ring { animation: none !important; }
+    }
+    /* Synchronized Date & Duolingo-Style Streak Tab */
+    .streak-day-pill {
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .streak-day-pill:hover { transform: translateY(-2px); }
+    .streak-day-active {
+      background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+      color: #ffffff;
+      border-color: #ea580c;
+      box-shadow: 0 6px 14px -6px rgba(249, 115, 22, 0.55);
+    }
+    .streak-day-today {
+      border: 2px solid #1455e8;
+      box-shadow: 0 0 0 3px rgba(20, 85, 232, 0.14);
+    }
+    body.theme-neon-black .streak-day-pill:not(.streak-day-active) {
+      background: rgba(15, 23, 42, 0.85) !important;
+      border-color: rgba(56, 189, 248, 0.3) !important;
+      color: #e2e8f0 !important;
+    }
+    body.theme-neon-black .streak-day-today {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
     }
     body.theme-neon-black .bottom-dock {
       background: rgba(6, 10, 22, 0.92) !important;
@@ -287,6 +339,10 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="installPwaBtn" type="button" class="hidden inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1455e8] text-white shadow-sm hover:brightness-105 whitespace-nowrap">📲 <span class="hidden sm:inline">Install</span></button>
+        <button id="headerDateBtn" type="button" title="Open Date & Streak Calendar" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full bg-white text-[#10234b] border border-[#d7e3f3] hover:border-[#1455e8] hover:text-[#1455e8] whitespace-nowrap transition-colors">
+          <span>📅</span><span id="headerDateText">Syncing...</span>
+        </button>
         <span id="connectionBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] whitespace-nowrap">
           Ready
         </span>
@@ -514,7 +570,7 @@
           <div class="w-10 h-10 rounded-xl bg-[#eaf1fb] text-[#13745b] flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
           </div>
-          <h4 class="text-base font-bold text-[#10234b]">Blank Copy Alerts</h4>
+          <h4 class="text-base font-bold text-[#10234b]">Incomplete Notebook Alerts</h4>
           <p class="text-xs text-[#526583] leading-relaxed">Flag incomplete notebooks in class and automatically notify parents inside their PIN-protected dashboard.</p>
         </div>
 
@@ -680,6 +736,9 @@
         <button data-stab="analytics" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>📊</span><span>Analytics</span>
         </button>
+        <button data-stab="dates" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
+          <span>📅</span><span>Dates &amp; Streak</span>
+        </button>
         <button data-stab="studyhub" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>🗂️</span><span>Study Hub</span>
         </button>
@@ -839,7 +898,7 @@
 
         <div id="parentOverviewView" class="space-y-4">
           <div class="card-3d rounded-2xl p-4 space-y-2 border-rose-200">
-            <h3 class="text-sm font-bold text-rose-700">🚩 Blank Copy Alerts</h3>
+            <h3 class="text-sm font-bold text-rose-700">🚩 Incomplete Notebook Alerts</h3>
             <div id="blankFlagsList" class="space-y-2 text-xs text-[#526583]"></div>
           </div>
           <div class="card-3d rounded-2xl p-4 space-y-2">
@@ -933,14 +992,56 @@
     </div>
       </div>
     </div>
+    <!-- Sub-tab: Dates & Duolingo-Style Streak -->
+    <div id="stab-dates" class="hidden space-y-4 tab-animate">
+      <div class="card-3d rounded-3xl p-5 bg-gradient-to-br from-white to-[#fff7ed]/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600">Synced Calendar · IST</p>
+            <h2 id="sLiveDateTitle" class="font-display text-lg sm:text-xl font-bold text-[#10234b]">Loading date...</h2>
+            <p id="sLiveDateSub" class="text-xs text-[#526583]">Day &amp; date automatically stay synced with Asia/Kolkata.</p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md flex items-center gap-2">
+            <span class="text-2xl leading-none">🔥</span>
+            <div>
+              <p id="sStreakBigCount" class="text-xl font-extrabold leading-tight">0</p>
+              <p class="text-[10px] font-bold uppercase tracking-wider opacity-90">Day Streak</p>
+            </div>
+          </div>
+        </div>
+        <p id="sStreakGoalBanner" class="text-xs font-semibold px-3 py-2 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3]">
+          Complete today’s homework check to keep your Duolingo-style streak alive!
+        </p>
+        <div id="sWeekStrip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <div class="card-3d rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="sCalMonthLabel" class="font-display text-sm sm:text-base font-bold text-[#10234b]">Month</h3>
+          <div class="flex items-center gap-1.5">
+            <button id="sCalPrevBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold hover:border-[#1455e8] border border-[#d7e3f3]">←</button>
+            <button id="sCalTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-[#1455e8] text-xs font-bold border border-[#d7e3f3] hover:bg-[#eaf1fb]">Today</button>
+            <button id="sCalNextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold hover:border-[#1455e8] border border-[#d7e3f3]">→</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#526583] uppercase">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div id="sCalGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div id="sSelectedDateDetails" class="card-3d rounded-3xl p-5 space-y-2 text-xs"></div>
+    </div>
+
     <!-- Mobile App Bottom Dock (Student) -->
-    <nav id="studentMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
-      <button data-stab="homework" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📚</span><span>HW</span></button>
-      <button data-stab="history" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🕘</span><span>History</span></button>
-      <button data-stab="analytics" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📊</span><span>Stats</span></button>
-      <button data-stab="studyhub" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🗂️</span><span>Study</span></button>
-      <button data-stab="parent" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🔒</span><span>Parent</span></button>
-      <button data-stab="settings" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">⚙️</span><span>Set</span></button>
+    <nav id="studentMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-7 gap-0.5">
+      <button data-stab="homework" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-sm">📚</span><span>HW</span></button>
+      <button data-stab="history" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">🕘</span><span>Hist</span></button>
+      <button data-stab="dates" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📅</span><span>Dates</span></button>
+      <button data-stab="analytics" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📊</span><span>Stats</span></button>
+      <button data-stab="studyhub" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">🗂️</span><span>Study</span></button>
+      <button data-stab="parent" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">🔒</span><span>Parent</span></button>
+      <button data-stab="settings" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">⚙️</span><span>Set</span></button>
     </nav>
   </section>
 
@@ -966,6 +1067,9 @@
         </button>
         <button data-ttab="analytics" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>📊</span><span>Analytics</span>
+        </button>
+        <button data-ttab="tdates" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
+          <span>📅</span><span>Dates &amp; Streaks</span>
         </button>
         <button data-ttab="tsettings" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>⚙️</span><span>Settings</span>
@@ -1224,12 +1328,45 @@
       </div>
     </div>
     <!-- Mobile App Bottom Dock (Teacher) -->
-    <nav id="teacherMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1.5 py-1.5 grid grid-cols-5 gap-1">
+    <!-- Teacher Tab: Dates & Class Streaks -->
+    <div id="ttab-tdates" class="hidden space-y-4 tab-animate">
+      <div class="card-3d rounded-3xl p-5 bg-gradient-to-br from-white to-[#eaf1fb]/60 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#13745b]">Classroom Schedule · IST</p>
+            <h2 id="tLiveDateTitle" class="font-display text-lg sm:text-xl font-bold text-[#10234b]">Loading date...</h2>
+            <p id="tLiveDateSub" class="text-xs text-[#526583]">Tap any date to inspect homework due &amp; jump straight to attendance.</p>
+          </div>
+          <button id="tJumpTodayAttBtn" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">📋 Mark Today’s Attendance</button>
+        </div>
+        <div id="tWeekStrip" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <div class="card-3d rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="tCalMonthLabel" class="font-display text-sm sm:text-base font-bold text-[#10234b]">Month</h3>
+          <div class="flex items-center gap-1.5">
+            <button id="tCalPrevBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold border border-[#d7e3f3]">←</button>
+            <button id="tCalTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-[#1455e8] text-xs font-bold border border-[#d7e3f3] hover:bg-[#eaf1fb]">Today</button>
+            <button id="tCalNextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold border border-[#d7e3f3]">→</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#526583] uppercase">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div id="tCalGrid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div id="tSelectedDateDetails" class="card-3d rounded-3xl p-5 space-y-2 text-xs"></div>
+    </div>
+
+    <nav id="teacherMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-6 gap-0.5">
       <button data-ttab="homework" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📝</span><span>HW</span></button>
       <button data-ttab="students" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🎓</span><span>Students</span></button>
       <button data-ttab="inclass" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📋</span><span>In-Class</span></button>
-      <button data-ttab="analytics" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📊</span><span>Stats</span></button>
-      <button data-ttab="tsettings" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">⚙️</span><span>Set</span></button>
+      <button data-ttab="tdates" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📅</span><span>Dates</span></button>
+      <button data-ttab="analytics" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📊</span><span>Stats</span></button>
+      <button data-ttab="tsettings" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">⚙️</span><span>Set</span></button>
     </nav>
   </section>
 
@@ -1265,22 +1402,16 @@
     </div>
   </div>
 
-  <!-- Teacher Sign-In Modal (Google + Email) -->
+  <!-- Teacher Sign-In Modal (Email + Password) -->
   <div id="teacherAuthModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Teacher Sign In</h3>
         <button id="closeTeacherAuth" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
-      <button id="googleTeacherBtn" type="button" class="w-full btn-3d py-2.5 px-4 rounded-xl bg-white border border-[#d7e3f3] text-[#10234b] font-bold text-sm flex items-center justify-center gap-2.5">
-        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-        <span>Continue with Google</span>
-      </button>
-      <div class="flex items-center gap-2 text-[11px] text-[#526583]">
-        <span class="flex-1 h-px bg-[#d7e3f3]"></span><span>or teacher email</span><span class="flex-1 h-px bg-[#d7e3f3]"></span>
-      </div>
+      <p class="text-xs text-[#526583]">Sign in with your assigned Teacher Email ID and Password.</p>
       <form id="teacherAuthForm" class="space-y-3">
-        <input id="tchLoginEmail" type="email" required placeholder="teacher1@learnverse.school"
+        <input id="tchLoginEmail" type="email" required placeholder="teacher01@learnverse.school"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         <input id="tchLoginPass" type="password" placeholder="Password (or leave blank for email link)"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
@@ -1398,12 +1529,12 @@
     </div>
   </div>
 
-  <!-- Blank Copy Assignment Selector & Undo Modal (Task 9) -->
+  <!-- Incomplete Notebook Assignment Selector & Undo Modal (Task 9) -->
   <div id="blankCopyModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-3xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 id="blankModalTitle" class="text-base font-bold text-[#10234b]">Blank Copy Check</h3>
+          <h3 id="blankModalTitle" class="text-base font-bold text-[#10234b]">Incomplete Notebook Check</h3>
           <p id="blankModalSub" class="text-xs text-[#526583]">Select which assignment to flag or undo.</p>
         </div>
         <button id="closeBlankCopyModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
@@ -1414,7 +1545,7 @@
       </div>
       <p id="blankModalStatus" class="text-xs text-[#526583] min-h-[1rem]"></p>
       <div class="flex flex-wrap gap-2">
-        <button id="confirmBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🚩 Flag Blank Copy</button>
+        <button id="confirmBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🚩 Flag Incomplete Notebook</button>
         <button id="undoBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">↩️ Undo Flag</button>
       </div>
     </div>
@@ -1664,12 +1795,19 @@
       ],
       studentNotes: [],
       students: [
-        { id: "demo-student-1", roll_number: 1, full_name: "Rajdeep Thorat", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 420, streak_count: 5, blank_flagged: false },
-        { id: "demo-student-2", roll_number: 2, full_name: "Parv Oswal", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 510, streak_count: 7, blank_flagged: false },
-        { id: "demo-student-3", roll_number: 3, full_name: "Aayush Thigale", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 240, streak_count: 0, blank_flagged: true }
+        { id: "demo-student-1",  roll_number: 1,  full_name: "Rajdeep Thorat",     student_code: "rajdeepthorat0001",     parent_code: "parent0001", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-2",  roll_number: 2,  full_name: "Parv Oswal",         student_code: "parvoswal0002",         parent_code: "parent0002", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-3",  roll_number: 3,  full_name: "Aayush Thigale",     student_code: "aayushthigale0003",     parent_code: "parent0003", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-4",  roll_number: 4,  full_name: "Swaraj Patil",       student_code: "swarajpatil0004",       parent_code: "parent0004", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-5",  roll_number: 5,  full_name: "Rajwardhan Kadam",   student_code: "rajwardhankadam0005",   parent_code: "parent0005", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-6",  roll_number: 6,  full_name: "Piyush Kumar",       student_code: "piyushkumar0006",       parent_code: "parent0006", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-7",  roll_number: 7,  full_name: "Harshwardhan Mane",  student_code: "harshwardhanmane0007",  parent_code: "parent0007", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-8",  roll_number: 8,  full_name: "Shouryajeet Kadam",  student_code: "shouryajeetkadam0008",  parent_code: "parent0008", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-9",  roll_number: 9,  full_name: "Aditya Wankhede",    student_code: "adityawankhede0009",    parent_code: "parent0009", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false },
+        { id: "demo-student-10", roll_number: 10, full_name: "Harshwardhan Patil", student_code: "harshwardhanpatil0010", parent_code: "parent0010", grade: "Grade 8", section: "Lilac", class_name: "Grade 8 - Lilac", xp: 0, streak_count: 0, blank_flagged: false }
       ],
-      attendanceMonth: "2026-12",
-      attendanceDay: "2026-12-12",
+      attendanceMonth: getISTDateOffset(0).slice(0, 7),
+      attendanceDay: getISTDateOffset(0),
       attendanceRecords: {}, // key: `${studentId}__${YYYY-MM-DD}` => 'present' | 'absent'
       mcqs: [{ question_text: "", options_json: ["", "", "", ""], correct_index: 0 }],
       noteTargetStudent: null
@@ -1808,6 +1946,7 @@
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">${escapeHtml(hw.subject)}</span>
               <h3 class="text-base font-bold mt-1.5">${escapeHtml(hw.title)}</h3>
               <p class="text-xs text-[#526583] mt-1">${escapeHtml(hw.tasks_text)}</p>
+              ${hw.incomplete_notebook ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">⚠️ Incomplete Notebook — Marked by Teacher${hw.flagged_at ? ` (${String(hw.flagged_at).slice(0,10)})` : ""}. Please finish in your notebook and re-submit.</div>` : ""}
             </div>
             <span class="text-[11px] text-[#526583] shrink-0">Due ${hw.due_date}</span>
           </div>
@@ -1866,7 +2005,7 @@
           .select("xp, streak_count, last_active_date")
           .eq("id", state.profile.id)
           .maybeSingle();
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getISTDateOffset(0);
         if (freshProf && Number(freshProf.xp || 0) > prevXp) {
           state.profile.xp = freshProf.xp;
           state.profile.streak_count = freshProf.streak_count ?? state.profile.streak_count;
@@ -1876,7 +2015,7 @@
           const earnedXp = 50 + (score * 10);
           const nextXp = prevXp + earnedXp;
           const prevDate = freshProf?.last_active_date || state.profile.last_completed_date || "";
-          const yday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          const yday = getISTDateOffset(-1);
           const nextStreak = prevDate === todayStr
             ? Math.max(Number(freshProf?.streak_count ?? state.profile.streak_count ?? 1), 1)
             : (prevDate === yday ? Number(freshProf?.streak_count ?? state.profile.streak_count ?? 0) + 1 : 1);
@@ -1890,7 +2029,7 @@
           }).eq("id", state.profile.id);
         }
       } else {
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getISTDateOffset(0);
         if (state.profile.last_completed_date !== todayStr) {
           state.profile.streak_count = (state.profile.streak_count || 0) + 1;
           state.profile.last_completed_date = todayStr;
@@ -1904,12 +2043,16 @@
         }));
       }
       hw.done = true;
+      hw.incomplete_notebook = false;
+      hw.submitted_at = new Date().toISOString();
       hw.mcq_score = score;
+      triggerStreakCelebration(state.profile.streak_count || 1, state.profile.xp || 0);
       $("streakCount").textContent = state.profile.streak_count ?? 0;
       $("xpCount").textContent = state.profile.xp ?? 0;
       renderStudentHomework();
       renderHistoryTab();
       renderStudentAnalytics();
+      if (typeof renderDateStreakTab === "function") renderDateStreakTab("student");
 
       const remaining = state.assignments.filter((a) => !a.done).length;
       $("congratsTitle").textContent = remaining === 0 ? "Congratulations!" : "Great job!";
@@ -1944,18 +2087,35 @@
 
     function renderHistoryTab() {
       const completed = state.assignments.filter((a) => a.done);
-      $("historyCompletedBadge").textContent = `${completed.length} Completed`;
-      $("historyHomeworkList").innerHTML = completed.length
-        ? completed.map((h) => `
-            <div class="p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-bold text-[#1455e8]">${h.subject}</span>
-                <p class="font-bold text-[#10234b]">${escapeHtml(h.title)}</p>
-                <p class="text-[11px] text-[#526583]">Due ${h.due_date}</p>
-              </div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200">✓ Completed</span>
-            </div>`).join("")
-        : `<p class="text-[#526583]">No completed homework yet.</p>`;
+      const flaggedHw = state.assignments.filter((a) => a.incomplete_notebook);
+      $("historyCompletedBadge").textContent = flaggedHw.length
+        ? `${completed.length} Done · ${flaggedHw.length} Incomplete`
+        : `${completed.length} Completed`;
+      const combined = [...flaggedHw, ...completed];
+      $("historyHomeworkList").innerHTML = combined.length
+        ? combined.map((h) => {
+            const qLen = (h.mcq_questions || []).length;
+            const scoreStr = (typeof h.mcq_score === "number" && qLen > 0) ? ` · MCQ ${h.mcq_score}/${qLen}` : "";
+            const dateStr = h.submitted_at ? `Submitted ${String(h.submitted_at).slice(0, 10)}` : `Due ${h.due_date || "—"}`;
+            return h.incomplete_notebook
+              ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold text-rose-700">${escapeHtml(h.subject)}</span>
+                    <p class="font-bold text-[#10234b]">${escapeHtml(h.title)}</p>
+                    <p class="text-[11px] text-rose-700">${h.flagged_at ? `Flagged ${String(h.flagged_at).slice(0, 10)}` : dateStr}</p>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-rose-700 border border-rose-300">⚠️ Incomplete Notebook</span>
+                </div>`
+              : `<div class="p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold text-[#1455e8]">${escapeHtml(h.subject)}</span>
+                    <p class="font-bold text-[#10234b]">${escapeHtml(h.title)}</p>
+                    <p class="text-[11px] text-[#526583]">${dateStr}${scoreStr}</p>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200">✓ Completed</span>
+                </div>`;
+          }).join("")
+        : `<p class="text-[#526583]">No homework history yet. Complete an assignment to see it here.</p>`;
 
       $("historyNotesList").innerHTML = state.studentNotes.length
         ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]">${escapeHtml(n.note_text)}</div>`).join("")
@@ -1966,9 +2126,9 @@
           .map((a) => `<span class="px-2.5 py-1 rounded-lg bg-[#f8fbff] border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></span>`)
           .join("");
         const flags = (state.parentHistoryPayload.blank_flags || [])
-          .map((f) => `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">${f.assignment?.title || "Blank Copy Flag"}</div>`)
+          .map((f) => `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">${f.assignment?.title || "Incomplete Notebook Flag"}</div>`)
           .join("");
-        $("historyParentSection").innerHTML = `${flags || "<p>No blank copy flags.</p>"}<div class="flex flex-wrap gap-2 pt-1">${att || "<span>No attendance records yet.</span>"}</div>`;
+        $("historyParentSection").innerHTML = `${flags || "<p>No incomplete notebook flags.</p>"}<div class="flex flex-wrap gap-2 pt-1">${att || "<span>No attendance records yet.</span>"}</div>`;
       } else {
         $("historyParentSection").innerHTML = `<p>Parent attendance &amp; private alerts are PIN-protected. Unlock the <strong>Parent</strong> tab to view them here.</p>`;
       }
@@ -2131,14 +2291,14 @@
           else pendingCount++;
 
           const badge = isFlagged
-            ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">🚩 Blank Copy</span>`
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">🚩 Incomplete Notebook</span>`
             : isDone
               ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">✓ Done${totalMcq ? ` • ${sub.mcq_score ?? 0}/${totalMcq} MCQ` : ""}</span>`
               : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3] text-[11px] font-bold">⏳ Pending</span>`;
 
           const actionBtn = isFlagged
             ? `<button type="button" data-sid="${s.id}" data-flag="0" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-bold hover:bg-[#dce8fb]">↩️ Undo</button>`
-            : `<button type="button" data-sid="${s.id}" data-flag="1" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">🚩 Flag Blank</button>`;
+            : `<button type="button" data-sid="${s.id}" data-flag="1" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">🚩 Flag Incomplete</button>`;
 
           return `<div class="p-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
@@ -2169,7 +2329,7 @@
 
     async function toggleAssignmentBlankFlag(hwId, studentId, shouldFlag) {
       if (!state.teacher?.is_verified_teacher) {
-        showToast("Only Verified Teachers can flag Blank Copy.");
+        showToast("Only Verified Teachers can flag Incomplete Notebook.");
         return;
       }
       const s = state.students.find((st) => st.id === studentId);
@@ -2190,9 +2350,17 @@
           state.teacherSubmissions = [...(state.teacherSubmissions || []), { assignment_id: hwId, student_id: studentId, marked_done: false, mcq_score: 0, blank_copy_flagged: shouldFlag }];
         }
       }
+      const targetHw = state.assignments.find((a) => a.id === hwId);
+      if (targetHw && studentId === state.profile.id) {
+        targetHw.incomplete_notebook = shouldFlag;
+        targetHw.flagged_at = shouldFlag ? new Date().toISOString() : null;
+        if (shouldFlag) targetHw.done = false;
+        renderStudentHomework();
+        renderHistoryTab();
+      }
       const stillFlagged = (state.teacherSubmissions || []).some((sub) => sub.student_id === studentId && sub.blank_copy_flagged);
       s.blank_flagged = shouldFlag ? true : stillFlagged;
-      showToast(shouldFlag ? `Flagged Blank Copy for ${s.full_name}.` : `Cleared Blank Copy flag for ${s.full_name}.`);
+      showToast(shouldFlag ? `Flagged Incomplete Notebook for ${s.full_name}.` : `Cleared Incomplete Notebook flag for ${s.full_name}.`);
       renderHwSubmissionsModal();
       renderHistory();
       renderStudents();
@@ -2247,12 +2415,12 @@
             <div class="flex items-center gap-2">
               <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${s.roll_number}</span>
               <h3 class="text-sm font-bold">${escapeHtml(s.full_name)}</h3>
-              ${s.blank_flagged ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700">🚩 Blank Copy</span>` : ""}
+              ${s.blank_flagged ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700">🚩 Incomplete Notebook</span>` : ""}
             </div>
             <p class="text-xs text-[#526583] mt-1">${s.class_name} • 🔥 ${s.streak_count}d • ⚡ ${s.xp} XP</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600" : "bg-rose-600"} text-white text-xs font-bold">${s.blank_flagged ? "🚩 Manage Flag" : "🚩 Blank Copy"}</button>
+            <button type="button" data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600" : "bg-rose-600"} text-white text-xs font-bold">${s.blank_flagged ? "🚩 Manage Flag" : "🚩 Incomplete Notebook"}</button>
             <button type="button" data-id="${s.id}" class="open-note-btn btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">💬 Notes</button>
             <button type="button" data-id="${s.id}" class="reset-pin-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
           </div>
@@ -2268,7 +2436,7 @@
       const s = state.students.find((st) => st.id === studentId);
       if (!s) return;
       state.blankTargetStudent = s;
-      $("blankModalTitle").textContent = `Blank Copy: ${s.full_name}`;
+      $("blankModalTitle").textContent = `Incomplete Notebook: ${s.full_name}`;
       $("blankModalSub").textContent = `${s.class_name || "Class"} • Roll #${s.roll_number}`;
       await fetchTeacherSubmissions();
 
@@ -2288,7 +2456,7 @@
         sel.innerHTML = `<option value="">No assignments posted for this class</option>`;
       }
       $("blankModalStatus").textContent = s.blank_flagged
-        ? "Currently flagged for Blank Copy. Select an assignment to flag or undo."
+        ? "Currently flagged for Incomplete Notebook. Select an assignment to flag or undo."
         : "Select the assignment to flag if the physical notebook was blank.";
       $("blankCopyModal").classList.remove("hidden");
     }
@@ -2320,7 +2488,7 @@
       $("blankCopyModal").classList.add("hidden");
       renderStudents();
       if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
-      showToast(shouldFlag ? `Flagged Blank Copy for ${s.full_name}` : `Removed Blank Copy flag for ${s.full_name}`);
+      showToast(shouldFlag ? `Flagged Incomplete Notebook for ${s.full_name}` : `Removed Incomplete Notebook flag for ${s.full_name}`);
     }
 
     async function openTeacherNoteModal(studentId) {
@@ -2649,7 +2817,7 @@
 
       const [{ data: hwRows }, { data: subRows }, { data: noteRows }, { data: resRows }] = await Promise.all([
         sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").eq("grade", gradeNum).order("created_at", { ascending: false }),
-        sb.from("submissions").select("assignment_id, marked_done, mcq_score, created_at").eq("student_id", prof.id),
+        sb.from("submissions").select("assignment_id, marked_done, mcq_score, blank_copy_flagged, flagged_at, created_at").eq("student_id", prof.id),
         sb.from("private_notes").select("note_text").eq("student_id", prof.id).eq("audience", "student").order("created_at", { ascending: false }),
         sb.from("study_resources").select("*").eq("grade", gradeNum).order("created_at", { ascending: false })
       ]);
@@ -2666,7 +2834,10 @@
         const sub = subMap.get(h.id);
         return {
           ...h,
-          done: Boolean(sub?.marked_done),
+          done: Boolean(sub?.marked_done && !sub?.blank_copy_flagged),
+          incomplete_notebook: Boolean(sub?.blank_copy_flagged),
+          flagged_at: sub?.flagged_at || null,
+          submitted_at: sub?.created_at || null,
           mcq_score: typeof sub?.mcq_score === "number" ? sub.mcq_score : null
         };
       });
@@ -2908,10 +3079,7 @@
         $("stuAuthError").textContent = "";
         try { await signInWithGoogle("student"); } catch (err) { $("stuAuthError").textContent = err.message || "Google sign-in failed."; }
       });
-      $("googleTeacherBtn").addEventListener("click", async () => {
-        $("tchAuthError").textContent = "";
-        try { await signInWithGoogle("teacher"); } catch (err) { $("tchAuthError").textContent = err.message || "Google sign-in failed."; }
-      });
+      // Google sign-in intentionally removed from Teacher Portal (Email + Password only).
 
       $("studentAuthForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -3091,7 +3259,7 @@
         { id: "signin", label: "Sign in with Google or Email OTP (Verified Teacher badge active)" },
         { id: "grades", label: "Confirm Assigned Grades & School in the Homework tab" },
         { id: "posthw", label: "Post today's Homework + 2 MCQs (or ask Learny to draft it)" },
-        { id: "roster", label: "Open 📋 Roster in Posted Homework History to track Done / Flag Blank Copy" },
+        { id: "roster", label: "Open 📋 Roster in Posted Homework History to track Done / Flag Incomplete Notebook" },
         { id: "attend", label: "Mark In-Class Roll-Number Attendance & export 1-click CSV/Excel" }
       ];
 
@@ -3147,7 +3315,7 @@
           "Daily 5-Step Classroom Flow:",
           "1. Open the link and tap Teacher Portal -> Sign in with your verified Google/Email account.",
           "2. Select your Assigned Grade and post Homework + 2 quick MCQs (or tap Ask Learny to Draft HW).",
-          "3. Click 📋 Roster on Posted Homework History to see who finished and flag/undo Blank Copy.",
+          "3. Click 📋 Roster on Posted Homework History to see who finished and flag/undo Incomplete Notebook.",
           "4. Use Student Control to send private Teacher-to-Parent notes (with Parent Seen receipts) or reset forgotten Parent PINs.",
           "5. Open In-Class to take Roll-Number Attendance and export CSV/Excel in 1 click."
         ].filter(Boolean).join("\n");
@@ -3168,7 +3336,7 @@
 
       // Student Sidebar Tabs
       function switchStudentTab(tabName) {
-        ["homework", "history", "analytics", "studyhub", "parent", "settings"].forEach((t) => {
+        ["homework", "history", "dates", "analytics", "studyhub", "parent", "settings"].forEach((t) => {
           const el = $(`stab-${t}`);
           el.classList.toggle("hidden", t !== tabName);
           if (t === tabName) el.classList.add("tab-animate");
@@ -3190,6 +3358,7 @@
         }
         if (tabName === "history") renderHistoryTab();
         if (tabName === "analytics") renderStudentAnalytics();
+        if (tabName === "dates") renderDateStreakTab("student");
       }
       $("mobileSidebarBtn")?.addEventListener("click", () => toggleMobileSidebar());
       document.querySelectorAll(".stab-btn, .stab-m-btn").forEach((btn) => {
@@ -3292,7 +3461,7 @@
                 ${ackHtml}
               </div>`;
             }).join("")
-          : `<p class="text-[#526583]">No blank copy flags.</p>`;
+          : `<p class="text-[#526583]">No incomplete notebook flags.</p>`;
 
         $("parentNotesList").innerHTML = payload.notes?.length
           ? payload.notes.map((n, idx) => {
@@ -3441,7 +3610,7 @@
 
       // Teacher Sub-tabs (Sidebar + Mobile Dock)
       function switchTeacherTab(tabName) {
-        ["homework", "students", "inclass", "analytics", "tsettings"].forEach((t) => {
+        ["homework", "students", "inclass", "tdates", "analytics", "tsettings"].forEach((t) => {
           const el = $(`ttab-${t}`);
           el.classList.toggle("hidden", t !== tabName);
           if (t === tabName) el.classList.add("tab-animate");
@@ -3458,6 +3627,7 @@
         });
         if (tabName === "inclass") renderAttendanceTable();
         if (tabName === "analytics") renderTeacherAnalytics();
+        if (tabName === "tdates") renderDateStreakTab("teacher");
       }
       document.querySelectorAll(".ttab-btn, .ttab-m-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchTeacherTab(btn.dataset.ttab));
@@ -4084,13 +4254,13 @@
         if (low.includes("pin") || low.includes("parent0001") || low.includes("forgot") || low.includes("unlock") || low.includes("parent tab") || low.includes("parent portal")) {
           return `🔒 4-Digit Parent PIN & Parent Dashboard Guide:\n` +
             `• Activate PIN: Open the "Parent" tab → enter your Parent ID (seeded accounts: parent0001–parent0010; new users: e.g. parent0001) → Submit → create a 4-digit PIN.\n` +
-            `• What It Unlocks: Private Teacher-to-Parent notes, Attendance history, and Blank Copy alerts (kept hidden from Student view).\n` +
+            `• What It Unlocks: Private Teacher-to-Parent notes, Attendance history, and Incomplete Notebook alerts (kept hidden from Student view).\n` +
             `• Forgot Parent PIN? Ask your Verified Teacher to open Teacher Portal → Student Control → "Reset PIN" for your profile. Once reset, you can create a new 4-digit PIN in the Parent tab.`;
         }
 
-        if (low.includes("blank copy") || low.includes("undo flag") || low.includes("flag")) {
-          return `🚩 Blank Copy Flag & Undo Guide:\n` +
-            `• For Teachers: Go to Student Control → search or pick a student → click "🚩 Blank Copy" → choose the assignment → Flag Blank Copy (or "↩️ Undo Flag" if flagged by mistake).\n` +
+        if (low.includes("incomplete notebook") || low.includes("undo flag") || low.includes("flag")) {
+          return `🚩 Incomplete Notebook Flag & Undo Guide:\n` +
+            `• For Teachers: Go to Student Control → search or pick a student → click "🚩 Incomplete Notebook" → choose the assignment → Flag Incomplete Notebook (or "↩️ Undo Flag" if flagged by mistake).\n` +
             `• Effect: Deducts that assignment's +50 XP and notifies parents inside their PIN-locked Parent Dashboard.`;
         }
 
@@ -4129,7 +4299,7 @@
             `• Identity & Status: Ask "Who am I?" to see your role, school, class, roll #, IDs, XP & streak.\n` +
             `• Sign In & Setup: Ask "How to sign in?", "How to set Parent PIN?", or "Forgot Parent PIN".\n` +
             `• Daily Study: Ask "What is my homework?", "My progress", "Study Hub", "History", or solve math like "3x - 7 = 11".\n` +
-            `• Teacher Tools: Ask "Make Science homework on Force", "How to edit homework?", "Blank Copy guide", or "How to export attendance CSV?".`;
+            `• Teacher Tools: Ask "Make Science homework on Force", "How to edit homework?", "Incomplete Notebook guide", or "How to export attendance CSV?".`;
         }
 
         return null;
@@ -4144,7 +4314,7 @@
             { label: "🪪 Who Am I?", q: "Who am I?" },
             { label: "📝 Draft HW + MCQ", q: "Draft homework for my class" },
             { label: "✅ Who Did HW?", q: "Check who has done homework" },
-            { label: "🚩 Blank Copy", q: "Show blank copy flags and low XP students" },
+            { label: "🚩 Incomplete Notebook", q: "Show incomplete notebook flags and low XP students" },
             { label: "📋 Attendance", q: "Show today's attendance summary" }
           ];
         } else if (state.authenticatedRole === "student") {
@@ -4403,10 +4573,10 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         if (low.includes("blank") || low.includes("flag") || low.includes("alert") || low.includes("low")) {
           const flagged = tSnap.flaggedStudents.length
             ? tSnap.flaggedStudents.map((s) => `• Roll #${s.roll_number} ${s.full_name} (🚩 Flagged)`).join("\n")
-            : "• No Blank Copy flags right now.";
+            : "• No Incomplete Notebook flags right now.";
           const lowXp = [...tSnap.students].sort((a, b) => (a.xp || 0) - (b.xp || 0)).slice(0, 3)
             .map((s) => `• Roll #${s.roll_number} ${s.full_name}: ⚡ ${s.xp || 0} XP, 🔥 ${s.streak_count || 0}d`).join("\n");
-          return `🚩 Blank Copy Flags (${tSnap.activeGrade}):\n${flagged}\n\n📉 Needs Attention (Lowest XP):\n${lowXp}`;
+          return `🚩 Incomplete Notebook Flags (${tSnap.activeGrade}):\n${flagged}\n\n📉 Needs Attention (Lowest XP):\n${lowXp}`;
         }
 
         // 4. Attendance summary
@@ -4430,7 +4600,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           `• "Who am I?" or "How to edit homework?"\n` +
           `• "Make Science homework on Microorganisms" (auto-fills form + MCQs!)\n` +
           `• "Check who has done homework"\n` +
-          `• "Show blank copy flags and low XP students"\n` +
+          `• "Show incomplete notebook flags and low XP students"\n` +
           `• "Show today's attendance summary"`;
       }
 
@@ -4486,7 +4656,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             : "🎯 MCQ Accuracy: No completed quizzes recorded yet";
           const attLine = snap.parentUnlocked && snap.attendance.length
             ? `📅 Attendance (recent): ${snap.attendance.filter((a) => a.status === "present").length}/${snap.attendance.length} Present`
-            : "🔒 Attendance & Blank Copy alerts: PIN-protected in Parent tab";
+            : "🔒 Attendance & Incomplete Notebook alerts: PIN-protected in Parent tab";
           return `📊 Personal Record for ${snap.fullName}\n` +
             `🏫 ${snap.schoolName} • ${snap.className} (Roll #${snap.rollNumber})\n` +
             `🔥 Streak: ${snap.streak} day(s) | ⚡ XP: ${snap.xp}\n` +
@@ -4532,7 +4702,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
         // 8. Parent PIN / Profile
         if (low.includes("pin") || low.includes("parent") || low.includes("profile") || low.includes("school") || low.includes("division")) {
-          return `• Your Profile: ${snap.fullName} | ${snap.schoolName} | ${snap.className} | Roll #${snap.rollNumber} (edit in Settings).\n• Parent PIN: Protects private teacher-to-parent notes, attendance, and Blank Copy alerts.`;
+          return `• Your Profile: ${snap.fullName} | ${snap.schoolName} | ${snap.className} | Roll #${snap.rollNumber} (edit in Settings).\n• Parent PIN: Protects private teacher-to-parent notes, attendance, and Incomplete Notebook alerts.`;
         }
 
         // 9. Theme
@@ -4697,7 +4867,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             kpiCardHtml("Attendance", attPct !== null ? `${attPct}%` : "—", att.length ? `${presentDays}/${att.length} days present` : "No records yet", "text-[#13745b]"),
             kpiCardHtml("HW Completion", `${snap.completionPct}%`, `${snap.doneCount}/${snap.totalHw} completed`),
             kpiCardHtml("MCQ Accuracy", snap.mcqPct !== null ? `${snap.mcqPct}%` : "—", snap.mcqTotal ? `${snap.mcqEarned}/${snap.mcqTotal} correct` : "No quizzes yet", "text-[#46358d]"),
-            kpiCardHtml("Blank Copy Flags", `${flags.length}`, flags.length ? "Action needed" : "Clean record", flags.length ? "text-rose-600" : "text-[#13745b]")
+            kpiCardHtml("Incomplete Notebook Flags", `${flags.length}`, flags.length ? "Action needed" : "Clean record", flags.length ? "text-rose-600" : "text-[#13745b]")
           ].join("");
         }
 
@@ -4813,7 +4983,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             ? low.map((s) => `
                 <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center justify-between">
                   <span class="font-bold text-[#10234b]">${s.full_name} (Roll #${s.roll_number})</span>
-                  <span class="font-bold text-rose-700">${s.blank_flagged ? "🚩 Blank Copy" : `⚡ ${s.xp || 0} XP`}</span>
+                  <span class="font-bold text-rose-700">${s.blank_flagged ? "🚩 Incomplete Notebook" : `⚡ ${s.xp || 0} XP`}</span>
                 </div>
               `).join("")
             : `<p class="text-[#13745b] font-semibold">All students are on track!</p>`;
@@ -4840,7 +5010,280 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       $("parentSubAnalyticsBtn")?.addEventListener("click", () => switchParentSubView("analytics"));
 
     });
-  </script>
+  
+    // ==================== SYNCHRONIZED IST DATE & DUOLINGO-STYLE STREAK TAB ====================
+    const dateStreakState = {
+      selectedDate: getISTDateOffset(0),
+      calYear: Number(getISTDateOffset(0).slice(0, 4)),
+      calMonth: Number(getISTDateOffset(0).slice(5, 7)) - 1 // 0-indexed
+    };
+
+    function formatShortISTPill(iso) {
+      const d = new Date(`${iso}T12:00:00+05:30`);
+      return new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short"
+      }).format(d);
+    }
+
+    function formatFullISTTitle(iso) {
+      const d = new Date(`${iso}T12:00:00+05:30`);
+      return new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }).format(d);
+    }
+
+    function getStreakActiveDateSet() {
+      const active = new Set();
+      (state.assignments || []).forEach((a) => {
+        if (a.done && !a.incomplete_notebook && a.submitted_at) {
+          const dt = new Date(a.submitted_at);
+          if (!Number.isNaN(dt.getTime())) {
+            const iso = new Intl.DateTimeFormat("en-CA", {
+              timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+            }).format(dt);
+            active.add(iso);
+          }
+        }
+      });
+      const lastDate = state.profile?.last_active_date || state.profile?.last_completed_date || "";
+      const streak = Math.max(0, Number(state.profile?.streak_count || 0));
+      if (lastDate) {
+        active.add(String(lastDate).slice(0, 10));
+        if (streak > 1) {
+          const anchorMs = new Date(`${String(lastDate).slice(0, 10)}T12:00:00+05:30`).getTime();
+          for (let i = 1; i < Math.min(streak, 90); i++) {
+            const iso = new Intl.DateTimeFormat("en-CA", {
+              timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+            }).format(new Date(anchorMs - i * 86400000));
+            active.add(iso);
+          }
+        }
+      }
+      return active;
+    }
+
+    function updateGlobalHeaderDate() {
+      const todayIso = getISTDateOffset(0);
+      const el = $("headerDateText");
+      if (el) el.textContent = formatShortISTPill(todayIso);
+    }
+
+    function getCurrentWeekDaysIST() {
+      const todayIso = getISTDateOffset(0);
+      const todayDate = new Date(`${todayIso}T12:00:00+05:30`);
+      const jsDay = todayDate.getDay();
+      const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(todayDate.getTime() + (mondayOffset + i) * 86400000);
+        const iso = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+        }).format(d);
+        const label = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short" }).format(d);
+        days.push({ iso, dayNum: Number(iso.slice(8, 10)), label, isToday: iso === todayIso });
+      }
+      return days;
+    }
+
+    function renderDateStreakTab(mode) {
+      updateGlobalHeaderDate();
+      const todayIso = getISTDateOffset(0);
+      const prefix = mode === "teacher" ? "t" : "s";
+      const liveTitle = $(`${prefix}LiveDateTitle`);
+      if (liveTitle) liveTitle.textContent = formatFullISTTitle(todayIso);
+
+      const liveSub = $(`${prefix}LiveDateSub`);
+      if (liveSub) {
+        const timeStr = new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true
+        }).format(new Date());
+        liveSub.textContent = mode === "teacher"
+          ? `Synced with IST (${timeStr}) · Tap any date to view homework due & jump to attendance.`
+          : `Synced with IST (${timeStr}) · Updates automatically every day at 12:00 AM IST.`;
+      }
+
+      const streakDays = getStreakActiveDateSet();
+      const hwDueDates = new Set((state.assignments || []).map((a) => String(a.due_date || "").slice(0, 10)).filter(Boolean));
+      const streakCount = Math.max(0, Number(state.profile?.streak_count || 0));
+
+      if (mode === "student") {
+        if ($("sStreakBigCount")) $("sStreakBigCount").textContent = String(streakCount);
+        const banner = $("sStreakGoalBanner");
+        if (banner) {
+          banner.textContent = streakDays.has(todayIso)
+            ? `🔥 Awesome! Today (${formatShortISTPill(todayIso)}) is locked into your ${streakCount}-day streak!`
+            : `Keep your Duolingo-style streak alive! Complete 1 homework check on ${formatShortISTPill(todayIso)} to earn today’s flame.`;
+        }
+      }
+
+      const weekEl = $(`${prefix}WeekStrip`);
+      if (weekEl) {
+        const weekDays = getCurrentWeekDaysIST();
+        weekEl.innerHTML = weekDays.map((d) => {
+          const isStreak = mode === "student" && streakDays.has(d.iso);
+          const hasHw = hwDueDates.has(d.iso);
+          const isSelected = dateStreakState.selectedDate === d.iso;
+          const cls = [
+            "streak-day-pill rounded-2xl py-2 px-1 border text-center cursor-pointer flex flex-col items-center gap-0.5",
+            isStreak ? "streak-day-active" : "bg-[#f8fbff] border-[#d7e3f3] text-[#10234b]",
+            d.isToday ? "streak-day-today" : "",
+            isSelected && !d.isToday ? "ring-2 ring-[#1455e8]/50" : ""
+          ].join(" ");
+          return `<button type="button" data-iso="${d.iso}" class="date-pick-btn ${cls}">
+            <span class="text-[10px] font-bold uppercase opacity-80">${d.label.slice(0, 3)}</span>
+            <span class="text-sm font-extrabold">${d.dayNum}</span>
+            <span class="text-[10px] leading-none">${isStreak ? "🔥" : (hasHw ? "📝" : "·")}</span>
+          </button>`;
+        }).join("");
+      }
+
+      const y = dateStreakState.calYear;
+      const m = dateStreakState.calMonth;
+      const monthLabel = $(`${prefix}CalMonthLabel`);
+      if (monthLabel) {
+        monthLabel.textContent = new Intl.DateTimeFormat("en-IN", {
+          month: "long", year: "numeric"
+        }).format(new Date(y, m, 1));
+      }
+      const calGrid = $(`${prefix}CalGrid`);
+      if (calGrid) {
+        const firstDay = new Date(y, m, 1);
+        const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const cells = [];
+        for (let b = 0; b < startOffset; b++) cells.push(`<div></div>`);
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const isToday = iso === todayIso;
+          const isStreak = mode === "student" && streakDays.has(iso);
+          const hasHw = hwDueDates.has(iso);
+          const isSel = dateStreakState.selectedDate === iso;
+          const cls = [
+            "date-pick-btn rounded-xl py-2 text-center text-xs font-bold border transition-all cursor-pointer",
+            isStreak ? "streak-day-active" : "bg-white border-[#d7e3f3] text-[#10234b] hover:border-[#1455e8]",
+            isToday ? "streak-day-today" : "",
+            isSel && !isToday ? "ring-2 ring-[#1455e8]/50" : ""
+          ].join(" ");
+          cells.push(`<button type="button" data-iso="${iso}" class="${cls}">
+            <span>${d}</span>
+            <span class="block text-[9px] leading-none mt-0.5">${isStreak ? "🔥" : (hasHw ? "•" : "&nbsp;")}</span>
+          </button>`);
+        }
+        calGrid.innerHTML = cells.join("");
+      }
+
+      document.querySelectorAll(`#${prefix}WeekStrip .date-pick-btn, #${prefix}CalGrid .date-pick-btn`).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dateStreakState.selectedDate = btn.dataset.iso;
+          renderDateStreakTab(mode);
+        });
+      });
+
+      const detEl = $(`${prefix}SelectedDateDetails`);
+      if (detEl) {
+        const sel = dateStreakState.selectedDate;
+        const hwForDay = (state.assignments || []).filter((a) => String(a.due_date || "").slice(0, 10) === sel);
+        const isStreak = streakDays.has(sel);
+        const hwListHtml = hwForDay.length
+          ? hwForDay.map((h) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-[#10234b] truncate">${escapeHtml(h.title)}</p>
+                <p class="text-[11px] text-[#526583]">${escapeHtml(h.class_name || "")} · ${escapeHtml(h.subject || "")}</p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${h.done ? "bg-emerald-50 text-[#13745b]" : "bg-[#eaf1fb] text-[#1455e8]"}">${h.done ? "Done" : "Due"}</span>
+            </div>`).join("")
+          : `<p class="text-[#526583]">No homework due on ${formatShortISTPill(sel)}.</p>`;
+
+        const teacherJumpBtn = mode === "teacher"
+          ? `<button id="tOpenAttForDateBtn" type="button" class="mt-2 btn-3d px-3 py-1.5 rounded-lg bg-[#1455e8] text-white text-[11px] font-bold">Open Attendance for ${formatShortISTPill(sel)}</button>`
+          : "";
+
+        detEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-display text-sm font-bold text-[#10234b]">${formatFullISTTitle(sel)}</h4>
+            ${mode === "student" ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isStreak ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-[#526583]"}">${isStreak ? "🔥 Streak Day" : "No streak logged"}</span>` : ""}
+          </div>
+          <div class="space-y-1.5 mt-2">${hwListHtml}</div>
+          ${teacherJumpBtn}
+        `;
+        if (mode === "teacher") {
+          $("tOpenAttForDateBtn")?.addEventListener("click", () => {
+            if ($("inClassDate")) $("inClassDate").value = sel;
+            switchTeacherTab("inclass");
+          });
+        }
+      }
+    }
+
+    $("headerDateBtn")?.addEventListener("click", () => {
+      if (state.view === "teacher") switchTeacherTab("tdates");
+      else if (state.view === "student") switchStudentTab("dates");
+      else showToast(`Today is ${formatFullISTTitle(getISTDateOffset(0))} (IST)`);
+    });
+    $("tJumpTodayAttBtn")?.addEventListener("click", () => {
+      if ($("inClassDate")) $("inClassDate").value = getISTDateOffset(0);
+      switchTeacherTab("inclass");
+    });
+    ["s", "t"].forEach((p) => {
+      const mMode = p === "t" ? "teacher" : "student";
+      $(`${p}CalPrevBtn`)?.addEventListener("click", () => {
+        dateStreakState.calMonth -= 1;
+        if (dateStreakState.calMonth < 0) { dateStreakState.calMonth = 11; dateStreakState.calYear -= 1; }
+        renderDateStreakTab(mMode);
+      });
+      $(`${p}CalNextBtn`)?.addEventListener("click", () => {
+        dateStreakState.calMonth += 1;
+        if (dateStreakState.calMonth > 11) { dateStreakState.calMonth = 0; dateStreakState.calYear += 1; }
+        renderDateStreakTab(mMode);
+      });
+      $(`${p}CalTodayBtn`)?.addEventListener("click", () => {
+        const nowIso = getISTDateOffset(0);
+        dateStreakState.selectedDate = nowIso;
+        dateStreakState.calYear = Number(nowIso.slice(0, 4));
+        dateStreakState.calMonth = Number(nowIso.slice(5, 7)) - 1;
+        renderDateStreakTab(mMode);
+      });
+    });
+
+    updateGlobalHeaderDate();
+    setInterval(updateGlobalHeaderDate, 30000);
+
+    // ==================== DUOLINGO-STYLE STREAK FIRE CELEBRATION ====================
+    let streakCelebrateTimer = null;
+    function triggerStreakCelebration(streakVal, xpVal) {
+      const ov = $("streakCelebrateOverlay");
+      if (!ov) return;
+      if ($("streakCelebrateNum")) $("streakCelebrateNum").textContent = `${streakVal} Day Streak!`;
+      if ($("streakCelebrateSub")) $("streakCelebrateSub").textContent = `+50 XP earned (Total: ${xpVal} XP) · Tap to continue`;
+      ov.classList.remove("hidden");
+      clearTimeout(streakCelebrateTimer);
+      streakCelebrateTimer = setTimeout(() => ov.classList.add("hidden"), 2800);
+    }
+    $("streakCelebrateOverlay")?.addEventListener("click", () => {
+      clearTimeout(streakCelebrateTimer);
+      $("streakCelebrateOverlay")?.classList.add("hidden");
+    });
+
+    // ==================== PWA INSTALL & SERVICE WORKER ====================
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("installPwaBtn")?.classList.remove("hidden");
+    });
+    $("installPwaBtn")?.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      $("installPwaBtn")?.classList.add("hidden");
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+</script>
 
   <!-- ==================== LEARNY DIAMOND FLOATING ISLAND CHATBOT ==================== -->
   <div id="learnyWidget" class="fixed bottom-20 md:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end gap-3 max-w-[calc(100vw-1.5rem)]">
@@ -4883,6 +5326,17 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           <span class="text-[8px] font-extrabold tracking-wider uppercase mt-0.5">Learny</span>
         </span>
       </button>
+    </div>
+  </div>
+  <!-- Duolingo-Style Streak Fire Celebration Overlay -->
+  <div id="streakCelebrateOverlay" class="hidden fixed inset-0 z-[70] bg-[#0b1020]/70 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+    <div class="lv-flame-enter max-w-xs w-full rounded-3xl bg-white p-7 text-center shadow-2xl border-b-4 border-orange-500 space-y-3 relative overflow-hidden">
+      <div class="relative mx-auto w-24 h-24 flex items-center justify-center">
+        <span class="lv-flame-ring absolute inset-0 rounded-full border-4 border-orange-400"></span>
+        <span class="lv-flame-live text-7xl leading-none select-none">🔥</span>
+      </div>
+      <p id="streakCelebrateNum" class="font-display text-4xl font-extrabold text-orange-500 leading-none">1 Day Streak!</p>
+      <p id="streakCelebrateSub" class="text-xs font-semibold text-[#526583]">You kept the fire alive! Tap anywhere to continue.</p>
     </div>
   </div>
 </body>

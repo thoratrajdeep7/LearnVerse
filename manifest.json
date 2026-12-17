@@ -1,0 +1,25 @@
+{
+  "name": "Learnverse — School Ecosystem",
+  "short_name": "Learnverse",
+  "description": "Homework, Incomplete Notebook tracking, Duolingo-style Streaks, Attendance & Parent PIN portal for schools.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f8ff",
+  "theme_color": "#1455e8",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
