@@ -1042,7 +1042,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="text-[#526583] border-b border-[#d7e3f3]">
-              <tr><th class="py-2 pr-3">Class</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Due</th><th class="py-2 text-right">Actions</th></tr>
+              <tr><th class="py-2 pr-3">Class</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Due</th><th class="py-2 pr-3">Progress</th><th class="py-2 text-right">Actions</th></tr>
             </thead>
             <tbody id="hwHistoryBody" class="divide-y divide-[#d7e3f3]"></tbody>
           </table>
@@ -1178,6 +1178,27 @@
           </button>
           <button id="teacherSettingsSignOutBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm">
             Sign out
+          </button>
+        </div>
+      </div>
+
+      <!-- Task 18: Teacher Day-1 Quick-Start & Classroom Readiness Guide -->
+      <div id="teacherReadinessCard" class="card-3d rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#13745b]">Classroom Readiness</p>
+            <h3 class="text-base font-bold text-[#10234b] mt-0.5">📋 Teacher Day-1 Quick-Start Guide</h3>
+            <p id="teacherReadinessSummary" class="text-xs text-[#526583] mt-1">Checking teacher profile &amp; classroom setup...</p>
+          </div>
+          <span id="teacherReadinessProgress" class="px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-xs font-extrabold">0/5 Ready</span>
+        </div>
+        <div id="teacherQuickStartList" class="space-y-2"></div>
+        <div class="pt-2 border-t border-[#d7e3f3] flex flex-wrap gap-2.5">
+          <button id="copyTeacherGuideBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">
+            📋 Copy Teacher Onboarding Summary
+          </button>
+          <button id="resetTeacherChecklistBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#eaf1fb] text-[#526583] border border-[#d7e3f3] font-bold text-xs hover:text-[#10234b]">
+            ↺ Reset Checklist
           </button>
         </div>
       </div>
@@ -1451,6 +1472,57 @@
     </div>
   </div>
 
+  <!-- Task 17: Assignment Submission Roster Modal -->
+  <div id="hwSubmissionsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="hwSubsTitle" class="text-base font-bold text-[#10234b] truncate">Assignment Submissions</h3>
+          <p id="hwSubsSub" class="text-xs text-[#526583] mt-0.5"></p>
+        </div>
+        <button id="closeHwSubsModal" type="button" class="text-xs font-bold text-[#526583] shrink-0">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="hwSubsDoneCount" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">0 Done</span>
+          <span id="hwSubsPendingCount" class="px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#526583] border border-[#d7e3f3] font-bold">0 Pending</span>
+          <span id="hwSubsFlaggedCount" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">0 Flagged</span>
+        </div>
+        <button id="hwSubsRefreshBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] font-bold text-[11px] hover:bg-[#dce8fb]">🔄 Refresh</button>
+      </div>
+      <div id="hwSubsList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Task 19: Class Teacher Bulk Roll-Number Roster Import Modal -->
+  <div id="bulkRosterModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-[#10234b]">📥 Import Roll-Number Roster</h3>
+          <p id="bulkRosterSub" class="text-xs text-[#526583] mt-0.5">Homeroom Class</p>
+        </div>
+        <button id="closeBulkRosterModal" type="button" class="text-xs font-bold text-[#526583] shrink-0">✕</button>
+      </div>
+      <div class="space-y-2">
+        <p class="text-[11px] text-[#526583]">Paste from Excel/Sheets or CSV (one student per line: <code class="px-1 py-0.5 rounded bg-[#eaf1fb] text-[#1455e8]">Roll, Student Name</code>):</p>
+        <textarea id="bulkRosterInput" rows="7" placeholder="1, Aarav Sharma&#10;2, Diya Patil&#10;3, Kabir Nair"
+          class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-mono"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] font-bold hover:bg-[#dce8fb]">
+            📄 Upload CSV / TXT
+            <input id="bulkRosterFile" type="file" accept=".csv,.txt" class="hidden" />
+          </label>
+          <span id="bulkRosterPreviewCount" class="font-bold text-[#13745b]">0 students parsed</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="applyBulkRosterBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">📥 Apply to Homeroom Roster</button>
+        <button id="cancelBulkRosterBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#eaf1fb] text-[#526583] border border-[#d7e3f3] font-bold text-xs">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div id="congratsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-2xl p-6 sm:p-8 w-full max-w-sm text-center space-y-4">
       <div class="w-16 h-16 rounded-2xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] flex items-center justify-center mx-auto text-3xl">
@@ -1652,6 +1724,7 @@
         renderActiveGradePills();
         renderMcqBuilder();
         renderHistory();
+        if (typeof renderTeacherReadiness === "function") renderTeacherReadiness();
         renderStudentControlSelectors();
         renderStudents();
         if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
@@ -1960,20 +2033,137 @@
       const tbody = $("hwHistoryBody");
       const gradeNum = state.activeGrade.replace(/\D+/g, "");
       const rows = state.assignments.filter((h) => normalizeGrade(h.grade) === state.activeGrade || String(h.grade) === gradeNum);
+      const allSubs = state.teacherSubmissions || [];
       tbody.innerHTML = rows.length
-        ? rows.map((h) => `<tr>
-            <td class="py-2 pr-3 font-semibold whitespace-nowrap">${h.class_name}</td>
-            <td class="py-2 pr-3 text-[#1455e8] whitespace-nowrap">${h.subject}</td>
-            <td class="py-2 pr-3">${h.title}</td>
-            <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${h.due_date}</td>
-            <td class="py-2 text-right whitespace-nowrap">
-              <button type="button" data-id="${h.id}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] hover:bg-[#dce8fb] mr-1">✏️ Edit</button>
-              <button type="button" data-id="${h.id}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100">🗑️</button>
-            </td>
-          </tr>`).join("")
-        : `<tr><td colspan="5" class="py-3 text-[#526583]">No homework posted for ${state.activeGrade}.</td></tr>`;
+        ? rows.map((h) => {
+            const hKey = normalizeClassKey(h.class_name);
+            const classRoster = (state.students || []).filter((s) => !hKey || normalizeClassKey(s.class_name) === hKey);
+            const hwSubs = allSubs.filter((sub) => sub.assignment_id === h.id);
+            const doneCount = hwSubs.filter((sub) => sub.marked_done && !sub.blank_copy_flagged).length;
+            const flagCount = hwSubs.filter((sub) => sub.blank_copy_flagged).length;
+            const totalCount = classRoster.length;
+            const progLabel = totalCount > 0 ? `${doneCount}/${totalCount} Done` : `${doneCount} Done`;
+            const progCls = totalCount > 0 && doneCount >= totalCount
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : (doneCount > 0 ? "bg-[#eaf1fb] text-[#1455e8] border-[#d7e3f3]" : "bg-slate-100 text-[#526583] border-[#d7e3f3]");
+            return `<tr>
+              <td class="py-2 pr-3 font-semibold whitespace-nowrap">${h.class_name}</td>
+              <td class="py-2 pr-3 text-[#1455e8] whitespace-nowrap">${h.subject}</td>
+              <td class="py-2 pr-3">${h.title}</td>
+              <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${h.due_date}</td>
+              <td class="py-2 pr-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${progCls}">${progLabel}</span>
+                ${flagCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🚩 ${flagCount}</span>` : ""}
+              </td>
+              <td class="py-2 text-right whitespace-nowrap">
+                <button type="button" data-id="${h.id}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] hover:opacity-90 mr-1">📋 Roster</button>
+                <button type="button" data-id="${h.id}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] hover:bg-[#dce8fb] mr-1">✏️ Edit</button>
+                <button type="button" data-id="${h.id}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100">🗑️</button>
+              </td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="6" class="py-3 text-[#526583]">No homework posted for ${state.activeGrade}.</td></tr>`;
+      tbody.querySelectorAll(".view-subs-btn").forEach((b) => b.addEventListener("click", () => openHwSubmissionsModal(b.dataset.id)));
       tbody.querySelectorAll(".edit-hw-btn").forEach((b) => b.addEventListener("click", () => openEditHwModal(b.dataset.id)));
       tbody.querySelectorAll(".delete-hw-btn").forEach((b) => b.addEventListener("click", () => openDeleteHwModal(b.dataset.id)));
+    }
+
+    function renderHwSubmissionsModal() {
+      const hw = state.assignments.find((a) => a.id === state.activeSubsHwId);
+      if (!hw) return;
+      $("hwSubsTitle").textContent = hw.title || "Assignment Submissions";
+      $("hwSubsSub").textContent = `${hw.class_name || state.activeGrade} • ${hw.subject || ""} • Due ${hw.due_date || ""}`;
+      const hKey = normalizeClassKey(hw.class_name);
+      const roster = (state.students || [])
+        .filter((s) => !hKey || normalizeClassKey(s.class_name) === hKey)
+        .slice()
+        .sort((a, b) => (a.roll_number || 0) - (b.roll_number || 0));
+      const hwSubs = (state.teacherSubmissions || []).filter((sub) => sub.assignment_id === hw.id);
+      const subMap = new Map(hwSubs.map((sub) => [sub.student_id, sub]));
+      const totalMcq = (hw.mcq_questions || []).length;
+
+      let doneCount = 0;
+      let flagCount = 0;
+      let pendingCount = 0;
+
+      const listEl = $("hwSubsList");
+      if (!roster.length) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-xs text-[#526583]">No students found in ${hw.class_name || "this class"}.</div>`;
+      } else {
+        listEl.innerHTML = roster.map((s) => {
+          const sub = subMap.get(s.id);
+          const isFlagged = Boolean(sub?.blank_copy_flagged);
+          const isDone = Boolean(sub?.marked_done && !isFlagged);
+          if (isFlagged) flagCount++;
+          else if (isDone) doneCount++;
+          else pendingCount++;
+
+          const badge = isFlagged
+            ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">🚩 Blank Copy</span>`
+            : isDone
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">✓ Done${totalMcq ? ` • ${sub.mcq_score ?? 0}/${totalMcq} MCQ` : ""}</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3] text-[11px] font-bold">⏳ Pending</span>`;
+
+          const actionBtn = isFlagged
+            ? `<button type="button" data-sid="${s.id}" data-flag="0" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-bold hover:bg-[#dce8fb]">↩️ Undo</button>`
+            : `<button type="button" data-sid="${s.id}" data-flag="1" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">🚩 Flag Blank</button>`;
+
+          return `<div class="p-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-[#10234b] truncate">Roll #${s.roll_number ?? "-"} • ${s.full_name}</p>
+              <div class="mt-1">${badge}</div>
+            </div>
+            ${actionBtn}
+          </div>`;
+        }).join("");
+        listEl.querySelectorAll(".hw-sub-flag-btn").forEach((btn) => {
+          btn.addEventListener("click", () => toggleAssignmentBlankFlag(hw.id, btn.dataset.sid, btn.dataset.flag === "1"));
+        });
+      }
+
+      $("hwSubsDoneCount").textContent = `${doneCount} Done`;
+      $("hwSubsPendingCount").textContent = `${pendingCount} Pending`;
+      $("hwSubsFlaggedCount").textContent = `${flagCount} Flagged`;
+    }
+
+    async function openHwSubmissionsModal(hwId) {
+      state.activeSubsHwId = hwId;
+      $("hwSubmissionsModal").classList.remove("hidden");
+      renderHwSubmissionsModal();
+      await fetchTeacherSubmissions();
+      renderHwSubmissionsModal();
+      renderHistory();
+    }
+
+    async function toggleAssignmentBlankFlag(hwId, studentId, shouldFlag) {
+      if (!state.teacher?.is_verified_teacher) {
+        showToast("Only Verified Teachers can flag Blank Copy.");
+        return;
+      }
+      const s = state.students.find((st) => st.id === studentId);
+      if (!s) return;
+      if (state.liveMode && sb) {
+        const payload = shouldFlag
+          ? { assignment_id: hwId, student_id: studentId, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: new Date().toISOString() }
+          : { assignment_id: hwId, student_id: studentId, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null };
+        const { error } = await sb.from("submissions").upsert(payload, { onConflict: "assignment_id,student_id" });
+        if (error) { showToast("Update failed: " + error.message); return; }
+        await fetchTeacherSubmissions();
+      } else {
+        const existing = (state.teacherSubmissions || []).find((sub) => sub.assignment_id === hwId && sub.student_id === studentId);
+        if (existing) {
+          existing.blank_copy_flagged = shouldFlag;
+          if (shouldFlag) existing.marked_done = false;
+        } else {
+          state.teacherSubmissions = [...(state.teacherSubmissions || []), { assignment_id: hwId, student_id: studentId, marked_done: false, mcq_score: 0, blank_copy_flagged: shouldFlag }];
+        }
+      }
+      const stillFlagged = (state.teacherSubmissions || []).some((sub) => sub.student_id === studentId && sub.blank_copy_flagged);
+      s.blank_flagged = shouldFlag ? true : stillFlagged;
+      showToast(shouldFlag ? `Flagged Blank Copy for ${s.full_name}.` : `Cleared Blank Copy flag for ${s.full_name}.`);
+      renderHwSubmissionsModal();
+      renderHistory();
+      renderStudents();
     }
 
     function openEditHwModal(hwId) {
@@ -2304,6 +2494,7 @@
           </div>
 
           <div class="flex flex-wrap justify-end gap-2">
+            <button id="attImportRosterBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#e6e1ff] text-[#46358d] text-xs font-extrabold">📥 Import Roster</button>
             <button id="attExportCsvBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">⬇ Export Full Month CSV</button>
             <button id="attCompleteBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">✓ Save Day (${activeDayObj.day} ${activeDayObj.weekday})</button>
           </div>
@@ -2346,7 +2537,7 @@
         persistLocalAttendance();
 
         if (state.liveMode && sb) {
-          const rows = classStudents.map((s) => ({
+          const rows = classStudents.filter((s) => !s._localRoster).map((s) => ({
             class_name: state.teacher.homeroom_class,
             student_id: s.id,
             roll_number: s.roll_number,
@@ -2354,12 +2545,16 @@
             status: state.attendanceRecords[`${s.id}__${state.attendanceDay}`] === "present" ? "present" : "absent",
             marked_by_teacher_id: state.teacher.id
           }));
-          const { error } = await sb.from("attendance").upsert(rows, { onConflict: "class_name,student_id,attendance_date" });
-          if (error) { showToast("Save failed: " + error.message); return; }
+          if (rows.length) {
+            const { error } = await sb.from("attendance").upsert(rows, { onConflict: "class_name,student_id,attendance_date" });
+            if (error) { showToast("Save failed: " + error.message); return; }
+          }
         }
         renderAttendanceTable();
         showToast(`Saved attendance for ${activeDayObj.iso} (${activeDayObj.weekday})`);
       });
+
+      $("attImportRosterBtn")?.addEventListener("click", () => openBulkRosterModal());
 
       $("attExportCsvBtn").addEventListener("click", () => {
         const header = ["Roll", "Student Name", ...days.map((d) => `${d.iso} (${d.weekday})`), "Total Present", "Total Absent"];
@@ -2858,6 +3053,84 @@
       $("headerSignOutBtn").addEventListener("click", handleFullSignOut);
       $("teacherSettingsSignOutBtn").addEventListener("click", handleFullSignOut);
       $("goToStudentsBtn").addEventListener("click", () => setView("student"));
+
+      const TEACHER_QUICKSTART_STEPS = [
+        { id: "signin", label: "Sign in with Google or Email OTP (Verified Teacher badge active)" },
+        { id: "grades", label: "Confirm Assigned Grades & School in the Homework tab" },
+        { id: "posthw", label: "Post today's Homework + 2 MCQs (or ask Learny to draft it)" },
+        { id: "roster", label: "Open 📋 Roster in Posted Homework History to track Done / Flag Blank Copy" },
+        { id: "attend", label: "Mark In-Class Roll-Number Attendance & export 1-click CSV/Excel" }
+      ];
+
+      function getTeacherChecklistKey() {
+        return `learnverse_teacher_quickstart_${state.teacher?.id || "demo"}`;
+      }
+
+      function renderTeacherReadiness() {
+        const sumEl = $("teacherReadinessSummary");
+        const progEl = $("teacherReadinessProgress");
+        const listEl = $("teacherQuickStartList");
+        if (!sumEl || !progEl || !listEl) return;
+
+        const t = state.teacher || {};
+        const verifiedTxt = t.is_verified_teacher ? "✓ Verified Teacher" : "⏳ Demo / Pending Verification";
+        const gradesTxt = (t.assigned_grades || []).join(", ") || "Grade 8";
+        const homeroomTxt = t.homeroom_class ? ` • Class Teacher: ${t.homeroom_class}` : "";
+        const schoolTxt = t.school_name ? ` • ${t.school_name}` : "";
+        sumEl.textContent = `${t.full_name || "Teacher"} (${verifiedTxt}) • ${gradesTxt}${homeroomTxt}${schoolTxt}`;
+
+        let saved = {};
+        try { saved = JSON.parse(safeStorage.getItem(getTeacherChecklistKey()) || "{}") || {}; } catch (_) {}
+        if (t.is_verified_teacher && saved.signin === undefined) saved.signin = true;
+
+        let doneCount = 0;
+        listEl.innerHTML = TEACHER_QUICKSTART_STEPS.map((step) => {
+          const checked = Boolean(saved[step.id]);
+          if (checked) doneCount++;
+          return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] cursor-pointer hover:border-[#1455e8]/40">
+            <input type="checkbox" data-step="${step.id}" class="t-quickstart-chk mt-0.5 rounded border-[#d7e3f3] text-[#13745b]" ${checked ? "checked" : ""} />
+            <span class="text-xs font-semibold ${checked ? "line-through text-[#526583]" : "text-[#10234b]"}">${step.label}</span>
+          </label>`;
+        }).join("");
+
+        progEl.textContent = `${doneCount}/${TEACHER_QUICKSTART_STEPS.length} Ready`;
+        listEl.querySelectorAll(".t-quickstart-chk").forEach((chk) => {
+          chk.addEventListener("change", (e) => {
+            saved[e.target.dataset.step] = e.target.checked;
+            try { safeStorage.setItem(getTeacherChecklistKey(), JSON.stringify(saved)); } catch (_) {}
+            renderTeacherReadiness();
+          });
+        });
+      }
+
+      $("copyTeacherGuideBtn")?.addEventListener("click", async () => {
+        const t = state.teacher || {};
+        const summary = [
+          "Learnverse — Teacher Day-1 Quick-Start Guide",
+          `Live App: https://thoratrajdeep7.github.io/LearnVerse/`,
+          t.school_name ? `School: ${t.school_name}` : "",
+          `Assigned Grades: ${(t.assigned_grades || ["Grade 8"]).join(", ")}`,
+          "",
+          "Daily 5-Step Classroom Flow:",
+          "1. Open the link and tap Teacher Portal -> Sign in with your verified Google/Email account.",
+          "2. Select your Assigned Grade and post Homework + 2 quick MCQs (or tap Ask Learny to Draft HW).",
+          "3. Click 📋 Roster on Posted Homework History to see who finished and flag/undo Blank Copy.",
+          "4. Use Student Control to send private Teacher-to-Parent notes (with Parent Seen receipts) or reset forgotten Parent PINs.",
+          "5. Open In-Class to take Roll-Number Attendance and export CSV/Excel in 1 click."
+        ].filter(Boolean).join("\n");
+        try {
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
+          showToast("Teacher onboarding summary copied!");
+        } catch (_) {
+          showToast("Ready to share: https://thoratrajdeep7.github.io/LearnVerse/");
+        }
+      });
+
+      $("resetTeacherChecklistBtn")?.addEventListener("click", () => {
+        try { safeStorage.removeItem(getTeacherChecklistKey()); } catch (_) {}
+        renderTeacherReadiness();
+        showToast("Quick-start checklist reset.");
+      });
       $("teacherReturnHomeBtn").addEventListener("click", () => setView("home"));
 
       // Student Sidebar Tabs
@@ -3239,6 +3512,116 @@
       });
 
       $("closeDeleteHwModal")?.addEventListener("click", () => $("deleteHwModal")?.classList.add("hidden"));
+      $("closeHwSubsModal")?.addEventListener("click", () => $("hwSubmissionsModal")?.classList.add("hidden"));
+      $("hwSubsRefreshBtn")?.addEventListener("click", async () => {
+        await fetchTeacherSubmissions();
+        renderHwSubmissionsModal();
+        renderHistory();
+        showToast("Submissions refreshed.");
+      });
+
+      function parseBulkRosterText(raw) {
+        const lines = String(raw || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const parsed = [];
+        const seenRolls = new Set();
+        for (const line of lines) {
+          const m = line.match(/^(\d+)\s*[,\t\-\.|;:]\s*(.+)$/) || line.match(/^(\d+)\s+(.+)$/);
+          if (!m) continue;
+          const roll = Number(m[1]);
+          const name = m[2].replace(/^["']|["']$/g, "").trim();
+          if (!roll || !name || /^(student|name|roll)/i.test(name)) continue;
+          if (seenRolls.has(roll)) continue;
+          seenRolls.add(roll);
+          parsed.push({ roll_number: roll, full_name: name });
+        }
+        return parsed.sort((a, b) => a.roll_number - b.roll_number);
+      }
+
+      function updateBulkRosterPreview() {
+        const items = parseBulkRosterText($("bulkRosterInput")?.value || "");
+        if ($("bulkRosterPreviewCount")) {
+          $("bulkRosterPreviewCount").textContent = `${items.length} student${items.length === 1 ? "" : "s"} parsed`;
+        }
+        return items;
+      }
+
+      function openBulkRosterModal() {
+        const homeroom = state.teacher?.homeroom_class || "Grade 8 - Lilac";
+        if ($("bulkRosterSub")) $("bulkRosterSub").textContent = `Homeroom: ${homeroom}`;
+        const hKey = normalizeClassKey(homeroom);
+        const current = (state.students || [])
+          .filter((s) => !hKey || normalizeClassKey(s.class_name) === hKey)
+          .slice()
+          .sort((a, b) => (a.roll_number || 0) - (b.roll_number || 0));
+        if ($("bulkRosterInput") && !$("bulkRosterInput").value.trim() && current.length) {
+          $("bulkRosterInput").value = current.map((s) => `${s.roll_number}, ${s.full_name}`).join("\n");
+        }
+        updateBulkRosterPreview();
+        $("bulkRosterModal")?.classList.remove("hidden");
+      }
+
+      $("closeBulkRosterModal")?.addEventListener("click", () => $("bulkRosterModal")?.classList.add("hidden"));
+      $("cancelBulkRosterBtn")?.addEventListener("click", () => $("bulkRosterModal")?.classList.add("hidden"));
+      $("bulkRosterInput")?.addEventListener("input", updateBulkRosterPreview);
+      $("bulkRosterFile")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if ($("bulkRosterInput")) $("bulkRosterInput").value = String(reader.result || "");
+          updateBulkRosterPreview();
+        };
+        reader.readAsText(file);
+      });
+
+      $("applyBulkRosterBtn")?.addEventListener("click", async () => {
+        if (!state.teacher?.is_verified_teacher && state.liveMode) {
+          showToast("Only Verified Class Teachers can import rosters.");
+          return;
+        }
+        const items = updateBulkRosterPreview();
+        if (!items.length) {
+          showToast("Paste at least one 'Roll, Student Name' line.");
+          return;
+        }
+        const homeroom = state.teacher?.homeroom_class || "Grade 8 - Lilac";
+        const hKey = normalizeClassKey(homeroom) || "homeroom";
+        const m = homeroom.match(/(\d+)\s*[- ]\s*([A-Za-z]+)/);
+        const gradeStr = m ? `Grade ${m[1]}` : "Grade 8";
+        const secStr = m ? (SECTION_MAP[m[2].toUpperCase()] || m[2]) : "";
+
+        for (const item of items) {
+          const existing = (state.students || []).find((s) =>
+            (!hKey || normalizeClassKey(s.class_name) === hKey) && Number(s.roll_number) === item.roll_number
+          );
+          if (existing) {
+            existing.full_name = item.full_name;
+            if (state.liveMode && sb && !existing._localRoster) {
+              try { await sb.from("profiles").update({ full_name: item.full_name }).eq("id", existing.id); } catch (_) {}
+            }
+          } else {
+            state.students.push({
+              id: `roster-${hKey}-${item.roll_number}`,
+              full_name: item.full_name,
+              class_name: homeroom,
+              grade: gradeStr,
+              section: secStr,
+              roll_number: item.roll_number,
+              xp: 0,
+              streak_count: 0,
+              _localRoster: true
+            });
+          }
+        }
+        state.students.sort((a, b) => (a.roll_number || 0) - (b.roll_number || 0));
+        try {
+          safeStorage.setItem(`learnverse_custom_roster_${hKey}`, JSON.stringify(items));
+        } catch (_) {}
+        $("bulkRosterModal")?.classList.add("hidden");
+        renderAttendanceTable();
+        renderStudents();
+        showToast(`Imported ${items.length} students into ${homeroom} roster!`);
+      });
       $("cancelDeleteHwBtn")?.addEventListener("click", () => $("deleteHwModal")?.classList.add("hidden"));
       $("confirmDeleteHwBtn")?.addEventListener("click", async () => {
         const hwId = state.deletingHwId;
