@@ -2459,18 +2459,20 @@
       }
       filtered.forEach((s) => {
         const card = document.createElement("div");
-        card.className = "card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        card.className = s.blank_flagged
+          ? "card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-2 border-rose-400 bg-rose-50/75 transition-all"
+          : "card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all";
         card.innerHTML = `
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${s.roll_number}</span>
-              <h3 class="text-sm font-bold">${escapeHtml(s.full_name)}</h3>
-              ${s.blank_flagged ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700">🚩 Incomplete Notebook</span>` : ""}
+              <h3 class="text-sm font-bold text-[#10234b]">${escapeHtml(s.full_name)}</h3>
+              ${s.blank_flagged ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-sm">🚩 Incomplete Notebook Marked</span>` : ""}
             </div>
             <p class="text-xs text-[#526583] mt-1">${s.class_name} • 🔥 ${s.streak_count}d • ⚡ ${s.xp} XP</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600" : "bg-rose-600"} text-white text-xs font-bold">${s.blank_flagged ? "🚩 Manage Flag" : "🚩 Incomplete Notebook"}</button>
+            <button type="button" data-id="${s.id}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600 ring-2 ring-rose-300" : "bg-rose-600"} text-white text-xs font-bold transition-all active:scale-95">${s.blank_flagged ? "🚩 Marked Incomplete (Manage)" : "🚩 Incomplete Notebook"}</button>
             <button type="button" data-id="${s.id}" class="open-note-btn btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">💬 Notes</button>
             <button type="button" data-id="${s.id}" class="reset-pin-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
           </div>
@@ -2488,27 +2490,31 @@
       state.blankTargetStudent = s;
       $("blankModalTitle").textContent = `Incomplete Notebook: ${s.full_name}`;
       $("blankModalSub").textContent = `${s.class_name || "Class"} • Roll #${s.roll_number}`;
-      await fetchTeacherSubmissions();
-
-      const studentKey = normalizeClassKey(s.class_name);
-      const matchingHw = state.assignments.filter((a) => {
-        const hk = normalizeClassKey(a.class_name);
-        return !hk || !studentKey || hk === studentKey;
-      });
-      const pool = matchingHw.length ? matchingHw : state.assignments;
-      const sel = $("blankAssignmentSelect");
-      if (pool.length) {
-        sel.innerHTML = pool.map((a) => {
-          const isFlagged = (state.teacherSubmissions || []).some((sub) => sub.assignment_id === a.id && sub.student_id === s.id && sub.blank_copy_flagged);
-          return `<option value="${a.id}">${isFlagged ? "🚩 " : ""}[${a.subject}] ${a.title} (${a.due_date || ""})</option>`;
-        }).join("");
-      } else {
-        sel.innerHTML = `<option value="">No assignments posted for this class</option>`;
-      }
-      $("blankModalStatus").textContent = s.blank_flagged
-        ? "Currently flagged for Incomplete Notebook. Select an assignment to flag or undo."
-        : "Select the assignment to flag if the physical notebook was blank.";
+      const populateOptions = () => {
+        const studentKey = normalizeClassKey(s.class_name);
+        const matchingHw = state.assignments.filter((a) => {
+          const hk = normalizeClassKey(a.class_name);
+          return !hk || !studentKey || hk === studentKey;
+        });
+        const pool = matchingHw.length ? matchingHw : state.assignments;
+        const sel = $("blankAssignmentSelect");
+        if (pool.length) {
+          sel.innerHTML = pool.map((a) => {
+            const isFlagged = (state.teacherSubmissions || []).some((sub) => sub.assignment_id === a.id && sub.student_id === s.id && sub.blank_copy_flagged);
+            return `<option value="${a.id}">${isFlagged ? "🚩 " : ""}[${a.subject}] ${a.title} (${a.due_date || ""})</option>`;
+          }).join("");
+        } else {
+          sel.innerHTML = `<option value="">No assignments posted for this class</option>`;
+        }
+        $("blankModalStatus").textContent = s.blank_flagged
+          ? "Currently flagged for Incomplete Notebook. Select an assignment to flag or undo."
+          : "Select the assignment to mark as Incomplete Notebook.";
+      };
+      populateOptions();
       $("blankCopyModal").classList.remove("hidden");
+      await fetchTeacherSubmissions();
+      populateOptions();
+      renderStudents();
     }
 
     async function applyBlankFlag(shouldFlag) {
@@ -2516,17 +2522,28 @@
       if (!s) return;
       const hwId = $("blankAssignmentSelect")?.value;
       if (!hwId) {
-        showToast("No assignment selected.");
+        showToast("No assignment selected. Post homework first.");
         return;
       }
-      if (state.liveMode && sb) {
-        const payload = shouldFlag
-          ? { assignment_id: hwId, student_id: s.id, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: new Date().toISOString() }
-          : { assignment_id: hwId, student_id: s.id, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null };
-        const { error } = await sb.from("submissions").upsert(payload, { onConflict: "assignment_id,student_id" });
-        if (error) { showToast("Update failed: " + error.message); return; }
+      const btn = shouldFlag ? $("confirmBlankFlagBtn") : $("undoBlankFlagBtn");
+      const origText = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.classList.add("opacity-60"); btn.textContent = "Saving..."; }
+      try {
+        if (state.liveMode && sb) {
+          const payload = shouldFlag
+            ? { assignment_id: hwId, student_id: s.id, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: new Date().toISOString() }
+            : { assignment_id: hwId, student_id: s.id, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null };
+          const { error } = await sb.from("submissions").upsert(payload, { onConflict: "assignment_id,student_id" });
+          if (error) {
+            $("blankModalStatus").textContent = "Error: " + error.message;
+            showToast("Update failed: " + error.message);
+            return;
+          }
+        }
+        await fetchTeacherSubmissions();
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove("opacity-60"); btn.textContent = origText; }
       }
-      await fetchTeacherSubmissions();
       const stillFlagged = (state.teacherSubmissions || []).some((sub) => sub.student_id === s.id && sub.blank_copy_flagged);
       s.blank_flagged = shouldFlag ? true : stillFlagged;
       if (shouldFlag) {
@@ -4158,7 +4175,15 @@
             .from("submissions")
             .select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at")
             .in("assignment_id", ids);
-          if (data) state.teacherSubmissions = data;
+          if (data) {
+            state.teacherSubmissions = data;
+            if (Array.isArray(state.students)) {
+              const flaggedSet = new Set(data.filter((sub) => sub.blank_copy_flagged).map((sub) => sub.student_id));
+              state.students.forEach((st) => {
+                st.blank_flagged = flaggedSet.has(st.id);
+              });
+            }
+          }
         } catch (_) {}
         return state.teacherSubmissions;
       }
