@@ -1018,6 +1018,24 @@
             <input id="hwDueDate" type="date" required value="2026-12-13" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
           </div>
         </div>
+        <!-- Task 20: Teacher Multi-Division Bulk Homework Posting -->
+        <div id="hwMultiDivWrap" class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]">
+          <span class="text-[11px] font-bold text-[#526583]">Also post to:</span>
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
+            <input type="checkbox" value="Lilac" class="hw-div-chk accent-[#1455e8]" /> Lilac
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
+            <input type="checkbox" value="Pansy" class="hw-div-chk accent-[#1455e8]" /> Pansy
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
+            <input type="checkbox" value="Tulip" class="hw-div-chk accent-[#1455e8]" /> Tulip
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
+            <input type="checkbox" value="Zinnia" class="hw-div-chk accent-[#1455e8]" /> Zinnia
+          </label>
+          <button id="hwAllDivsBtn" type="button" class="ml-auto px-2.5 py-1 rounded-lg bg-white border border-[#d7e3f3] text-[#1455e8] text-[11px] font-bold hover:bg-[#eaf1fb]">Select All</button>
+          <span id="hwDivCountBadge" class="text-[11px] font-extrabold text-[#13745b]">1 div</span>
+        </div>
         <input id="hwTitle" type="text" required placeholder="Assignment Title (e.g., Linear Equations — Ex 2.2)"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         <textarea id="hwTasks" rows="2" required placeholder="Notebook instructions..."
@@ -1574,6 +1592,20 @@
     const DIV_TO_LETTER = { lilac: "a", pansy: "b", tulip: "c", zinnia: "d" };
     const normStr = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
 
+    const escapeHtml = (s) => String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    function getISTDateOffset(daysOffset = 0) {
+      const d = new Date(Date.now() + daysOffset * 86400000);
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(d);
+    }
+
     function normalizeClassKey(raw) {
       const s = String(raw || "").trim().toLowerCase();
       if (!s) return "";
@@ -1758,12 +1790,12 @@
         card.className = "card-3d rounded-2xl p-4 space-y-3";
         const mcqsHtml = (hw.mcq_questions || []).map((q, qi) => `
           <div class="bg-[#f8fbff] border border-[#d7e3f3] rounded-xl p-3 space-y-2">
-            <p class="text-xs font-semibold text-[#10234b]">${qi + 1}. ${q.question_text}</p>
+            <p class="text-xs font-semibold text-[#10234b]">${qi + 1}. ${escapeHtml(q.question_text)}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${(q.options_json || []).map((opt, oi) => `
                 <label class="flex items-center gap-2 text-xs p-2.5 rounded-xl border border-[#d7e3f3] hover:border-[#1455e8] has-[:checked]:border-[#1455e8] has-[:checked]:bg-[#eaf1fb] has-[:checked]:font-bold cursor-pointer bg-white transition-all shadow-sm">
                   <input type="radio" name="mcq-${hw.id}-${q.id}" value="${oi}" class="accent-[#1455e8]" ${hw.done ? "disabled" : ""} />
-                  <span>${String.fromCharCode(65 + oi)}. ${opt}</span>
+                  <span>${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</span>
                 </label>
               `).join("")}
             </div>
@@ -1773,9 +1805,9 @@
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">${hw.subject}</span>
-              <h3 class="text-base font-bold mt-1.5">${hw.title}</h3>
-              <p class="text-xs text-[#526583] mt-1">${hw.tasks_text}</p>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">${escapeHtml(hw.subject)}</span>
+              <h3 class="text-base font-bold mt-1.5">${escapeHtml(hw.title)}</h3>
+              <p class="text-xs text-[#526583] mt-1">${escapeHtml(hw.tasks_text)}</p>
             </div>
             <span class="text-[11px] text-[#526583] shrink-0">Due ${hw.due_date}</span>
           </div>
@@ -1918,7 +1950,7 @@
             <div class="p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
               <div>
                 <span class="text-[11px] font-bold text-[#1455e8]">${h.subject}</span>
-                <p class="font-bold text-[#10234b]">${h.title}</p>
+                <p class="font-bold text-[#10234b]">${escapeHtml(h.title)}</p>
                 <p class="text-[11px] text-[#526583]">Due ${h.due_date}</p>
               </div>
               <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200">✓ Completed</span>
@@ -1926,7 +1958,7 @@
         : `<p class="text-[#526583]">No completed homework yet.</p>`;
 
       $("historyNotesList").innerHTML = state.studentNotes.length
-        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]">${n.note_text}</div>`).join("")
+        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]">${escapeHtml(n.note_text)}</div>`).join("")
         : `<p class="text-[#526583]">No student notes yet.</p>`;
 
       if (state.parentHistoryPayload) {
@@ -1944,7 +1976,7 @@
 
     function renderStudentNotes() {
       $("studentNotesList").innerHTML = state.studentNotes.length
-        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]">${n.note_text}</div>`).join("")
+        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]">${escapeHtml(n.note_text)}</div>`).join("")
         : `<p class="text-[#526583]">No teacher notes yet.</p>`;
     }
 
@@ -2047,9 +2079,9 @@
               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
               : (doneCount > 0 ? "bg-[#eaf1fb] text-[#1455e8] border-[#d7e3f3]" : "bg-slate-100 text-[#526583] border-[#d7e3f3]");
             return `<tr>
-              <td class="py-2 pr-3 font-semibold whitespace-nowrap">${h.class_name}</td>
-              <td class="py-2 pr-3 text-[#1455e8] whitespace-nowrap">${h.subject}</td>
-              <td class="py-2 pr-3">${h.title}</td>
+              <td class="py-2 pr-3 font-semibold whitespace-nowrap">${escapeHtml(h.class_name)}</td>
+              <td class="py-2 pr-3 text-[#1455e8] whitespace-nowrap">${escapeHtml(h.subject)}</td>
+              <td class="py-2 pr-3">${escapeHtml(h.title)}</td>
               <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${h.due_date}</td>
               <td class="py-2 pr-3 whitespace-nowrap">
                 <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${progCls}">${progLabel}</span>
@@ -2110,7 +2142,7 @@
 
           return `<div class="p-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-xs font-bold text-[#10234b] truncate">Roll #${s.roll_number ?? "-"} • ${s.full_name}</p>
+              <p class="text-xs font-bold text-[#10234b] truncate">Roll #${s.roll_number ?? "-"} • ${escapeHtml(s.full_name)}</p>
               <div class="mt-1">${badge}</div>
             </div>
             ${actionBtn}
@@ -2214,7 +2246,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${s.roll_number}</span>
-              <h3 class="text-sm font-bold">${s.full_name}</h3>
+              <h3 class="text-sm font-bold">${escapeHtml(s.full_name)}</h3>
               ${s.blank_flagged ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700">🚩 Blank Copy</span>` : ""}
             </div>
             <p class="text-xs text-[#526583] mt-1">${s.class_name} • 🔥 ${s.streak_count}d • ⚡ ${s.xp} XP</p>
@@ -2334,7 +2366,7 @@
                   <span class="text-[#526583]">${String(n.created_at || "").slice(0, 10) || "Today"}</span>
                 </div>
               </div>
-              <p class="text-[#10234b]">${n.note_text}</p>
+              <p class="text-[#10234b]">${escapeHtml(n.note_text)}</p>
             </div>`;
           }).join("")
         : `<p class="text-[#526583]">No previous notes sent to this student yet.</p>`;
@@ -2481,7 +2513,7 @@
                   return `
                     <tr>
                       <td class="py-2 px-3 font-bold">${s.roll_number}</td>
-                      <td class="py-2 px-3">${s.full_name}</td>
+                      <td class="py-2 px-3">${escapeHtml(s.full_name)}</td>
                       <td class="py-2 px-3 text-center">
                         <input type="checkbox" data-id="${s.id}" class="att-chk w-4 h-4 accent-emerald-400 cursor-pointer" ${isPresent ? "checked" : ""} />
                       </td>
@@ -2568,7 +2600,8 @@
             else if (st === "absent") aCount++;
             return st || "-";
           });
-          lines.push([s.roll_number, `"${s.full_name}"`, ...statuses, pCount, aCount].join(","));
+          const safeCsvName = String(s.full_name || "").replace(/"/g, '""').replace(/[\r\n]+/g, " ");
+          lines.push([s.roll_number, `"${safeCsvName}"`, ...statuses, pCount, aCount].join(","));
         });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
@@ -3269,7 +3302,7 @@
                 ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${String(n.parent_acknowledged_at).slice(0, 10)})</span>`
                 : `<button type="button" data-ack-type="note" data-ack-id="${nid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
               return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
-                <div><span class="text-[#1455e8] font-semibold">${n.teacher?.full_name || "Teacher"}:</span> ${n.note_text}</div>
+                <div><span class="text-[#1455e8] font-semibold">${escapeHtml(n.teacher?.full_name || "Teacher")}:</span> ${escapeHtml(n.note_text)}</div>
                 ${ackHtml}
               </div>`;
             }).join("")
@@ -3439,51 +3472,138 @@
         renderMcqBuilder();
       });
 
+      function getSelectedHwDivisions() {
+        const primary = $("hwClassSection")?.value || "Lilac";
+        const extra = Array.from(document.querySelectorAll(".hw-div-chk:checked")).map((c) => c.value);
+        return Array.from(new Set([primary, ...extra].filter(Boolean)));
+      }
+
+      function updateHwDivBadge() {
+        const divs = getSelectedHwDivisions();
+        if ($("hwDivCountBadge")) {
+          $("hwDivCountBadge").textContent = `${divs.length} div${divs.length === 1 ? "" : "s"}`;
+        }
+        if ($("hwAllDivsBtn")) {
+          const allChks = Array.from(document.querySelectorAll(".hw-div-chk"));
+          $("hwAllDivsBtn").textContent = allChks.length && allChks.every((c) => c.checked) ? "Clear" : "Select All";
+        }
+      }
+
+      $("hwClassSection")?.addEventListener("change", updateHwDivBadge);
+      document.querySelectorAll(".hw-div-chk").forEach((c) => c.addEventListener("change", updateHwDivBadge));
+      $("hwAllDivsBtn")?.addEventListener("click", () => {
+        const allChks = Array.from(document.querySelectorAll(".hw-div-chk"));
+        const allChecked = allChks.every((c) => c.checked);
+        allChks.forEach((c) => { c.checked = !allChecked; });
+        updateHwDivBadge();
+      if ($("hwDueDate")) $("hwDueDate").value = getISTDateOffset(1);
+      if ($("inClassDate")) $("inClassDate").value = getISTDateOffset(0);
+      });
+
       $("homeworkForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const validMcqs = state.mcqs.filter((m) => m.question_text.trim() && m.options_json.every((o) => o.trim()));
-        const gradeNum = state.activeGrade.replace(/\D+/g, "") || "8";
-        const className = `${state.activeGrade} - ${$("hwClassSection").value}`;
-        const newHw = {
-          id: "hw-" + Date.now(),
-          grade: gradeNum,
-          class_name: className,
-          subject: $("hwSubject").value.trim(),
-          title: $("hwTitle").value.trim(),
-          tasks_text: $("hwTasks").value.trim(),
-          due_date: $("hwDueDate").value,
-          done: false,
-          mcq_questions: validMcqs.map((m, i) => ({ id: "q-" + i, ...m }))
-        };
-
-        if (state.liveMode && sb) {
-          let ins = await sb.from("assignments").insert({
-            teacher_id: state.teacher.id, grade: gradeNum, class_name: className,
-            school_name: state.teacher.school_name || "",
-            subject: newHw.subject, title: newHw.title, tasks_text: newHw.tasks_text, due_date: newHw.due_date
-          }).select().single();
-          if (ins.error && String(ins.error.message || "").includes("school_name")) {
-            ins = await sb.from("assignments").insert({
-              teacher_id: state.teacher.id, grade: gradeNum, class_name: className,
-              subject: newHw.subject, title: newHw.title, tasks_text: newHw.tasks_text, due_date: newHw.due_date
-            }).select().single();
-          }
-          const { data: a, error: aErr } = ins;
-          if (aErr) { showToast("Publish failed: " + aErr.message); return; }
-          if (validMcqs.length) {
-            await sb.from("mcq_questions").insert(validMcqs.map((m) => ({ assignment_id: a.id, ...m })));
-          }
-          newHw.id = a.id;
+        if (state.liveMode && !state.teacher?.is_verified_teacher) {
+          showToast("Only Verified Teachers can publish homework.");
+          return;
         }
-        state.assignments.unshift(newHw);
-        $("publishStatus").textContent = `Published to ${className}!`;
-        $("hwTitle").value = "";
-        $("hwTasks").value = "";
-        state.mcqs = [{ question_text: "", options_json: ["", "", "", ""], correct_index: 0 }];
-        renderMcqBuilder();
-        renderHistory();
-        showToast("Homework published!");
-        if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
+        const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+        if (submitBtn?.disabled) return;
+        const origBtnText = submitBtn ? submitBtn.textContent : "Publish Homework";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Publishing...";
+        }
+        try {
+          const validMcqs = state.mcqs.filter((m) => m.question_text.trim() && m.options_json.every((o) => o.trim()));
+          const gradeNum = state.activeGrade.replace(/\D+/g, "") || "8";
+          const targetDivs = getSelectedHwDivisions();
+          const subject = $("hwSubject").value.trim();
+          const title = $("hwTitle").value.trim();
+          const tasksText = $("hwTasks").value.trim();
+          const dueDate = $("hwDueDate").value;
+          const publishedClasses = [];
+          const failedClasses = [];
+          const mcqWarnings = [];
+
+          for (let dIdx = 0; dIdx < targetDivs.length; dIdx++) {
+            const divName = targetDivs[dIdx];
+            const className = `${state.activeGrade} - ${divName}`;
+            const newHw = {
+              id: `hw-${Date.now()}-${dIdx}`,
+              grade: gradeNum,
+              class_name: className,
+              subject,
+              title,
+              tasks_text: tasksText,
+              due_date: dueDate,
+              done: false,
+              mcq_questions: validMcqs.map((m, i) => ({ id: `q-${dIdx}-${i}`, ...m }))
+            };
+
+            if (state.liveMode && sb) {
+              let ins = await sb.from("assignments").insert({
+                teacher_id: state.teacher.id, grade: gradeNum, class_name: className,
+                school_name: state.teacher.school_name || "",
+                subject: newHw.subject, title: newHw.title, tasks_text: newHw.tasks_text, due_date: newHw.due_date
+              }).select().single();
+              if (ins.error && String(ins.error.message || "").includes("school_name")) {
+                ins = await sb.from("assignments").insert({
+                  teacher_id: state.teacher.id, grade: gradeNum, class_name: className,
+                  subject: newHw.subject, title: newHw.title, tasks_text: newHw.tasks_text, due_date: newHw.due_date
+                }).select().single();
+              }
+              const { data: a, error: aErr } = ins;
+              if (aErr) {
+                failedClasses.push(`${className} (${aErr.message})`);
+                continue;
+              }
+              if (validMcqs.length) {
+                const { error: mcqErr } = await sb.from("mcq_questions").insert(
+                  validMcqs.map((m) => ({ assignment_id: a.id, ...m }))
+                );
+                if (mcqErr) mcqWarnings.push(`${className}: ${mcqErr.message}`);
+              }
+              newHw.id = a.id;
+            }
+            state.assignments.unshift(newHw);
+            publishedClasses.push(className);
+          }
+
+          if (publishedClasses.length) {
+            renderHistory();
+            if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
+          }
+
+          if (failedClasses.length) {
+            const summary = publishedClasses.length
+              ? `Published to ${publishedClasses.join(", ")}. Failed: ${failedClasses.join("; ")}`
+              : `Publish failed: ${failedClasses.join("; ")}`;
+            $("publishStatus").textContent = summary;
+            showToast(publishedClasses.length ? "Partial publish — check failed divisions." : "Publish failed — check error.");
+            return;
+          }
+
+          const baseMsg = publishedClasses.length > 1
+            ? `Published to ${publishedClasses.length} divisions: ${publishedClasses.join(", ")}!`
+            : `Published to ${publishedClasses[0]}!`;
+          $("publishStatus").textContent = mcqWarnings.length
+            ? `${baseMsg} (MCQ save warning: ${mcqWarnings.join("; ")})`
+            : baseMsg;
+          $("hwTitle").value = "";
+          $("hwTasks").value = "";
+          document.querySelectorAll(".hw-div-chk").forEach((c) => { c.checked = false; });
+          updateHwDivBadge();
+          state.mcqs = [{ question_text: "", options_json: ["", "", "", ""], correct_index: 0 }];
+          renderMcqBuilder();
+          showToast(mcqWarnings.length
+            ? "Homework saved, but MCQ insert had an error."
+            : (publishedClasses.length > 1 ? `Homework published to ${publishedClasses.length} divisions!` : "Homework published!"));
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = origBtnText;
+          }
+        }
       });
 
       $("closeEditHwModal")?.addEventListener("click", () => $("editHwModal")?.classList.add("hidden"));
