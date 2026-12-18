@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#13745b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LV Teacher" />
+  <link rel="manifest" href="./teacher-manifest.json" />
+  <link rel="icon" href="./logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <title>Learnverse Teacher — Verified Faculty Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --lv-bg: #f8fbff;
+      --lv-surface: #ffffff;
+      --lv-border: #d7e3f3;
+      --lv-ink: #10234b;
+      --lv-muted: #526583;
+      --lv-blue: #1455e8;
+      --lv-blue-soft: #eaf1fb;
+      --lv-teal: #13745b;
+      --lv-teal-soft: #e6f6f1;
+      --lv-indigo: #46358d;
+    }
+    html, body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--lv-bg);
+      color: var(--lv-ink);
+      overflow-x: clip;
+    }
+    .font-display { font-family: "Plus Jakarta Sans", "Inter", sans-serif; }
+    .card-3d {
+      background: var(--lv-surface);
+      border: 1.5px solid var(--lv-border);
+      box-shadow: 0 10px 26px rgba(16, 35, 75, 0.06), 0 4px 0 rgba(20, 85, 232, 0.08);
+    }
+    .btn-3d {
+      box-shadow: 0 4px 0 rgba(16, 35, 75, 0.16);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(16, 35, 75, 0.14); }
+    .bottom-dock {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1.5px solid var(--lv-border);
+      box-shadow: 0 -8px 24px rgba(16, 35, 75, 0.08);
+    }
+    .modal-3d-enter { animation: lvPop 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes lvPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* Neon Black Mode */
+    body.theme-neon-black {
+      background: #060b14;
+      color: #e6efff;
+    }
+    body.theme-neon-black .card-3d {
+      background: #0d1526;
+      border-color: rgba(56, 189, 248, 0.26);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    }
+    body.theme-neon-black .bottom-dock,
+    body.theme-neon-black header {
+      background: rgba(10, 17, 32, 0.92) !important;
+      border-color: rgba(56, 189, 248, 0.24) !important;
+    }
+    body.theme-neon-black .text-\[\#10234b\] { color: #eef4ff !important; }
+    body.theme-neon-black .text-\[\#526583\] { color: #9db2d4 !important; }
+    body.theme-neon-black .bg-\[\#f8fbff\],
+    body.theme-neon-black .bg-white { background-color: #101b30 !important; }
+    body.theme-neon-black .bg-\[\#eaf1fb\] { background-color: #152540 !important; }
+    body.theme-neon-black .border-\[\#d7e3f3\] { border-color: rgba(56, 189, 248, 0.25) !important; }
+    body.theme-neon-black input,
+    body.theme-neon-black select,
+    body.theme-neon-black textarea {
+      background-color: #091222 !important;
+      color: #eef4ff !important;
+      border-color: rgba(56, 189, 248, 0.32) !important;
+    }
+    body.theme-neon-black .bg-rose-50,
+    body.theme-neon-black .bg-rose-50\/75,
+    body.theme-neon-black .bg-rose-50\/70 { background-color: rgba(225, 29, 72, 0.16) !important; }
+    body.theme-neon-black .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16) !important; }
+    body.theme-neon-black .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- ==================== GLOBAL TOAST ==================== -->
+  <div id="lvToast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-[#10234b] text-white text-xs font-bold shadow-xl border border-white/15 max-w-[92vw] text-center"></div>
+
+  <!-- ==================== SCREEN 1: TEACHER SIGN-IN (FIRST TIME / SWITCH ACCOUNT) ==================== -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-[2rem] p-6 sm:p-8 w-full max-w-md space-y-5">
+      <div class="flex items-center gap-3">
+        <img src="./logo.png" alt="Learnverse" class="w-12 h-12 rounded-2xl object-cover border border-[#d7e3f3]" />
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] text-[10px] font-extrabold uppercase tracking-wider">Faculty Only App</span>
+          <h1 class="font-display text-xl font-extrabold text-[#10234b] mt-0.5">Learnverse Teacher</h1>
+        </div>
+      </div>
+      <p class="text-xs text-[#526583] leading-relaxed">
+        Sign in once with your assigned <strong>Teacher ID</strong> and <strong>Password</strong>. Next time you open this app on your phone, you'll only need your <strong>4-digit Security PIN</strong>.
+      </p>
+      <form id="teacherLoginForm" class="space-y-3">
+        <div>
+          <label for="loginTeacherId" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Teacher ID</label>
+          <input id="loginTeacherId" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., teacher01"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
+        </div>
+        <div>
+          <label for="loginTeacherPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
+          <input id="loginTeacherPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
+        </div>
+        <p id="loginError" class="text-xs font-semibold text-rose-600 min-h-[1rem]"></p>
+        <button id="loginSubmitBtn" type="submit" class="w-full btn-3d py-3 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+          Sign In to Teacher App
+        </button>
+      </form>
+      <div class="space-y-2 pt-1">
+        <button id="installLoginPwaBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-xs font-extrabold">
+          📲 Install Learnverse Teacher App
+        </button>
+        <button id="demoLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] text-xs font-bold">
+          Preview in Demo Teacher Mode
+        </button>
+      </div>
+      <p class="text-[11px] text-center text-[#526583]">
+        Students &amp; parents should use the <a href="./index.html" class="font-bold text-[#1455e8] hover:underline">Learnverse Student App</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: CREATE 4-DIGIT SECURITY PIN (AFTER FIRST LOGIN) ==================== -->
+  <section id="view-pin-setup" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-[2rem] p-6 sm:p-8 w-full max-w-sm space-y-4">
+      <div class="text-center space-y-1">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-[#e6f6f1] text-[#13745b] flex items-center justify-center text-2xl">🔐</div>
+        <h2 class="font-display text-lg font-extrabold text-[#10234b]">Set Your 4-Digit PIN</h2>
+        <p id="pinSetupSub" class="text-xs text-[#526583]">Every time you open Learnverse Teacher on this device, you'll unlock instantly with this PIN.</p>
+      </div>
+      <form id="pinSetupForm" class="space-y-3">
+        <div>
+          <label for="pinSetupFirst" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Create 4-Digit PIN</label>
+          <input id="pinSetupFirst" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" autocomplete="off"
+            class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
+        </div>
+        <div>
+          <label for="pinSetupConfirm" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Confirm 4-Digit PIN</label>
+          <input id="pinSetupConfirm" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" autocomplete="off"
+            class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
+        </div>
+        <p id="pinSetupError" class="text-xs font-semibold text-rose-600 min-h-[1rem] text-center"></p>
+        <button type="submit" class="w-full btn-3d py-3 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+          Save PIN &amp; Open Portal
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: 4-DIGIT PIN LOCK SCREEN (EVERY REOPEN) ==================== -->
+  <section id="view-pin-lock" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-[2rem] p-6 sm:p-8 w-full max-w-sm space-y-5">
+      <div class="text-center space-y-1.5">
+        <img src="./logo.png" alt="Learnverse" class="mx-auto w-14 h-14 rounded-2xl object-cover border border-[#d7e3f3]" />
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#13745b]">Verified Faculty Lock</p>
+        <h2 id="pinLockTeacherName" class="font-display text-lg font-extrabold text-[#10234b]">Welcome Back</h2>
+        <p class="text-xs text-[#526583]">Enter your 4-digit security PIN to open your classes.</p>
+      </div>
+      <div class="space-y-3">
+        <input id="pinUnlockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+          class="w-full text-center tracking-[0.7em] text-3xl font-extrabold px-4 py-3.5 rounded-2xl bg-[#f8fbff] border-2 border-[#d7e3f3] text-[#10234b] focus:border-[#13745b] focus:outline-none" />
+        <p id="pinUnlockError" class="text-xs font-semibold text-rose-600 min-h-[1.1rem] text-center"></p>
+        <button id="pinUnlockSubmitBtn" type="button" class="w-full btn-3d py-3 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+          Unlock Teacher App
+        </button>
+      </div>
+      <button id="pinSwitchAccountBtn" type="button" class="w-full py-2 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] text-xs font-bold">
+        Use Teacher ID &amp; Password
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: MAIN TEACHER WORKSPACE ==================== -->
+  <div id="view-app" class="hidden">
+    <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#d7e3f3]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="./logo.png" alt="Learnverse" class="w-9 h-9 rounded-xl object-cover border border-[#d7e3f3] shrink-0" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <p id="hdrTeacherName" class="text-sm font-extrabold text-[#10234b] truncate">Teacher</p>
+              <span id="hdrVerifiedBadge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] text-[10px] font-extrabold shrink-0">✓ Verified</span>
+            </div>
+            <p id="hdrTeacherSub" class="text-[11px] font-semibold text-[#526583] truncate">Grade 8-A</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="hdrDateBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-extrabold">Today</button>
+          <button id="hdrInstallBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-[11px] font-extrabold">📲 App</button>
+          <button id="hdrLockBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#f8fbff] text-[#10234b] border border-[#d7e3f3] text-[11px] font-bold" title="Lock with 4-digit PIN">🔒 Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
+      <div class="flex flex-col md:flex-row gap-5 items-start">
+        <!-- Desktop Sidebar -->
+        <aside class="no-print hidden md:block w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 sticky top-20">
+          <p class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#13745b]">Teacher Portal</p>
+          <button data-tab="homework" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#e6f6f1] text-[#13745b] text-left"><span>📝</span><span>Homework</span></button>
+          <button data-tab="students" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>🎓</span><span>Students</span></button>
+          <button data-tab="attendance" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>📋</span><span>Attendance</span></button>
+          <button data-tab="dates" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>📅</span><span>Dates</span></button>
+          <button data-tab="analytics" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>📊</span><span>Analytics</span></button>
+          <button data-tab="settings" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>⚙️</span><span>Settings</span></button>
+        </aside>
+
+        <div class="flex-1 min-w-0 w-full space-y-5">
+          <!-- TAB 1: HOMEWORK -->
+          <section id="tab-homework" class="space-y-4">
+            <div class="card-3d rounded-3xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#13745b]">Post Assignment</p>
+                  <h2 class="font-display text-lg font-extrabold text-[#10234b]">Assign Notebook Homework &amp; MCQs</h2>
+                </div>
+                <div id="hwGradePills" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <form id="homeworkForm" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="hwSubject" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Subject</label>
+                    <select id="hwSubject" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold">
+                      <option value="Mathematics">Mathematics</option>
+                      <option value="Science">Science</option>
+                      <option value="English">English</option>
+                      <option value="Social Studies">Social Studies</option>
+                      <option value="Hindi">Hindi</option>
+                      <option value="Marathi">Marathi</option>
+                      <option value="Computer">Computer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="hwDueDate" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Due Date (IST)</label>
+                    <input id="hwDueDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
+                  </div>
+                  <div>
+                    <label for="hwTitle" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Title</label>
+                    <input id="hwTitle" type="text" required placeholder="e.g., Ch 2 Ex 2.1 Q1–Q5" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
+                  </div>
+                </div>
+
+                <!-- Multi-Division Selector -->
+                <div class="p-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#526583]">Target Divisions</span>
+                    <div class="flex items-center gap-2">
+                      <span id="hwDivCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8]">1 division</span>
+                      <button id="hwAllDivsBtn" type="button" class="text-[11px] font-bold text-[#1455e8] hover:underline">Select All</button>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Lilac" checked /> Lilac (A)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Pansy" /> Pansy (B)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Tulip" /> Tulip (C)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Zinnia" /> Zinnia (D)</label>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="hwTasks" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Notebook Instructions</label>
+                  <textarea id="hwTasks" rows="2" placeholder="Write neatly in your notebook..." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm"></textarea>
+                </div>
+
+                <!-- Inline MCQ Builder -->
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#526583]">Quick 4-Option MCQs (Optional)</span>
+                    <button id="addMcqBtn" type="button" class="px-3 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-xs font-extrabold">+ Add MCQ</button>
+                  </div>
+                  <div id="mcqBuilderList" class="space-y-2"></div>
+                </div>
+
+                <button id="publishHwBtn" type="submit" class="btn-3d px-6 py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+                  🚀 Publish Homework
+                </button>
+              </form>
+            </div>
+
+            <!-- Posted Homework History -->
+            <div class="card-3d rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-base font-extrabold text-[#10234b]">Posted Homework History</h3>
+                <button id="refreshAllBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-xs font-bold">🔄 Refresh</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="text-[10px] uppercase tracking-wider text-[#526583] border-b border-[#d7e3f3]">
+                      <th class="py-2 pr-3">Class</th>
+                      <th class="py-2 pr-3">Subject</th>
+                      <th class="py-2 pr-3">Title</th>
+                      <th class="py-2 pr-3">Due</th>
+                      <th class="py-2 pr-3">Progress</th>
+                      <th class="py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hwHistoryBody" class="divide-y divide-[#eaf1fb]"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: STUDENTS -->
+          <section id="tab-students" class="hidden space-y-4">
+            <div class="card-3d rounded-3xl p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1455e8]">Student Control</p>
+                  <h2 class="font-display text-lg font-extrabold text-[#10234b]">Incomplete Notebook, Notes &amp; PIN Reset</h2>
+                </div>
+                <span id="studentsCountBadge" class="px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] text-xs font-extrabold">0 Students</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <select id="scGradeSelect" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold"></select>
+                <select id="scClassSelect" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold">
+                  <option value="">All Divisions</option>
+                  <option value="Lilac">Lilac (A)</option>
+                  <option value="Pansy">Pansy (B)</option>
+                  <option value="Tulip">Tulip (C)</option>
+                  <option value="Zinnia">Zinnia (D)</option>
+                </select>
+                <input id="studentSearchInput" type="search" placeholder="Search name or Roll #..." class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+              </div>
+            </div>
+            <div id="studentProfilesList" class="space-y-2.5"></div>
+          </section>
+
+          <!-- TAB 3: ATTENDANCE -->
+          <section id="tab-attendance" class="hidden space-y-4">
+            <div class="card-3d rounded-3xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#13745b]">Class Teacher Roll</p>
+                  <h2 class="font-display text-lg font-extrabold text-[#10234b]">Daily Attendance &amp; CSV Export</h2>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <input id="attDateInput" type="date" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold" />
+                  <button id="attSelectAllBtn" type="button" class="px-3 py-2 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-xs font-extrabold">✓ All Present</button>
+                  <button id="attImportRosterBtn" type="button" class="px-3 py-2 rounded-xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-xs font-extrabold">📥 Import Roster</button>
+                  <button id="attExportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-white text-[#10234b] border border-[#d7e3f3] text-xs font-extrabold">⬇ Export CSV</button>
+                </div>
+              </div>
+              <div id="attMarkedDatesStrip" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="text-[10px] uppercase tracking-wider text-[#526583] border-b border-[#d7e3f3]">
+                      <th class="py-2 pr-3">Roll #</th>
+                      <th class="py-2 pr-3">Student</th>
+                      <th class="py-2 pr-3">Rate</th>
+                      <th class="py-2 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attTableBody" class="divide-y divide-[#eaf1fb]"></tbody>
+                </table>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <p id="attSummaryText" class="text-xs font-semibold text-[#526583]"></p>
+                <button id="attSaveBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">💾 Save Attendance</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: DATES CALENDAR -->
+          <section id="tab-dates" class="hidden space-y-4">
+            <div class="card-3d rounded-3xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 id="calMonthLabel" class="font-display text-base font-extrabold text-[#10234b]">Month</h2>
+                <div class="flex gap-1.5">
+                  <button id="calPrevBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-xs font-bold border border-[#d7e3f3]">←</button>
+                  <button id="calTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-[#1455e8] text-xs font-bold border border-[#d7e3f3]">Today</button>
+                  <button id="calNextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-xs font-bold border border-[#d7e3f3]">→</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#526583] uppercase">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+            <div id="calDayDetails" class="card-3d rounded-3xl p-5 space-y-2 text-xs"></div>
+          </section>
+
+          <!-- TAB 5: ANALYTICS -->
+          <section id="tab-analytics" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-extrabold text-[#10234b]">Class Analytics &amp; Digest</h2>
+              <button id="printDigestBtn" type="button" class="no-print btn-3d px-4 py-2 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">🖨 Print Class Digest</button>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="card-3d rounded-2xl p-4"><p class="text-[10px] font-bold uppercase text-[#526583]">Students</p><p id="kpiTotalStudents" class="font-display text-2xl font-extrabold text-[#10234b] mt-1">0</p></div>
+              <div class="card-3d rounded-2xl p-4"><p class="text-[10px] font-bold uppercase text-[#526583]">Completion</p><p id="kpiCompletionRate" class="font-display text-2xl font-extrabold text-[#13745b] mt-1">0%</p></div>
+              <div class="card-3d rounded-2xl p-4"><p class="text-[10px] font-bold uppercase text-[#526583]">Avg Attendance</p><p id="kpiAttendanceRate" class="font-display text-2xl font-extrabold text-[#1455e8] mt-1">0%</p></div>
+              <div class="card-3d rounded-2xl p-4"><p class="text-[10px] font-bold uppercase text-[#526583]">Incomplete Flags</p><p id="kpiFlagsCount" class="font-display text-2xl font-extrabold text-rose-600 mt-1">0</p></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="card-3d rounded-3xl p-5 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-[#10234b]">🏆 Top XP Students</h3>
+                <div id="analyticsLeaderboard" class="space-y-1.5 text-xs"></div>
+              </div>
+              <div class="card-3d rounded-3xl p-5 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-rose-700">🚩 Needs Attention (Incomplete Notebook)</h3>
+                <div id="analyticsAttentionList" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 6: SETTINGS -->
+          <section id="tab-settings" class="hidden space-y-4">
+            <div class="card-3d rounded-3xl p-6 space-y-3">
+              <h2 class="font-display text-base font-extrabold text-[#10234b]">Faculty Account &amp; Theme</h2>
+              <p id="settingsProfileSummary" class="text-xs text-[#526583]"></p>
+              <div class="flex flex-wrap gap-2">
+                <button id="neonThemeToggleBtn" type="button" class="px-4 py-2 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] text-xs font-extrabold">Enable Neon Black</button>
+                <button id="settingsLockNowBtn" type="button" class="px-4 py-2 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-xs font-extrabold">🔒 Lock with PIN</button>
+                <button id="settingsSignOutBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold">Sign Out Completely</button>
+              </div>
+            </div>
+
+            <div class="card-3d rounded-3xl p-6 space-y-3">
+              <h3 class="text-base font-extrabold text-[#10234b]">🔐 Change 4-Digit Security PIN</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="changePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
+                <input id="changePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
+              </div>
+              <p id="changePinMsg" class="text-xs font-semibold text-[#526583] min-h-[1rem]"></p>
+              <button id="changePinSaveBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#46358d] text-white text-xs font-extrabold">Update 4-Digit PIN</button>
+            </div>
+
+            <div class="card-3d rounded-3xl p-6 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-[#10234b]">📋 Teacher Day-1 Quick-Start</h3>
+                <button id="copyGuideBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-xs font-bold">Copy Guide</button>
+              </div>
+              <ol class="list-decimal list-inside space-y-1.5 text-xs text-[#526583]">
+                <li>Install <strong>Learnverse Teacher</strong> to your phone home screen via Chrome/Safari "Add to Home Screen".</li>
+                <li>Sign in once with your assigned <strong>Teacher ID + Password</strong> and set your 4-digit PIN.</li>
+                <li>Post homework across multiple divisions in the <strong>Homework</strong> tab with optional 4-option MCQs.</li>
+                <li>In <strong>Students</strong>, tap <strong>🚩 Incomplete Notebook</strong> directly — no assignment required. It alerts the Parent tab instantly.</li>
+                <li>Mark daily roll-number attendance in <strong>Attendance</strong> and export CSV anytime.</li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Dock -->
+    <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-6 gap-0.5">
+      <button data-tab="homework" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#13745b] bg-[#e6f6f1]"><span class="text-base">📝</span><span>HW</span></button>
+      <button data-tab="students" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🎓</span><span>Students</span></button>
+      <button data-tab="attendance" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📋</span><span>Attend</span></button>
+      <button data-tab="dates" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📅</span><span>Dates</span></button>
+      <button data-tab="analytics" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📊</span><span>Stats</span></button>
+      <button data-tab="settings" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">⚙️</span><span>Set</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Direct Incomplete Notebook Flag Modal (No Assignment Required) -->
+  <div id="blankCopyModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="blankModalTitle" class="text-base font-extrabold text-[#10234b]">Incomplete Notebook</h3>
+          <p id="blankModalSub" class="text-xs text-[#526583]"></p>
+        </div>
+        <button id="closeBlankCopyModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label for="blankReasonInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583]">Note / Subject (Optional)</label>
+        <input id="blankReasonInput" type="text" maxlength="160" placeholder="e.g., Maths CW notebook incomplete" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <p class="text-[11px] text-[#526583]">No assignment needed — sends straight to the Parent tab alert popup.</p>
+      </div>
+      <p id="blankModalStatus" class="text-xs font-semibold text-[#526583] min-h-[1.25rem]"></p>
+      <div class="flex gap-2">
+        <button id="confirmBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🚩 Flag Incomplete</button>
+        <button id="undoBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">↩️ Undo Flag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Private Teacher Notes Modal -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="noteModalTitle" class="text-base font-extrabold text-[#10234b]">Private Note</h3>
+        <button id="closeNoteModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+      </div>
+      <form id="noteForm" class="space-y-2.5">
+        <select id="noteAudience" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold">
+          <option value="parent">🔒 Private to Parent (PIN-protected)</option>
+          <option value="student">💬 Direct to Student</option>
+        </select>
+        <textarea id="noteText" rows="3" required placeholder="Write a note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
+        <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Send Private Note</button>
+      </form>
+      <div class="space-y-2 pt-2 border-t border-[#d7e3f3]">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#526583]">Previously Sent Notes</p>
+        <div id="teacherSentNotesList" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Parent PIN Modal -->
+  <div id="resetPinModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="resetPinModalTitle" class="text-base font-extrabold text-[#10234b]">Reset Parent PIN</h3>
+          <p id="resetPinModalSub" class="text-xs text-[#526583]"></p>
+        </div>
+        <button id="closeResetPinModal" type="button" class="text-[#526583] text-sm">✕</button>
+      </div>
+      <p class="text-xs text-[#526583] bg-[#f8fbff] border border-[#d7e3f3] rounded-xl p-3">Clears the student's forgotten 4-digit Parent PIN so their parent can set a new one.</p>
+      <p id="resetPinStatus" class="text-xs font-semibold text-[#526583] min-h-[1rem]"></p>
+      <button id="confirmResetPinBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-amber-500 text-white font-extrabold text-xs">Confirm Reset Parent PIN</button>
+    </div>
+  </div>
+
+  <!-- Homework Submissions Roster Modal -->
+  <div id="hwSubmissionsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-lg space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="hwSubsTitle" class="text-base font-extrabold text-[#10234b]">Assignment Roster</h3>
+          <p id="hwSubsSub" class="text-xs text-[#526583]"></p>
+        </div>
+        <button id="closeHwSubsModal" type="button" class="text-[#526583] text-sm">✕</button>
+      </div>
+      <div id="hwSubsStats" class="flex flex-wrap gap-2 text-[11px] font-bold"></div>
+      <div id="hwSubsList" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Edit Homework Modal -->
+  <div id="editHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#10234b]">Edit Assignment</h3>
+        <button id="closeEditHwModal" type="button" class="text-[#526583] text-sm">✕</button>
+      </div>
+      <form id="editHwForm" class="space-y-2.5">
+        <input id="editHwSubject" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <input id="editHwTitle" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <input id="editHwDueDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <textarea id="editHwTasks" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
+        <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Homework Modal -->
+  <div id="deleteHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#10234b]">Delete Assignment?</h3>
+        <button id="closeDeleteHwModal" type="button" class="text-[#526583] text-sm">✕</button>
+      </div>
+      <p id="deleteHwDesc" class="text-xs text-[#526583]"></p>
+      <div class="flex gap-2">
+        <button id="confirmDeleteHwBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">Delete</button>
+        <button id="cancelDeleteHwBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] font-bold text-xs">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Roster Import Modal -->
+  <div id="bulkRosterModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#10234b]">📥 Bulk Roll-Number Import</h3>
+        <button id="closeBulkRosterModal" type="button" class="text-[#526583] text-sm">✕</button>
+      </div>
+      <p class="text-xs text-[#526583]">Paste <code>Roll, Full Name</code> (one per line) or upload a CSV/TXT file.</p>
+      <input id="bulkRosterFile" type="file" accept=".csv,.txt" class="text-xs" />
+      <textarea id="bulkRosterInput" rows="5" placeholder="1, Rajdeep Thorat&#10;2, Parv Oswal" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-mono"></textarea>
+      <button id="applyBulkRosterBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Import Roster</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== SUPABASE CONFIG (DEDICATED TEACHER SESSION KEY) ====================
+    const SUPABASE_URL = "https://qiwpyjdvzojozyyevtjq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_PYGA3v4X5skOUHEMRacrDQ_0sPGPIE1";
+    const sb = window.supabase?.createClient
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "learnverse_teacher_sb_auth_v1" }
+        })
+      : null;
+
+    const TEACHER_PIN_KEY = "learnverse_teacher_app_pin_v1";
+    const INCOMPLETE_PREFIX = "[INCOMPLETE_NOTEBOOK]";
+    const SECTION_MAP = { A: "Lilac", B: "Pansy", C: "Tulip", D: "Zinnia" };
+    const DIV_TO_LETTER = { Lilac: "A", Pansy: "B", Tulip: "C", Zinnia: "D" };
+
+    const DEFAULT_STUDENTS = [
+      { id: "demo-1", roll_number: 1, full_name: "Rajdeep Thorat", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-2", roll_number: 2, full_name: "Parv Oswal", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-3", roll_number: 3, full_name: "Aayush Thigale", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-4", roll_number: 4, full_name: "Swaraj Patil", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-5", roll_number: 5, full_name: "Rajwardhan Kadam", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-6", roll_number: 6, full_name: "Piyush Kumar", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-7", roll_number: 7, full_name: "Harshwardhan Mane", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-8", roll_number: 8, full_name: "Shouryajeet Kadam", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-9", roll_number: 9, full_name: "Aditya Wankhede", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 },
+      { id: "demo-10", roll_number: 10, full_name: "Harshwardhan Patil", class_name: "Grade 8-A", grade: "Grade 8", section: "Lilac", xp: 0, streak_count: 0 }
+    ];
+
+    const state = {
+      liveMode: false,
+      teacher: null,
+      activeGrade: "Grade 8",
+      students: DEFAULT_STUDENTS.map((s) => ({ ...s })),
+      assignments: [],
+      submissions: [],
+      generalFlags: {},
+      sentNotes: {},
+      attendanceRecords: {},
+      attDate: "",
+      calYear: 2026,
+      calMonth: 11,
+      selectedCalDate: "",
+      blankTarget: null,
+      noteTarget: null,
+      resetTarget: null,
+      activeSubsHwId: null,
+      editingHwId: null,
+      deletingHwId: null,
+      mcqDrafts: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch (_) {} }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeCsv(v) {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function getIstDateIso(offsetDays = 0) {
+      const now = new Date(Date.now() + offsetDays * 86400000);
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+    }
+
+    function normalizeGrade(val) {
+      const m = String(val || "").match(/(\d+)/);
+      return m ? `Grade ${m[1]}` : "";
+    }
+
+    function normalizeClassKey(val) {
+      return String(val || "")
+        .toLowerCase()
+        .replace(/\blilac\b/g, "a")
+        .replace(/\bpansy\b/g, "b")
+        .replace(/\btulip\b/g, "c")
+        .replace(/\bzinnia\b/g, "d")
+        .replace(/[^a-z0-9]+/g, "");
+    }
+
+    function isIncompleteNote(text) { return /^\[INCOMPLETE_NOTEBOOK\]/i.test(String(text || "").trim()); }
+    function stripIncompletePrefix(text) { return String(text || "").replace(/^\[INCOMPLETE_NOTEBOOK\]\s*/i, "").trim(); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("lvToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function showScreen(name) {
+      ["login", "pin-setup", "pin-lock", "app"].forEach((s) => {
+        $(`view-${s}`)?.classList.toggle("hidden", s !== name);
+      });
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function readPinRec() {
+      try { const r = safeGet(TEACHER_PIN_KEY); return r ? JSON.parse(r) : null; } catch (_) { return null; }
+    }
+
+    // ==================== PWA INSTALL & SERVICE WORKER ====================
+    let deferredInstallPrompt = null;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./teacher-sw.js", { scope: "./teacher.html" }).catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("installLoginPwaBtn")?.classList.remove("hidden");
+      $("hdrInstallBtn")?.classList.remove("hidden");
+    });
+    async function triggerInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $("installLoginPwaBtn")?.classList.add("hidden");
+      $("hdrInstallBtn")?.classList.add("hidden");
+    }
+    $("installLoginPwaBtn")?.addEventListener("click", triggerInstall);
+    $("hdrInstallBtn")?.addEventListener("click", triggerInstall);
+
+    // ==================== THEME ====================
+    function applyTheme(mode) {
+      const neon = mode === "neon-black";
+      document.body.classList.toggle("theme-neon-black", neon);
+      $("neonThemeToggleBtn").textContent = neon ? "Switch to Daylight" : "Enable Neon Black";
+      safeSet("learnverse_teacher_theme_v1", neon ? "neon-black" : "light");
+    }
+    if (safeGet("learnverse_teacher_theme_v1") === "neon-black") applyTheme("neon-black");
+    $("neonThemeToggleBtn").addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("theme-neon-black") ? "light" : "neon-black");
+    });
+
+    // ==================== TABS ====================
+    function switchTab(tab) {
+      ["homework", "students", "attendance", "dates", "analytics", "settings"].forEach((t) => {
+        $(`tab-${t}`)?.classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".ttab-btn").forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? "ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#e6f6f1] text-[#13745b] text-left"
+          : "ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left";
+      });
+      document.querySelectorAll(".ttab-m-btn").forEach((b) => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? "ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#13745b] bg-[#e6f6f1]"
+          : "ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]";
+      });
+      if (tab === "students") renderStudents();
+      if (tab === "attendance") renderAttendance();
+      if (tab === "dates") renderCalendar();
+      if (tab === "analytics") renderAnalytics();
+    }
+    document.querySelectorAll(".ttab-btn, .ttab-m-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    $("hdrDateBtn").addEventListener("click", () => switchTab("dates"));
+
+    // ==================== AUTH & DATA HYDRATION ====================
+    function updateHeader() {
+      const t = state.teacher || { full_name: "Teacher", homeroom_class: "Grade 8-A", is_verified_teacher: false };
+      $("hdrTeacherName").textContent = t.full_name || "Teacher";
+      $("hdrTeacherSub").textContent = `${t.homeroom_class || state.activeGrade} • ${t.school_name || "Learnverse"}`;
+      $("hdrVerifiedBadge").classList.toggle("hidden", !t.is_verified_teacher);
+      $("settingsProfileSummary").textContent = `${t.full_name || "Teacher"} • ${t.homeroom_class || "Grade 8-A"} • Grades: ${(t.assigned_grades || []).join(", ")} • ${state.liveMode ? "Connected to Supabase" : "Demo Mode"}`;
+      const todayLabel = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).format(new Date());
+      $("hdrDateBtn").textContent = todayLabel;
+    }
+
+    async function loadLiveData() {
+      if (!state.liveMode || !sb || !state.teacher) return;
+      const grades = Array.isArray(state.teacher.assigned_grades) && state.teacher.assigned_grades.length
+        ? state.teacher.assigned_grades
+        : ["Grade 8"];
+      const gradeNums = [...new Set(grades.map((g) => String(g).replace(/\D+/g, "")).filter(Boolean))];
+      const hwQuery = sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").order("created_at", { ascending: false });
+      const [{ data: pupils }, { data: hwRows }, { data: attRows }] = await Promise.all([
+        sb.from("profiles").select("id, full_name, class_name, roll_number, xp, streak_count").eq("role", "student").order("roll_number"),
+        gradeNums.length ? hwQuery.in("grade", gradeNums) : hwQuery,
+        sb.from("attendance").select("student_id, attendance_date, status").order("attendance_date", { ascending: false }).limit(500)
+      ]);
+      if (pupils?.length) {
+        state.students = pupils.map((p) => {
+          const m = (p.class_name || "").match(/(\d+)\s*-\s*([A-D])\b/);
+          return { ...p, grade: m ? `Grade ${m[1]}` : normalizeGrade(p.class_name), section: m ? SECTION_MAP[m[2]] : "" };
+        });
+      }
+      if (hwRows) state.assignments = hwRows;
+      if (attRows) {
+        attRows.forEach((a) => { state.attendanceRecords[`${a.student_id}__${a.attendance_date}`] = a.status; });
+      }
+      await fetchTeacherFlagsAndSubs();
+    }
+
+    async function fetchTeacherFlagsAndSubs() {
+      if (!state.liveMode || !sb) return;
+      const ids = state.assignments.map((a) => a.id).filter(Boolean);
+      const subP = ids.length
+        ? sb.from("submissions").select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at").in("assignment_id", ids)
+        : Promise.resolve({ data: [] });
+      const noteP = sb.from("private_notes").select("id, student_id, note_text, created_at").eq("audience", "parent").ilike("note_text", `${INCOMPLETE_PREFIX}%`).order("created_at", { ascending: false });
+      const [{ data: subData }, { data: flagNotes }] = await Promise.all([subP, noteP]);
+      if (subData) state.submissions = subData;
+      const gMap = {};
+      (flagNotes || []).forEach((n) => {
+        if (!gMap[n.student_id]) gMap[n.student_id] = [];
+        gMap[n.student_id].push(n);
+      });
+      state.generalFlags = gMap;
+      const flaggedSet = new Set(state.submissions.filter((s) => s.blank_copy_flagged).map((s) => s.student_id));
+      Object.keys(gMap).forEach((sid) => { if (gMap[sid].length) flaggedSet.add(sid); });
+      state.students.forEach((st) => { st.blank_flagged = flaggedSet.has(st.id); });
+    }
+
+    function enterApp() {
+      const t = state.teacher;
+      const hNorm = normalizeGrade(t.homeroom_class);
+      state.activeGrade = (hNorm && t.assigned_grades.includes(hNorm)) ? hNorm : (t.assigned_grades[0] || "Grade 8");
+      state.attDate = getIstDateIso(0);
+      $("attDateInput").value = state.attDate;
+      $("hwDueDate").value = getIstDateIso(1);
+      const [y, m] = state.attDate.split("-").map(Number);
+      state.calYear = y;
+      state.calMonth = m - 1;
+      state.selectedCalDate = state.attDate;
+      updateHeader();
+      renderGradePills();
+      renderHwHistory();
+      renderStudents();
+      renderAttendance();
+      renderCalendar();
+      renderAnalytics();
+      showScreen("app");
+      switchTab("homework");
+    }
+
+    async function hydrateTeacherProfile(user) {
+      const { data: prof, error } = await sb.from("profiles").select("*").eq("id", user.id).single();
+      if (error || !prof) throw new Error(error?.message || "Teacher profile not found.");
+      if (prof.role !== "teacher" || !prof.is_verified_teacher) {
+        await sb.auth.signOut();
+        throw new Error("Only verified teacher accounts can use Learnverse Teacher.");
+      }
+      const grades = Array.isArray(prof.assigned_grades) && prof.assigned_grades.length
+        ? prof.assigned_grades.map((g) => normalizeGrade(g) || g)
+        : [normalizeGrade(prof.homeroom_class) || "Grade 8"];
+      state.liveMode = true;
+      state.teacher = { ...prof, assigned_grades: [...new Set(grades)] };
+      await loadLiveData();
+    }
+
+    $("teacherLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = $("loginError");
+      const btn = $("loginSubmitBtn");
+      errEl.textContent = "";
+      let idVal = $("loginTeacherId").value.trim().toLowerCase();
+      if (idVal && !idVal.includes("@")) idVal = `${idVal}@learnverse.school`;
+      const pass = $("loginTeacherPass").value;
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        if (!sb) throw new Error("Supabase client unavailable.");
+        const { data, error } = await sb.auth.signInWithPassword({ email: idVal, password: pass });
+        if (error) throw error;
+        await hydrateTeacherProfile(data.user);
+        $("pinSetupSub").textContent = `Welcome ${state.teacher.full_name}. Create a 4-digit PIN to unlock quickly every time.`;
+        $("pinSetupFirst").value = "";
+        $("pinSetupConfirm").value = "";
+        $("pinSetupError").textContent = "";
+        showScreen("pin-setup");
+      } catch (err) {
+        errEl.textContent = err?.message || "Sign-in failed.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Teacher App";
+      }
+    });
+
+    $("demoLoginBtn").addEventListener("click", () => {
+      state.liveMode = false;
+      state.teacher = {
+        id: "demo-teacher-1",
+        full_name: "Teacher 01 (Demo)",
+        school_name: "Learnverse Public School",
+        homeroom_class: "Grade 8-A",
+        assigned_grades: ["Grade 7", "Grade 8", "Grade 9"],
+        is_verified_teacher: true
+      };
+      state.students = DEFAULT_STUDENTS.map((s) => ({ ...s }));
+      try {
+        const savedAtt = safeGet("learnverse_teacher_demo_att_v1");
+        if (savedAtt) state.attendanceRecords = JSON.parse(savedAtt);
+      } catch (_) {}
+      $("pinSetupSub").textContent = "Set a 4-digit PIN to test the lock screen.";
+      showScreen("pin-setup");
+    });
+
+    $("pinSetupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p1 = $("pinSetupFirst").value.trim();
+      const p2 = $("pinSetupConfirm").value.trim();
+      if (!/^\d{4}$/.test(p1)) { $("pinSetupError").textContent = "PIN must be exactly 4 digits."; return; }
+      if (p1 !== p2) { $("pinSetupError").textContent = "Both PIN entries must match."; return; }
+      const salt = `${state.teacher?.id || "t"}_${Date.now()}`;
+      const hash = await sha256Hex(`${salt}:${p1}`);
+      safeSet(TEACHER_PIN_KEY, JSON.stringify({
+        salt, hash, tries: 0, lockedUntil: 0,
+        teacherName: state.teacher?.full_name || "Teacher",
+        demo: !state.liveMode
+      }));
+      showToast("🔐 4-digit Security PIN saved!");
+      enterApp();
+    });
+
+    async function unlockWithPin() {
+      const rec = readPinRec();
+      const errEl = $("pinUnlockError");
+      if (!rec) { showScreen("login"); return; }
+      if (rec.lockedUntil && Date.now() < rec.lockedUntil) {
+        const mins = Math.max(1, Math.ceil((rec.lockedUntil - Date.now()) / 60000));
+        errEl.textContent = `Locked for ${mins} min. Use Teacher ID & Password.`;
+        return;
+      }
+      const pin = $("pinUnlockInput").value.trim();
+      if (!/^\d{4}$/.test(pin)) { errEl.textContent = "Enter your 4-digit PIN."; return; }
+      const hash = await sha256Hex(`${rec.salt}:${pin}`);
+      if (hash !== rec.hash) {
+        rec.tries = (rec.tries || 0) + 1;
+        if (rec.tries >= 5) {
+          rec.lockedUntil = Date.now() + 5 * 60 * 1000;
+          rec.tries = 0;
+          errEl.textContent = "Locked for 5 minutes. Use Teacher ID & Password.";
+        } else {
+          errEl.textContent = `Incorrect PIN (${5 - rec.tries} tries left).`;
+        }
+        safeSet(TEACHER_PIN_KEY, JSON.stringify(rec));
+        $("pinUnlockInput").value = "";
+        return;
+      }
+      rec.tries = 0;
+      rec.lockedUntil = 0;
+      safeSet(TEACHER_PIN_KEY, JSON.stringify(rec));
+      try {
+        if (!rec.demo && sb) {
+          const { data } = await sb.auth.getSession();
+          if (!data?.session?.user) {
+            errEl.textContent = "Session expired. Please sign in with Teacher ID & Password.";
+            showScreen("login");
+            return;
+          }
+          await hydrateTeacherProfile(data.session.user);
+        } else {
+          state.liveMode = false;
+          state.teacher = state.teacher || {
+            id: "demo-teacher-1",
+            full_name: rec.teacherName || "Teacher 01 (Demo)",
+            school_name: "Learnverse Public School",
+            homeroom_class: "Grade 8-A",
+            assigned_grades: ["Grade 7", "Grade 8", "Grade 9"],
+            is_verified_teacher: true
+          };
+        }
+        $("pinUnlockInput").value = "";
+        enterApp();
+      } catch (err) {
+        errEl.textContent = err?.message || "Could not unlock.";
+      }
+    }
+    $("pinUnlockSubmitBtn").addEventListener("click", unlockWithPin);
+    $("pinUnlockInput").addEventListener("input", () => {
+      if ($("pinUnlockInput").value.trim().length === 4) unlockWithPin();
+    });
+    $("pinSwitchAccountBtn").addEventListener("click", () => showScreen("login"));
+    $("hdrLockBtn").addEventListener("click", () => {
+      $("pinUnlockInput").value = "";
+      $("pinUnlockError").textContent = "";
+      $("pinLockTeacherName").textContent = state.teacher?.full_name || "Welcome Back";
+      showScreen("pin-lock");
+    });
+    $("settingsLockNowBtn").addEventListener("click", () => $("hdrLockBtn").click());
+    $("settingsSignOutBtn").addEventListener("click", async () => {
+      if (sb && state.liveMode) await sb.auth.signOut().catch(() => {});
+      safeDel(TEACHER_PIN_KEY);
+      state.liveMode = false;
+      state.teacher = null;
+      showScreen("login");
+      showToast("Signed out.");
+    });
+
+    // ==================== HOMEWORK & MULTI-DIVISION ====================
+    function renderGradePills() {
+      const grades = state.teacher?.assigned_grades || ["Grade 8"];
+      $("hwGradePills").innerHTML = grades.map((g) => {
+        const active = g === state.activeGrade;
+        return `<button type="button" data-grade="${escapeHtml(g)}" class="hw-grade-pill px-3 py-1 rounded-full text-xs font-extrabold ${active ? "bg-[#13745b] text-white" : "bg-[#eaf1fb] text-[#10234b]"}">${escapeHtml(g)}</button>`;
+      }).join("");
+      document.querySelectorAll(".hw-grade-pill").forEach((b) => b.addEventListener("click", () => {
+        state.activeGrade = b.dataset.grade;
+        renderGradePills();
+        renderHwHistory();
+      }));
+      $("scGradeSelect").innerHTML = grades.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      $("scGradeSelect").value = state.activeGrade;
+    }
+
+    function updateDivBadge() {
+      const count = document.querySelectorAll(".hw-div-chk:checked").length;
+      $("hwDivCountBadge").textContent = `${count} division${count === 1 ? "" : "s"}`;
+    }
+    document.querySelectorAll(".hw-div-chk").forEach((c) => c.addEventListener("change", updateDivBadge));
+    $("hwAllDivsBtn").addEventListener("click", () => {
+      const boxes = [...document.querySelectorAll(".hw-div-chk")];
+      const allChecked = boxes.every((b) => b.checked);
+      boxes.forEach((b) => { b.checked = !allChecked; });
+      updateDivBadge();
+    });
+
+    function renderMcqDrafts() {
+      const box = $("mcqBuilderList");
+      box.innerHTML = state.mcqDrafts.map((q, idx) => `
+        <div class="p-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-[#1455e8]">MCQ #${idx + 1}</span>
+            <button type="button" data-rm="${idx}" class="rm-mcq-btn text-xs font-bold text-rose-600">Remove</button>
+          </div>
+          <input type="text" data-idx="${idx}" class="mcq-q-inp w-full px-2.5 py-1.5 rounded-lg border border-[#d7e3f3] text-xs" placeholder="Question text..." value="${escapeHtml(q.q)}" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${q.opts.map((o, oi) => `
+              <label class="flex items-center gap-1.5 text-xs">
+                <input type="radio" name="mcq-ans-${idx}" value="${oi}" ${q.ans === oi ? "checked" : ""} class="mcq-ans-rad accent-[#13745b]" data-idx="${idx}" />
+                <input type="text" data-idx="${idx}" data-oi="${oi}" class="mcq-opt-inp flex-1 px-2 py-1 rounded-lg border border-[#d7e3f3] text-xs" placeholder="Option ${oi + 1}" value="${escapeHtml(o)}" />
+              </label>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+      box.querySelectorAll(".rm-mcq-btn").forEach((b) => b.addEventListener("click", () => { state.mcqDrafts.splice(Number(b.dataset.rm), 1); renderMcqDrafts(); }));
+      box.querySelectorAll(".mcq-q-inp").forEach((el) => el.addEventListener("input", () => { state.mcqDrafts[el.dataset.idx].q = el.value; }));
+      box.querySelectorAll(".mcq-opt-inp").forEach((el) => el.addEventListener("input", () => { state.mcqDrafts[el.dataset.idx].opts[el.dataset.oi] = el.value; }));
+      box.querySelectorAll(".mcq-ans-rad").forEach((el) => el.addEventListener("change", () => { state.mcqDrafts[el.dataset.idx].ans = Number(el.value); }));
+    }
+    $("addMcqBtn").addEventListener("click", () => {
+      state.mcqDrafts.push({ q: "", opts: ["", "", "", ""], ans: 0 });
+      renderMcqDrafts();
+    });
+
+    $("homeworkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.teacher?.is_verified_teacher) { showToast("Verified teacher required."); return; }
+      const divs = [...document.querySelectorAll(".hw-div-chk:checked")].map((c) => c.value);
+      if (!divs.length) { showToast("Pick at least one division."); return; }
+      const btn = $("publishHwBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      const gradeNum = (state.activeGrade.match(/\d+/) || ["8"])[0];
+      const subject = $("hwSubject").value;
+      const title = $("hwTitle").value.trim();
+      const due_date = $("hwDueDate").value;
+      const tasks_text = $("hwTasks").value.trim();
+      const cleanMcqs = state.mcqDrafts.filter((m) => m.q.trim() && m.opts.every((o) => o.trim()));
+      try {
+        let okCount = 0;
+        for (const div of divs) {
+          const class_name = `${state.activeGrade}-${DIV_TO_LETTER[div] || div}`;
+          if (state.liveMode && sb) {
+            const { data: inserted, error } = await sb.from("assignments").insert({
+              teacher_id: state.teacher.id,
+              grade: gradeNum,
+              class_name,
+              school_name: state.teacher.school_name || null,
+              subject,
+              title,
+              due_date,
+              tasks_text
+            }).select().single();
+            if (error) { showToast(`Failed for ${class_name}: ${error.message}`); continue; }
+            if (cleanMcqs.length && inserted?.id) {
+              const { error: mcqErr } = await sb.from("mcq_questions").insert(cleanMcqs.map((m) => ({
+                assignment_id: inserted.id,
+                question_text: m.q.trim(),
+                options_json: m.opts.map((o) => o.trim()),
+                correct_index: m.ans
+              })));
+              if (mcqErr) showToast(`Saved ${class_name}, MCQ error: ${mcqErr.message}`);
+            }
+            state.assignments.unshift({ ...inserted, mcq_questions: cleanMcqs });
+          } else {
+            state.assignments.unshift({ id: `demo-hw-${Date.now()}-${div}`, grade: gradeNum, class_name, subject, title, due_date, tasks_text, mcq_questions: cleanMcqs });
+          }
+          okCount++;
+        }
+        $("hwTitle").value = "";
+        $("hwTasks").value = "";
+        state.mcqDrafts = [];
+        renderMcqDrafts();
+        renderHwHistory();
+        showToast(`🚀 Published to ${okCount} division${okCount === 1 ? "" : "s"}!`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Publish Homework";
+      }
+    });
+
+    function renderHwHistory() {
+      const tbody = $("hwHistoryBody");
+      const rows = state.assignments || [];
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-[#526583]">No assignments posted yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((h) => {
+        const subs = state.submissions.filter((s) => s.assignment_id === h.id);
+        const done = subs.filter((s) => s.marked_done && !s.blank_copy_flagged).length;
+        const flagged = subs.filter((s) => s.blank_copy_flagged).length;
+        return `<tr>
+          <td class="py-2 pr-3 font-bold whitespace-nowrap">${escapeHtml(h.class_name || `Grade ${h.grade}`)}</td>
+          <td class="py-2 pr-3 font-semibold text-[#1455e8] whitespace-nowrap">${escapeHtml(h.subject)}</td>
+          <td class="py-2 pr-3">${escapeHtml(h.title)}</td>
+          <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${escapeHtml(h.due_date || "")}</td>
+          <td class="py-2 pr-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] font-bold">${done} Done</span>
+            ${flagged ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold">🚩 ${flagged}</span>` : ""}
+          </td>
+          <td class="py-2 text-right whitespace-nowrap">
+            <button type="button" data-id="${escapeHtml(h.id)}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] mr-1">📋 Roster</button>
+            <button type="button" data-id="${escapeHtml(h.id)}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] mr-1">✏️</button>
+            <button type="button" data-id="${escapeHtml(h.id)}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">🗑️</button>
+          </td>
+        </tr>`;
+      }).join("");
+      tbody.querySelectorAll(".view-subs-btn").forEach((b) => b.addEventListener("click", () => openSubsModal(b.dataset.id)));
+      tbody.querySelectorAll(".edit-hw-btn").forEach((b) => b.addEventListener("click", () => openEditHw(b.dataset.id)));
+      tbody.querySelectorAll(".delete-hw-btn").forEach((b) => b.addEventListener("click", () => openDeleteHw(b.dataset.id)));
+    }
+
+    $("refreshAllBtn").addEventListener("click", async () => {
+      await loadLiveData();
+      renderHwHistory();
+      renderStudents();
+      renderAttendance();
+      renderAnalytics();
+      showToast("🔄 Synced with Supabase!");
+    });
+
+    // ==================== EDIT / DELETE / ROSTER MODALS ====================
+    function openEditHw(id) {
+      const h = state.assignments.find((a) => String(a.id) === String(id));
+      if (!h) return;
+      state.editingHwId = h.id;
+      $("editHwSubject").value = h.subject || "";
+      $("editHwTitle").value = h.title || "";
+      $("editHwDueDate").value = h.due_date || "";
+      $("editHwTasks").value = h.tasks_text || "";
+      $("editHwModal").classList.remove("hidden");
+    }
+    $("closeEditHwModal").addEventListener("click", () => $("editHwModal").classList.add("hidden"));
+    $("editHwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const h = state.assignments.find((a) => String(a.id) === String(state.editingHwId));
+      if (!h) return;
+      const patch = {
+        subject: $("editHwSubject").value.trim(),
+        title: $("editHwTitle").value.trim(),
+        due_date: $("editHwDueDate").value,
+        tasks_text: $("editHwTasks").value.trim()
+      };
+      if (state.liveMode && sb) {
+        const { error } = await sb.from("assignments").update(patch).eq("id", h.id);
+        if (error) { showToast("Update failed: " + error.message); return; }
+      }
+      Object.assign(h, patch);
+      $("editHwModal").classList.add("hidden");
+      renderHwHistory();
+      showToast("✓ Assignment updated.");
+    });
+
+    function openDeleteHw(id) {
+      const h = state.assignments.find((a) => String(a.id) === String(id));
+      if (!h) return;
+      state.deletingHwId = h.id;
+      $("deleteHwDesc").textContent = `Delete "${h.title}" (${h.class_name})?`;
+      $("deleteHwModal").classList.remove("hidden");
+    }
+    $("closeDeleteHwModal").addEventListener("click", () => $("deleteHwModal").classList.add("hidden"));
+    $("cancelDeleteHwBtn").addEventListener("click", () => $("deleteHwModal").classList.add("hidden"));
+    $("confirmDeleteHwBtn").addEventListener("click", async () => {
+      const id = state.deletingHwId;
+      if (state.liveMode && sb) {
+        const { error } = await sb.from("assignments").delete().eq("id", id);
+        if (error) { showToast("Delete failed: " + error.message); return; }
+      }
+      state.assignments = state.assignments.filter((a) => String(a.id) !== String(id));
+      $("deleteHwModal").classList.add("hidden");
+      renderHwHistory();
+      showToast("🗑️ Assignment deleted.");
+    });
+
+    function openSubsModal(id) {
+      state.activeSubsHwId = id;
+      const hw = state.assignments.find((a) => String(a.id) === String(id));
+      if (!hw) return;
+      $("hwSubsTitle").textContent = hw.title;
+      $("hwSubsSub").textContent = `${hw.class_name} • ${hw.subject} • Due ${hw.due_date || ""}`;
+      const hk = normalizeClassKey(hw.class_name);
+      const roster = state.students.filter((s) => !hk || normalizeClassKey(s.class_name) === hk);
+      const subMap = new Map(state.submissions.filter((x) => x.assignment_id === hw.id).map((x) => [x.student_id, x]));
+      let done = 0, flag = 0, pend = 0;
+      $("hwSubsList").innerHTML = roster.map((s) => {
+        const sub = subMap.get(s.id);
+        const isF = Boolean(sub?.blank_copy_flagged);
+        const isD = Boolean(sub?.marked_done && !isF);
+        if (isF) flag++; else if (isD) done++; else pend++;
+        const badge = isF
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold">🚩 Incomplete</span>`
+          : isD
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b] font-bold">✓ Done</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] font-bold">Pending</span>`;
+        return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
+          <span class="font-bold text-[#10234b]">#${s.roll_number} ${escapeHtml(s.full_name)}</span>
+          ${badge}
+        </div>`;
+      }).join("");
+      $("hwSubsStats").innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b]">${done} Done</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583]">${pend} Pending</span>
+        <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">${flag} Flagged</span>`;
+      $("hwSubmissionsModal").classList.remove("hidden");
+    }
+    $("closeHwSubsModal").addEventListener("click", () => $("hwSubmissionsModal").classList.add("hidden"));
+
+    // ==================== STUDENTS CONTROL (DIRECT INCOMPLETE NOTEBOOK FLAG) ====================
+    function renderStudents() {
+      const g = $("scGradeSelect").value;
+      const c = $("scClassSelect").value;
+      const q = $("studentSearchInput").value.trim().toLowerCase();
+      const filtered = state.students.filter((s) =>
+        (!g || normalizeGrade(s.grade || s.class_name) === g) &&
+        (!c || s.section === c || (s.class_name || "").includes(c) || normalizeClassKey(s.class_name).endsWith((DIV_TO_LETTER[c] || c).toLowerCase())) &&
+        (!q || (s.full_name || "").toLowerCase().includes(q) || String(s.roll_number).includes(q))
+      );
+      $("studentsCountBadge").textContent = `${filtered.length} Student${filtered.length === 1 ? "" : "s"}`;
+      const box = $("studentProfilesList");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card-3d rounded-2xl p-4 text-xs text-[#526583]">No students match this filter.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map((s) => `
+        <div class="card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${s.blank_flagged ? "border-2 border-rose-400 bg-rose-50/75" : ""}">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${s.roll_number}</span>
+              <h3 class="text-sm font-bold text-[#10234b]">${escapeHtml(s.full_name)}</h3>
+              ${s.blank_flagged ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">🚩 Incomplete Notebook Marked</span>` : ""}
+            </div>
+            <p class="text-xs text-[#526583] mt-1">${escapeHtml(s.class_name)} • 🔥 ${s.streak_count || 0}d • ⚡ ${s.xp || 0} XP</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-id="${escapeHtml(s.id)}" class="flag-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600 ring-2 ring-rose-300" : "bg-rose-600"} text-white text-xs font-bold">${s.blank_flagged ? "🚩 Marked Incomplete (Manage)" : "🚩 Incomplete Notebook"}</button>
+            <button type="button" data-id="${escapeHtml(s.id)}" class="note-btn btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">💬 Notes</button>
+            <button type="button" data-id="${escapeHtml(s.id)}" class="pin-reset-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
+          </div>
+        </div>
+      `).join("");
+      box.querySelectorAll(".flag-btn").forEach((b) => b.addEventListener("click", () => openBlankModal(b.dataset.id)));
+      box.querySelectorAll(".note-btn").forEach((b) => b.addEventListener("click", () => openNoteModal(b.dataset.id)));
+      box.querySelectorAll(".pin-reset-btn").forEach((b) => b.addEventListener("click", () => openResetPinModal(b.dataset.id)));
+    }
+    $("scGradeSelect").addEventListener("change", renderStudents);
+    $("scClassSelect").addEventListener("change", renderStudents);
+    $("studentSearchInput").addEventListener("input", renderStudents);
+
+    async function openBlankModal(id) {
+      const s = state.students.find((x) => String(x.id) === String(id));
+      if (!s) return;
+      state.blankTarget = s;
+      $("blankModalTitle").textContent = `Incomplete Notebook: ${s.full_name}`;
+      $("blankModalSub").textContent = `${s.class_name} • Roll #${s.roll_number}`;
+      $("blankReasonInput").value = "";
+      const updateStatus = () => {
+        const gf = state.generalFlags[s.id] || [];
+        const el = $("blankModalStatus");
+        if (s.blank_flagged || gf.length) {
+          el.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+          el.textContent = gf[0] ? `🚩 Currently flagged: ${stripIncompletePrefix(gf[0].note_text)}` : "🚩 Currently flagged. Tap Undo Flag to clear.";
+        } else {
+          el.className = "text-xs font-semibold text-[#526583]";
+          el.textContent = "Not flagged yet. Tap Flag Incomplete to notify the Parent tab immediately.";
+        }
+      };
+      updateStatus();
+      $("blankCopyModal").classList.remove("hidden");
+      await fetchTeacherFlagsAndSubs();
+      updateStatus();
+      renderStudents();
+    }
+    $("closeBlankCopyModal").addEventListener("click", () => $("blankCopyModal").classList.add("hidden"));
+
+    async function applyBlankFlag(shouldFlag) {
+      const s = state.blankTarget;
+      if (!s) return;
+      const btn = shouldFlag ? $("confirmBlankFlagBtn") : $("undoBlankFlagBtn");
+      const statusEl = $("blankModalStatus");
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      const reason = $("blankReasonInput").value.trim();
+      const noteText = reason
+        ? `${INCOMPLETE_PREFIX} ${reason} — Incomplete Notebook marked by teacher. Please check your child's notebook.`
+        : `${INCOMPLETE_PREFIX} Incomplete Notebook marked by teacher. Please check your child's notebook.`;
+      try {
+        if (state.liveMode && sb) {
+          if (shouldFlag) {
+            const { error } = await sb.from("private_notes").insert({
+              teacher_id: state.teacher.id, student_id: s.id, audience: "parent", note_text: noteText
+            });
+            if (error) {
+              statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+              statusEl.textContent = "Error: " + error.message;
+              showToast("Flag failed: " + error.message);
+              return;
+            }
+          } else {
+            const { error } = await sb.from("private_notes").delete().eq("student_id", s.id).eq("audience", "parent").ilike("note_text", `${INCOMPLETE_PREFIX}%`);
+            if (error) {
+              statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+              statusEl.textContent = "Error: " + error.message;
+              showToast("Undo failed: " + error.message);
+              return;
+            }
+            await sb.from("submissions").update({ blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null }).eq("student_id", s.id).eq("blank_copy_flagged", true);
+          }
+          await fetchTeacherFlagsAndSubs();
+        } else {
+          if (shouldFlag) {
+            state.generalFlags[s.id] = [{ id: `df-${Date.now()}`, note_text: noteText, created_at: new Date().toISOString() }, ...(state.generalFlags[s.id] || [])];
+          } else {
+            state.generalFlags[s.id] = [];
+          }
+          s.blank_flagged = shouldFlag;
+        }
+        statusEl.className = shouldFlag
+          ? "text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"
+          : "text-xs font-bold text-[#13745b] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2";
+        statusEl.textContent = shouldFlag
+          ? `✅ Flagged! Incomplete Notebook alert sent to ${s.full_name}'s Parent tab.`
+          : `✅ Cleared Incomplete Notebook flag for ${s.full_name}.`;
+        renderStudents();
+        renderAnalytics();
+        showToast(shouldFlag ? `🚩 Flagged ${s.full_name}!` : `✓ Cleared flag for ${s.full_name}.`);
+        setTimeout(() => $("blankCopyModal").classList.add("hidden"), 650);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+    $("confirmBlankFlagBtn").addEventListener("click", () => applyBlankFlag(true));
+    $("undoBlankFlagBtn").addEventListener("click", () => applyBlankFlag(false));
+
+    // ==================== PRIVATE NOTES WITH READ RECEIPTS ====================
+    async function openNoteModal(id) {
+      const s = state.students.find((x) => String(x.id) === String(id));
+      if (!s) return;
+      state.noteTarget = s;
+      $("noteModalTitle").textContent = `Notes: ${s.full_name}`;
+      $("noteModal").classList.remove("hidden");
+      await renderSentNotes(s.id);
+    }
+    $("closeNoteModal").addEventListener("click", () => $("noteModal").classList.add("hidden"));
+
+    async function renderSentNotes(studentId) {
+      const box = $("teacherSentNotesList");
+      let notes = state.sentNotes[studentId] || [];
+      if (state.liveMode && sb) {
+        let res = await sb.from("private_notes").select("id, audience, note_text, created_at, parent_acknowledged_at, student_acknowledged_at").eq("student_id", studentId).order("created_at", { ascending: false }).limit(20);
+        if (res.error && String(res.error.message || "").includes("student_acknowledged_at")) {
+          res = await sb.from("private_notes").select("id, audience, note_text, created_at, parent_acknowledged_at").eq("student_id", studentId).order("created_at", { ascending: false }).limit(20);
+        }
+        if (res.data) { notes = res.data; state.sentNotes[studentId] = res.data; }
+      }
+      box.innerHTML = notes.length
+        ? notes.map((n) => {
+            const isFlag = isIncompleteNote(n.note_text);
+            const txt = isFlag ? stripIncompletePrefix(n.note_text) : n.note_text;
+            const ack = n.audience === "parent" ? n.parent_acknowledged_at : n.student_acknowledged_at;
+            const seen = ack
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${String(ack).slice(0, 10)}</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">⏳ Unread</span>`;
+            return `<div class="p-2.5 rounded-xl ${isFlag ? "bg-rose-50/70 border border-rose-200" : "bg-[#f8fbff] border border-[#d7e3f3]"} space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
+                <span>${isFlag ? "🚩 Incomplete Flag" : n.audience === "parent" ? "🔒 Parent" : "💬 Student"}</span>
+                <span>${seen}</span>
+              </div>
+              <p>${escapeHtml(txt)}</p>
+            </div>`;
+          }).join("")
+        : `<p class="text-[#526583]">No notes sent yet.</p>`;
+    }
+
+    $("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = state.noteTarget;
+      if (!s) return;
+      const audience = $("noteAudience").value;
+      const note_text = $("noteText").value.trim();
+      if (state.liveMode && sb) {
+        const { error } = await sb.from("private_notes").insert({ teacher_id: state.teacher.id, student_id: s.id, audience, note_text });
+        if (error) { showToast("Note failed: " + error.message); return; }
+      } else {
+        state.sentNotes[s.id] = [{ audience, note_text, created_at: new Date().toISOString() }, ...(state.sentNotes[s.id] || [])];
+      }
+      $("noteText").value = "";
+      await renderSentNotes(s.id);
+      showToast("✓ Private note sent!");
+    });
+
+    // ==================== RESET PARENT PIN ====================
+    function openResetPinModal(id) {
+      const s = state.students.find((x) => String(x.id) === String(id));
+      if (!s) return;
+      state.resetTarget = s;
+      $("resetPinModalTitle").textContent = `Reset PIN: ${s.full_name}`;
+      $("resetPinModalSub").textContent = `${s.class_name} • Roll #${s.roll_number}`;
+      $("resetPinStatus").textContent = "";
+      $("resetPinModal").classList.remove("hidden");
+    }
+    $("closeResetPinModal").addEventListener("click", () => $("resetPinModal").classList.add("hidden"));
+    $("confirmResetPinBtn").addEventListener("click", async () => {
+      const s = state.resetTarget;
+      if (!s) return;
+      if (state.liveMode && sb) {
+        const { data, error } = await sb.rpc("teacher_reset_parent_pin_rpc", { p_student_id: s.id });
+        if (error || !data?.reset) {
+          $("resetPinStatus").textContent = data?.error || error?.message || "Reset failed.";
+          return;
+        }
+      }
+      $("resetPinModal").classList.add("hidden");
+      showToast(`🔑 Parent PIN reset for ${s.full_name}.`);
+    });
+
+    // ==================== ATTENDANCE & BULK ROSTER & CSV ====================
+    function getStudentAttRate(sid) {
+      const entries = Object.entries(state.attendanceRecords).filter(([k]) => k.startsWith(`${sid}__`));
+      if (!entries.length) return null;
+      const p = entries.filter(([, v]) => v === "present").length;
+      return Math.round((p / entries.length) * 100);
+    }
+
+    function renderAttendance() {
+      const date = $("attDateInput").value || getIstDateIso(0);
+      state.attDate = date;
+      const markedDates = [...new Set(Object.keys(state.attendanceRecords).map((k) => k.split("__")[1]).filter(Boolean))].sort().reverse().slice(0, 7);
+      $("attMarkedDatesStrip").innerHTML = markedDates.map((d) => `<button type="button" data-d="${d}" class="att-jump px-2 py-0.5 rounded-full ${d === date ? "bg-[#13745b] text-white" : "bg-[#eaf1fb] text-[#10234b]"} font-bold">● ${d}</button>`).join("");
+      document.querySelectorAll(".att-jump").forEach((b) => b.addEventListener("click", () => { $("attDateInput").value = b.dataset.d; renderAttendance(); }));
+      let present = 0, absent = 0;
+      $("attTableBody").innerHTML = state.students.map((s) => {
+        const status = state.attendanceRecords[`${s.id}__${date}`] || "present";
+        if (status === "present") present++; else absent++;
+        const rate = getStudentAttRate(s.id);
+        return `<tr>
+          <td class="py-2 pr-3 font-extrabold">#${s.roll_number}</td>
+          <td class="py-2 pr-3 font-bold">${escapeHtml(s.full_name)}</td>
+          <td class="py-2 pr-3 text-[#526583]">${rate === null ? "—" : `${rate}%`}</td>
+          <td class="py-2 text-right">
+            <button type="button" data-sid="${escapeHtml(s.id)}" class="att-toggle px-3 py-1 rounded-xl text-xs font-extrabold ${status === "present" ? "bg-[#e6f6f1] text-[#13745b] border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${status === "present" ? "✓ Present" : "✕ Absent"}</button>
+          </td>
+        </tr>`;
+      }).join("");
+      $("attSummaryText").textContent = `${date}: ${present} Present • ${absent} Absent`;
+      document.querySelectorAll(".att-toggle").forEach((b) => b.addEventListener("click", () => {
+        const key = `${b.dataset.sid}__${date}`;
+        state.attendanceRecords[key] = (state.attendanceRecords[key] || "present") === "present" ? "absent" : "present";
+        renderAttendance();
+      }));
+    }
+    $("attDateInput").addEventListener("change", renderAttendance);
+    $("attSelectAllBtn").addEventListener("click", () => {
+      const date = $("attDateInput").value || getIstDateIso(0);
+      state.students.forEach((s) => { state.attendanceRecords[`${s.id}__${date}`] = "present"; });
+      renderAttendance();
+    });
+    $("attSaveBtn").addEventListener("click", async () => {
+      const date = $("attDateInput").value || getIstDateIso(0);
+      if (state.liveMode && sb) {
+        const rows = state.students.filter((s) => !s._localRoster).map((s) => ({
+          student_id: s.id,
+          class_name: s.class_name || state.teacher.homeroom_class || "Grade 8-A",
+          attendance_date: date,
+          status: state.attendanceRecords[`${s.id}__${date}`] || "present",
+          marked_by: state.teacher.id
+        }));
+        if (rows.length) {
+          const { error } = await sb.from("attendance").upsert(rows, { onConflict: "student_id,attendance_date" });
+          if (error) { showToast("Attendance save failed: " + error.message); return; }
+        }
+      } else {
+        safeSet("learnverse_teacher_demo_att_v1", JSON.stringify(state.attendanceRecords));
+      }
+      showToast(`💾 Attendance saved for ${date}!`);
+      renderAttendance();
+    });
+    $("attExportCsvBtn").addEventListener("click", () => {
+      const date = $("attDateInput").value || getIstDateIso(0);
+      const lines = ["Roll No,Student Name,Class,Date,Status"];
+      state.students.forEach((s) => {
+        const st = state.attendanceRecords[`${s.id}__${date}`] || "present";
+        lines.push([s.roll_number, s.full_name, s.class_name, date, st].map(escapeCsv).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `learnverse_attendance_${date}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("attImportRosterBtn").addEventListener("click", () => $("bulkRosterModal").classList.remove("hidden"));
+    $("closeBulkRosterModal").addEventListener("click", () => $("bulkRosterModal").classList.add("hidden"));
+    $("bulkRosterFile").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { $("bulkRosterInput").value = String(r.result || ""); };
+      r.readAsText(f);
+    });
+    $("applyBulkRosterBtn").addEventListener("click", () => {
+      const raw = $("bulkRosterInput").value.trim();
+      const parsed = raw.split(/\r?\n/).map((line, i) => {
+        const parts = line.split(/[,\t]+/).map((p) => p.trim()).filter(Boolean);
+        if (!parts.length) return null;
+        const roll = parseInt(parts[0], 10);
+        const name = Number.isNaN(roll) ? parts.join(" ") : parts.slice(1).join(" ");
+        if (!name) return null;
+        return {
+          id: `local-${Date.now()}-${i}`,
+          _localRoster: true,
+          roll_number: Number.isNaN(roll) ? i + 1 : roll,
+          full_name: name,
+          class_name: state.teacher?.homeroom_class || "Grade 8-A",
+          grade: state.activeGrade,
+          section: "Lilac",
+          xp: 0,
+          streak_count: 0
+        };
+      }).filter(Boolean);
+      if (!parsed.length) { showToast("No valid rows found."); return; }
+      state.students = parsed;
+      $("bulkRosterModal").classList.add("hidden");
+      renderAttendance();
+      renderStudents();
+      showToast(`📥 Imported ${parsed.length} students!`);
+    });
+
+    // ==================== CALENDAR ====================
+    function renderCalendar() {
+      const y = state.calYear, m = state.calMonth;
+      $("calMonthLabel").textContent = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" }).format(new Date(y, m, 1));
+      const first = new Date(y, m, 1);
+      const startPad = (first.getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = getIstDateIso(0);
+      const dueSet = new Set(state.assignments.map((a) => a.due_date).filter(Boolean));
+      const attSet = new Set(Object.keys(state.attendanceRecords).map((k) => k.split("__")[1]));
+      let html = "";
+      for (let i = 0; i < startPad; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const isToday = iso === today;
+        const isSel = iso === state.selectedCalDate;
+        html += `<button type="button" data-iso="${iso}" class="cal-day p-2 rounded-xl border text-xs font-bold ${isSel ? "bg-[#13745b] text-white border-[#13745b]" : isToday ? "bg-[#eaf1fb] text-[#1455e8] border-[#1455e8]" : "bg-[#f8fbff] text-[#10234b] border-[#d7e3f3]"}">
+          <div>${d}</div>
+          <div class="text-[9px] leading-none mt-0.5">${dueSet.has(iso) ? "📝" : ""}${attSet.has(iso) ? "✓" : ""}</div>
+        </button>`;
+      }
+      $("calGrid").innerHTML = html;
+      document.querySelectorAll(".cal-day").forEach((b) => b.addEventListener("click", () => {
+        state.selectedCalDate = b.dataset.iso;
+        renderCalendar();
+      }));
+      const dues = state.assignments.filter((a) => a.due_date === state.selectedCalDate);
+      $("calDayDetails").innerHTML = `
+        <div class="flex items-center justify-between">
+          <p class="font-extrabold text-[#10234b]">📅 ${state.selectedCalDate}</p>
+          <button type="button" id="jumpAttBtn" class="px-3 py-1 rounded-lg bg-[#e6f6f1] text-[#13745b] font-bold">Open Attendance →</button>
+        </div>
+        ${dues.length ? dues.map((a) => `<p class="text-[#526583]">📝 ${escapeHtml(a.class_name)} — ${escapeHtml(a.title)}</p>`).join("") : `<p class="text-[#526583]">No homework due on this date.</p>`}`;
+      $("jumpAttBtn")?.addEventListener("click", () => {
+        $("attDateInput").value = state.selectedCalDate;
+        switchTab("attendance");
+      });
+    }
+    $("calPrevBtn").addEventListener("click", () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCalendar(); });
+    $("calNextBtn").addEventListener("click", () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); });
+    $("calTodayBtn").addEventListener("click", () => {
+      const [y, m] = getIstDateIso(0).split("-").map(Number);
+      state.calYear = y; state.calMonth = m - 1; state.selectedCalDate = getIstDateIso(0);
+      renderCalendar();
+    });
+
+    // ==================== ANALYTICS & PRINT DIGEST ====================
+    function renderAnalytics() {
+      const total = state.students.length;
+      const flags = state.students.filter((s) => s.blank_flagged);
+      const doneSubs = state.submissions.filter((x) => x.marked_done && !x.blank_copy_flagged).length;
+      const totalPossible = Math.max(1, total * Math.max(1, state.assignments.length));
+      const attEntries = Object.values(state.attendanceRecords);
+      const attPresent = attEntries.filter((v) => v === "present").length;
+      $("kpiTotalStudents").textContent = String(total);
+      $("kpiCompletionRate").textContent = `${state.assignments.length ? Math.round((doneSubs / totalPossible) * 100) : 0}%`;
+      $("kpiAttendanceRate").textContent = `${attEntries.length ? Math.round((attPresent / attEntries.length) * 100) : 0}%`;
+      $("kpiFlagsCount").textContent = String(flags.length);
+      const top = [...state.students].sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 5);
+      $("analyticsLeaderboard").innerHTML = top.map((s, i) => `<div class="flex justify-between p-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]"><span><strong>${i + 1}.</strong> ${escapeHtml(s.full_name)}</span><span class="font-bold text-[#1455e8]">⚡ ${s.xp || 0} XP</span></div>`).join("");
+      $("analyticsAttentionList").innerHTML = flags.length
+        ? flags.map((s) => `<div class="flex justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><span>#${s.roll_number} ${escapeHtml(s.full_name)}</span><span class="font-bold">🚩 Flagged</span></div>`).join("")
+        : `<p class="text-[#526583]">All notebooks clear!</p>`;
+    }
+    $("printDigestBtn").addEventListener("click", () => window.print());
+
+    // ==================== CHANGE PIN & COPY GUIDE ====================
+    $("changePinSaveBtn").addEventListener("click", async () => {
+      const p1 = $("changePinNew").value.trim();
+      const p2 = $("changePinConfirm").value.trim();
+      if (!/^\d{4}$/.test(p1)) { $("changePinMsg").textContent = "PIN must be 4 digits."; return; }
+      if (p1 !== p2) { $("changePinMsg").textContent = "PIN entries must match."; return; }
+      const salt = `${state.teacher?.id || "t"}_${Date.now()}`;
+      const hash = await sha256Hex(`${salt}:${p1}`);
+      safeSet(TEACHER_PIN_KEY, JSON.stringify({ salt, hash, tries: 0, lockedUntil: 0, teacherName: state.teacher?.full_name || "Teacher", demo: !state.liveMode }));
+      $("changePinNew").value = "";
+      $("changePinConfirm").value = "";
+      $("changePinMsg").textContent = "✓ Security PIN updated!";
+      showToast("🔐 Security PIN updated!");
+    });
+    $("copyGuideBtn").addEventListener("click", async () => {
+      const txt = "Learnverse Teacher Quick-Start\n1. Open teacher.html & add to Home Screen.\n2. Sign in once with Teacher ID + Password and set your 4-digit PIN.\n3. Post homework across divisions, flag Incomplete Notebooks directly (no assignment needed), mark attendance, and export CSV.";
+      try { await navigator.clipboard.writeText(txt); showToast("Guide copied!"); } catch (_) { showToast("Copy manually from the card."); }
+    });
+
+    // ==================== BOOT ====================
+    (function boot() {
+      const rec = readPinRec();
+      if (rec && rec.hash && rec.salt) {
+        $("pinLockTeacherName").textContent = rec.teacherName || "Welcome Back";
+        showScreen("pin-lock");
+        setTimeout(() => $("pinUnlockInput")?.focus(), 100);
+      } else {
+        showScreen("login");
+      }
+    })();
+  </script>
+</body>
+</html>

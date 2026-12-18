@@ -921,6 +921,9 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-3">
+          <button id="studentQuickTeacherPinBtn" type="button" class="hidden btn-3d px-5 py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+            🔐 Teacher 4-Digit PIN
+          </button>
           <button id="settingsTeacherSignInBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">
             Sign in with teacher
           </button>
@@ -1267,6 +1270,35 @@
         </div>
       </div>
 
+      <!-- 4-Digit Teacher Quick-Switch PIN (Shared Device) -->
+      <div id="teacherQuickPinCard" class="card-3d rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#46358d]">Shared Device Quick-Switch</p>
+            <h3 class="text-base font-bold text-[#10234b] mt-0.5">🔐 4-Digit Teacher PIN</h3>
+            <p class="text-xs text-[#526583] mt-1">If your child also uses the Student app on this device, set a 4-digit PIN here to jump straight into your Teacher tab without re-entering your ID &amp; password every time.</p>
+          </div>
+          <span id="teacherQuickPinBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3] text-xs font-extrabold">Not Set</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tQuickPinNew" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">New 4-Digit PIN</label>
+            <input id="tQuickPinNew" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-bold tracking-[0.35em]" />
+          </div>
+          <div>
+            <label for="tQuickPinConfirm" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Confirm 4-Digit PIN</label>
+            <input id="tQuickPinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-bold tracking-[0.35em]" />
+          </div>
+        </div>
+        <p id="teacherQuickPinSetupMsg" class="text-xs font-semibold text-[#526583] min-h-[1rem]"></p>
+        <div class="flex flex-wrap gap-2">
+          <button id="saveTeacherQuickPinBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#46358d] text-white font-extrabold text-xs">Save 4-Digit PIN</button>
+          <button id="clearTeacherQuickPinBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">Remove PIN</button>
+        </div>
+      </div>
+
       <!-- Task 18: Teacher Day-1 Quick-Start & Classroom Readiness Guide -->
       <div id="teacherReadinessCard" class="card-3d rounded-2xl p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1435,6 +1467,9 @@
         </div>
         <p id="tchAuthError" class="text-xs text-rose-600 min-h-[1rem]"></p>
         <button id="tchSignInSubmitBtn" type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Sign In</button>
+        <button id="openTeacherQuickPinBtn" type="button" class="hidden w-full btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">
+          🔐 Quick-Switch with 4-Digit PIN
+        </button>
         <button id="demoTeacherLoginBtn" type="button" class="w-full py-2 rounded-xl bg-[#eaf1fb] hover:bg-[#e5eeff] text-xs font-semibold text-[#10234b] border border-[#d7e3f3]">
           Continue in Demo Teacher Mode
         </button>
@@ -1587,6 +1622,28 @@
         <button id="confirmBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🚩 Flag Incomplete Notebook</button>
         <button id="undoBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">↩️ Undo Flag</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 4-Digit Teacher Quick-Switch PIN Modal (Shared Device) -->
+  <div id="teacherQuickPinModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-[#10234b]">🔐 Teacher 4-Digit PIN</h3>
+          <p id="teacherQuickPinModalSub" class="text-xs text-[#526583]">Enter your 4-digit PIN to open the Teacher tab.</p>
+        </div>
+        <button id="closeTeacherQuickPinModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+      </div>
+      <input id="teacherQuickPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+        class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
+      <p id="teacherQuickPinError" class="text-xs font-semibold text-rose-600 min-h-[1rem] text-center"></p>
+      <button id="unlockTeacherQuickPinBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+        Unlock Teacher Portal
+      </button>
+      <button id="teacherQuickPinUsePasswordBtn" type="button" class="w-full py-2 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] text-xs font-bold">
+        Use Teacher ID &amp; Password Instead
+      </button>
     </div>
   </div>
 
@@ -4214,6 +4271,181 @@
         const r = $("inClassRollInput").value.trim();
         if (r) showToast(`Selected ${state.attendanceDay} • Roll #${r}`);
       });
+
+      // ==================== 4-DIGIT TEACHER PIN QUICK-SWITCH (SHARED DEVICE) ====================
+      const TEACHER_QUICK_PIN_KEY = "learnverse_teacher_pin_v1";
+
+      function readTeacherQuickPinData() {
+        try {
+          const raw = safeStorage.getItem(TEACHER_QUICK_PIN_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function writeTeacherQuickPinData(obj) {
+        try {
+          if (!obj) safeStorage.removeItem(TEACHER_QUICK_PIN_KEY);
+          else safeStorage.setItem(TEACHER_QUICK_PIN_KEY, JSON.stringify(obj));
+        } catch (_) {}
+      }
+
+      async function sha256Hex(str) {
+        const enc = new TextEncoder().encode(str);
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function syncTeacherQuickPinUI() {
+        const rec = readTeacherQuickPinData();
+        const hasPin = Boolean(rec && rec.hash && rec.salt);
+        const badge = $("teacherQuickPinBadge");
+        const clearBtn = $("clearTeacherQuickPinBtn");
+        const sBtn = $("studentQuickTeacherPinBtn");
+        const authBtn = $("openTeacherQuickPinBtn");
+        if (badge) {
+          badge.className = hasPin
+            ? "px-2.5 py-1 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200 text-xs font-extrabold"
+            : "px-2.5 py-1 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3] text-xs font-extrabold";
+          badge.textContent = hasPin ? "PIN Active ✓" : "Not Set";
+        }
+        if (clearBtn) clearBtn.classList.toggle("hidden", !hasPin);
+        if (sBtn) sBtn.classList.toggle("hidden", !hasPin);
+        if (authBtn) authBtn.classList.toggle("hidden", !hasPin);
+      }
+
+      function openTeacherQuickPinModal() {
+        const rec = readTeacherQuickPinData();
+        if (!rec || !rec.hash) {
+          showToast("No Teacher 4-Digit PIN set on this device yet.");
+          return;
+        }
+        if ($("teacherQuickPinModalSub")) {
+          $("teacherQuickPinModalSub").textContent = rec.teacher?.full_name
+            ? `Unlock ${rec.teacher.full_name}'s Teacher tab.`
+            : "Enter your 4-digit PIN to open the Teacher tab.";
+        }
+        if ($("teacherQuickPinInput")) $("teacherQuickPinInput").value = "";
+        if ($("teacherQuickPinError")) $("teacherQuickPinError").textContent = "";
+        $("teacherAuthModal")?.classList.add("hidden");
+        $("teacherQuickPinModal")?.classList.remove("hidden");
+        setTimeout(() => $("teacherQuickPinInput")?.focus(), 80);
+      }
+
+      $("saveTeacherQuickPinBtn")?.addEventListener("click", async () => {
+        const p1 = ($("tQuickPinNew")?.value || "").trim();
+        const p2 = ($("tQuickPinConfirm")?.value || "").trim();
+        const msg = $("teacherQuickPinSetupMsg");
+        if (!/^\d{4}$/.test(p1)) {
+          if (msg) { msg.className = "text-xs font-semibold text-rose-600"; msg.textContent = "PIN must be exactly 4 digits."; }
+          return;
+        }
+        if (p1 !== p2) {
+          if (msg) { msg.className = "text-xs font-semibold text-rose-600"; msg.textContent = "Both 4-digit PIN entries must match."; }
+          return;
+        }
+        const salt = `${state.teacher?.id || "teacher"}_${Date.now()}`;
+        const hash = await sha256Hex(`${salt}:${p1}`);
+        const snapshot = {
+          salt,
+          hash,
+          tries: 0,
+          lockedUntil: 0,
+          savedAt: new Date().toISOString(),
+          teacher: {
+            id: state.teacher?.id || "demo-teacher",
+            full_name: state.teacher?.full_name || "Teacher",
+            school_name: state.teacher?.school_name || "",
+            homeroom_class: state.teacher?.homeroom_class || "Grade 8-A",
+            assigned_grades: Array.isArray(state.teacher?.assigned_grades) && state.teacher.assigned_grades.length
+              ? state.teacher.assigned_grades
+              : ["Grade 8"],
+            is_verified_teacher: Boolean(state.teacher?.is_verified_teacher)
+          }
+        };
+        writeTeacherQuickPinData(snapshot);
+        if ($("tQuickPinNew")) $("tQuickPinNew").value = "";
+        if ($("tQuickPinConfirm")) $("tQuickPinConfirm").value = "";
+        if (msg) { msg.className = "text-xs font-bold text-[#13745b]"; msg.textContent = "✓ 4-digit Quick-Switch PIN saved on this device!"; }
+        syncTeacherQuickPinUI();
+        showToast("🔐 Teacher 4-digit Quick-Switch PIN saved!");
+      });
+
+      $("clearTeacherQuickPinBtn")?.addEventListener("click", () => {
+        writeTeacherQuickPinData(null);
+        const msg = $("teacherQuickPinSetupMsg");
+        if (msg) { msg.className = "text-xs font-semibold text-[#526583]"; msg.textContent = "Quick-Switch PIN removed from this device."; }
+        syncTeacherQuickPinUI();
+        showToast("Teacher Quick-Switch PIN removed.");
+      });
+
+      $("studentQuickTeacherPinBtn")?.addEventListener("click", openTeacherQuickPinModal);
+      $("openTeacherQuickPinBtn")?.addEventListener("click", openTeacherQuickPinModal);
+      $("closeTeacherQuickPinModal")?.addEventListener("click", () => $("teacherQuickPinModal")?.classList.add("hidden"));
+      $("teacherQuickPinUsePasswordBtn")?.addEventListener("click", () => {
+        $("teacherQuickPinModal")?.classList.add("hidden");
+        $("teacherAuthModal")?.classList.remove("hidden");
+      });
+
+      async function attemptTeacherQuickPinUnlock() {
+        const rec = readTeacherQuickPinData();
+        const errEl = $("teacherQuickPinError");
+        if (!rec || !rec.hash) {
+          if (errEl) errEl.textContent = "No Quick-Switch PIN found.";
+          return;
+        }
+        if (rec.lockedUntil && Date.now() < rec.lockedUntil) {
+          const mins = Math.max(1, Math.ceil((rec.lockedUntil - Date.now()) / 60000));
+          if (errEl) errEl.textContent = `Too many wrong tries. Try again in ${mins} min or use ID + Password.`;
+          return;
+        }
+        const pin = ($("teacherQuickPinInput")?.value || "").trim();
+        if (!/^\d{4}$/.test(pin)) {
+          if (errEl) errEl.textContent = "Enter your 4-digit PIN.";
+          return;
+        }
+        const hash = await sha256Hex(`${rec.salt}:${pin}`);
+        if (hash !== rec.hash) {
+          rec.tries = (rec.tries || 0) + 1;
+          if (rec.tries >= 5) {
+            rec.lockedUntil = Date.now() + 5 * 60 * 1000;
+            rec.tries = 0;
+            writeTeacherQuickPinData(rec);
+            if (errEl) errEl.textContent = "Locked for 5 minutes. Use Teacher ID + Password.";
+          } else {
+            writeTeacherQuickPinData(rec);
+            if (errEl) errEl.textContent = `Incorrect PIN (${5 - rec.tries} tries left).`;
+          }
+          return;
+        }
+        rec.tries = 0;
+        rec.lockedUntil = 0;
+        writeTeacherQuickPinData(rec);
+        const wasStudent = state.view === "student";
+        if (rec.teacher) {
+          state.teacher = { ...state.teacher, ...rec.teacher };
+          const hNorm = normalizeGrade(state.teacher.homeroom_class);
+          state.activeGrade = (hNorm && state.teacher.assigned_grades.includes(hNorm))
+            ? hNorm
+            : (state.teacher.assigned_grades[0] || "Grade 8");
+        }
+        $("teacherQuickPinModal")?.classList.add("hidden");
+        setView("teacher");
+        if (typeof fetchTeacherSubmissions === "function") await fetchTeacherSubmissions();
+        renderStudents();
+        renderHistory();
+        showToast(wasStudent
+          ? "🔐 Switched to Teacher Portal via PIN. Tap 'Go to students' when done."
+          : "🔐 Teacher Portal unlocked via 4-digit PIN!");
+      }
+
+      $("unlockTeacherQuickPinBtn")?.addEventListener("click", attemptTeacherQuickPinUnlock);
+      $("teacherQuickPinInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); attemptTeacherQuickPinUnlock(); }
+      });
+
+      syncTeacherQuickPinUI();
 
       $("closeNoteModal").addEventListener("click", () => $("noteModal").classList.add("hidden"));
       $("closeBlankCopyModal")?.addEventListener("click", () => $("blankCopyModal").classList.add("hidden"));
