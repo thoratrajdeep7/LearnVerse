@@ -1,10 +1,10 @@
 {
-  "id": "/LearnVerse/teacher.html?app=teacher",
+  "id": "/LearnVerse/teacher.html",
   "name": "Learnverse Teacher",
   "short_name": "LV Teacher",
   "description": "Dedicated Verified Teacher portal for Learnverse — Homework, Incomplete Notebook flags, Attendance, Notes & Analytics with 4-digit PIN lock.",
-  "start_url": "./teacher.html?app=teacher",
-  "scope": "/LearnVerse/teacher.html",
+  "start_url": "./teacher.html",
+  "scope": "./teacher.html",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f8fbff",
@@ -12,7 +12,7 @@
   "icons": [
     {
       "src": "./logo.png",
-      "sizes": "512x512",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
@@ -20,7 +20,7 @@
       "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }

@@ -1,9 +1,10 @@
 {
+  "id": "/LearnVerse/index.html",
   "name": "Learnverse — School Ecosystem",
   "short_name": "Learnverse",
   "description": "Homework, Incomplete Notebook tracking, Duolingo-style Streaks, Attendance & Parent PIN portal for schools.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "./index.html",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f3f8ff",
