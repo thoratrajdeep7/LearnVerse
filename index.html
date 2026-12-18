@@ -1833,6 +1833,33 @@
       }).format(d);
     }
 
+    function toISTIsoDate(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const plain = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (plain) return `${plain[1]}-${plain[2]}-${plain[3]}`;
+      const dt = new Date(s);
+      if (!Number.isNaN(dt.getTime())) {
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+        }).format(dt);
+      }
+      const prefix = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return prefix ? `${prefix[1]}-${prefix[2]}-${prefix[3]}` : "";
+    }
+
+    function formatDisplayDate(val) {
+      if (!val) return "—";
+      const s = String(val).trim();
+      if (!s || s === "—") return "—";
+      // Already DD/MM/YYYY
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+      const iso = toISTIsoDate(s);
+      if (!iso) return s;
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
     function normalizeClassKey(raw) {
       const s = String(raw || "").trim().toLowerCase();
       if (!s) return "";
@@ -1973,7 +2000,8 @@
       } else if (viewName === "student") {
         $("headerSubtitle").textContent = `${state.profile.full_name} • ${state.profile.class_name || "Grade 8-A"}`;
         if ($("sidebarStudentSchool")) $("sidebarStudentSchool").textContent = state.profile.school_name || state.profile.class_name || "Learnverse Academy";
-        $("streakCount").textContent = state.profile.streak_count ?? 0;
+        const effStreak = (typeof computeEffectiveStreak === "function") ? computeEffectiveStreak() : (state.profile.streak_count ?? 0);
+        $("streakCount").textContent = effStreak;
         $("xpCount").textContent = state.profile.xp ?? 0;
         $("connectionBadge").textContent = state.liveMode ? "Live Supabase" : "Demo Student";
         renderStudentHomework();
@@ -2003,7 +2031,21 @@
       const list = $("studentHomeworkList");
       list.innerHTML = "";
       const doneCount = state.assignments.filter((a) => a.done).length;
-      const pending = state.assignments.filter((a) => !a.done);
+      const todayIso = getISTDateOffset(0);
+      const tomorrowIso = getISTDateOffset(1);
+      // Show incomplete-flagged homework first, then sort soonest due date first
+      const pending = state.assignments
+        .filter((a) => !a.done)
+        .slice()
+        .sort((a, b) => {
+          if (Boolean(a.incomplete_notebook) !== Boolean(b.incomplete_notebook)) {
+            return a.incomplete_notebook ? -1 : 1;
+          }
+          const da = toISTIsoDate(a.due_date) || "9999-12-31";
+          const db = toISTIsoDate(b.due_date) || "9999-12-31";
+          if (da !== db) return da.localeCompare(db);
+          return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+        });
       $("hwProgress").textContent = `${doneCount} / ${state.assignments.length} Completed`;
       if ($("studentHwBar")) {
         const pct = state.assignments.length ? Math.round((doneCount / state.assignments.length) * 100) : 0;
@@ -2011,7 +2053,7 @@
       }
 
       if (!state.assignments.length) {
-        list.innerHTML = `<div class="card-3d rounded-2xl p-4 text-xs text-[#526583]">No homework posted yet.</div>`;
+        list.innerHTML = `<div class="card-3d rounded-2xl p-4 text-xs text-[#526583]">No homework posted yet for ${escapeHtml(formatClassDisplay(state.profile?.class_name || "your class"))}.</div>`;
         return;
       }
       if (!pending.length) {
@@ -2020,6 +2062,22 @@
       }
 
       pending.forEach((hw) => {
+        const dueIso = toISTIsoDate(hw.due_date);
+        const dueDisp = formatDisplayDate(hw.due_date);
+        const dueBadgeClass = dueIso && dueIso < todayIso
+          ? "bg-rose-50 text-rose-700 border border-rose-200"
+          : (dueIso === todayIso
+            ? "bg-amber-50 text-amber-800 border border-amber-200"
+            : (dueIso === tomorrowIso
+              ? "bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]"
+              : "bg-[#f8fbff] text-[#526583] border border-[#d7e3f3]"));
+        const dueBadgeText = dueIso && dueIso < todayIso
+          ? `Overdue · ${dueDisp}`
+          : (dueIso === todayIso
+            ? `Due Today · ${dueDisp}`
+            : (dueIso === tomorrowIso
+              ? `Due Tomorrow · ${dueDisp}`
+              : `Due ${dueDisp}`));
         const card = document.createElement("div");
         card.className = "card-3d rounded-2xl p-4 space-y-3";
         const mcqsHtml = (hw.mcq_questions || []).map((q, qi) => `
@@ -2042,9 +2100,9 @@
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">${escapeHtml(hw.subject)}</span>
               <h3 class="text-base font-bold mt-1.5">${escapeHtml(hw.title)}</h3>
               <p class="text-xs text-[#526583] mt-1">${escapeHtml(hw.tasks_text)}</p>
-              ${hw.incomplete_notebook ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">⚠️ Incomplete Notebook — Marked by Teacher${hw.flagged_at ? ` (${String(hw.flagged_at).slice(0,10)})` : ""}. Please finish in your notebook and re-submit.</div>` : ""}
+              ${hw.incomplete_notebook ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">⚠️ Incomplete Notebook — Marked by Teacher${hw.flagged_at ? ` (${formatDisplayDate(hw.flagged_at)})` : ""}. Please finish in your notebook and re-submit.</div>` : ""}
             </div>
-            <span class="text-[11px] text-[#526583] shrink-0">Due ${hw.due_date}</span>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${dueBadgeClass} shrink-0 whitespace-nowrap">${escapeHtml(dueBadgeText)}</span>
           </div>
           ${mcqsHtml}
           <div class="flex justify-end">
@@ -2097,13 +2155,18 @@
         const prevXp = Number(state.profile.xp || 0);
         const todayStr = getISTDateOffset(0);
         const ydayStr = getISTDateOffset(-1);
-        const prevActiveDate = String(state.profile.last_active_date || state.profile.last_completed_date || "").slice(0, 10);
-        const prevStreakVal = Math.max(0, Number(state.profile.streak_count || 0));
+        const existingActiveDates = (typeof getStreakActiveDateSet === "function") ? getStreakActiveDateSet() : new Set();
+        const profileLastDate = toISTIsoDate(state.profile.last_active_date || state.profile.last_completed_date);
+        const prevStreakVal = (typeof computeEffectiveStreak === "function")
+          ? computeEffectiveStreak()
+          : Math.max(0, Number(state.profile.streak_count || 0));
+        const alreadyActiveToday = profileLastDate === todayStr || existingActiveDates.has(todayStr);
+        const activeYesterday = profileLastDate === ydayStr || existingActiveDates.has(ydayStr);
         // Strictly day-based streak (IST): 1 or 100 assignments on the same day = same streak day
-        const expectedStreak = prevActiveDate === todayStr
+        const expectedStreak = alreadyActiveToday
           ? Math.max(prevStreakVal, 1)
-          : (prevActiveDate === ydayStr ? prevStreakVal + 1 : 1);
-        const isNewStreakDay = prevActiveDate !== todayStr;
+          : (activeYesterday ? Math.max(prevStreakVal, 1) + 1 : 1);
+        const isNewStreakDay = !alreadyActiveToday;
 
         const { data: freshProf } = await sb
           .from("profiles")
@@ -2138,11 +2201,11 @@
       } else {
         const todayStr = getISTDateOffset(0);
         const ydayStr = getISTDateOffset(-1);
-        const prevActiveDate = String(state.profile.last_completed_date || state.profile.last_active_date || "").slice(0, 10);
+        const prevActiveDate = toISTIsoDate(state.profile.last_completed_date || state.profile.last_active_date);
         const isNewStreakDay = prevActiveDate !== todayStr;
         if (isNewStreakDay) {
           state.profile.streak_count = prevActiveDate === ydayStr
-            ? (Number(state.profile.streak_count || 0) + 1)
+            ? (Math.max(Number(state.profile.streak_count || 0), 1) + 1)
             : 1;
           state.profile.last_completed_date = todayStr;
           state.profile.last_active_date = todayStr;
@@ -2214,13 +2277,13 @@
         ? combined.map((h) => {
             const qLen = (h.mcq_questions || []).length;
             const scoreStr = (typeof h.mcq_score === "number" && qLen > 0) ? ` · MCQ ${h.mcq_score}/${qLen}` : "";
-            const dateStr = h.submitted_at ? `Submitted ${String(h.submitted_at).slice(0, 10)}` : `Due ${h.due_date || "—"}`;
+            const dateStr = h.submitted_at ? `Submitted ${formatDisplayDate(h.submitted_at)}` : `Due ${formatDisplayDate(h.due_date)}`;
             return h.incomplete_notebook
               ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
                   <div>
                     <span class="text-[11px] font-bold text-rose-700">${escapeHtml(h.subject)}</span>
                     <p class="font-bold text-[#10234b]">${escapeHtml(h.title)}</p>
-                    <p class="text-[11px] text-rose-700">${h.flagged_at ? `Flagged ${String(h.flagged_at).slice(0, 10)}` : dateStr}</p>
+                    <p class="text-[11px] text-rose-700">${h.flagged_at ? `Flagged ${formatDisplayDate(h.flagged_at)}` : dateStr}</p>
                   </div>
                   <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-rose-700 border border-rose-300">⚠️ Incomplete Notebook</span>
                 </div>`
@@ -2281,7 +2344,7 @@
       $("studentNotesList").innerHTML = state.studentNotes.length
         ? state.studentNotes.map((n) => {
             const ackHtml = n.student_acknowledged_at
-              ? `<span class="text-[10px] font-bold text-[#13745b] whitespace-nowrap">✓ Seen ${escapeHtml(String(n.student_acknowledged_at).slice(0, 10))}</span>`
+              ? `<span class="text-[10px] font-bold text-[#13745b] whitespace-nowrap">✓ Seen ${escapeHtml(formatDisplayDate(n.student_acknowledged_at))}</span>`
               : (n.id ? `<button type="button" data-stu-ack-id="${escapeHtml(n.id)}" class="stu-ack-btn px-2 py-0.5 rounded-lg bg-[#eaf1fb] border border-[#d7e3f3] text-[#1455e8] text-[10px] font-bold whitespace-nowrap hover:bg-[#dbeafe]">✓ Got it</button>` : "");
             return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-start justify-between gap-2">
               <p class="text-[#10234b] leading-relaxed">${escapeHtml(n.note_text)}</p>
@@ -2396,7 +2459,7 @@
               <td class="py-2 pr-3 font-semibold whitespace-nowrap">${escapeHtml(h.class_name)}</td>
               <td class="py-2 pr-3 text-[#1455e8] whitespace-nowrap">${escapeHtml(h.subject)}</td>
               <td class="py-2 pr-3">${escapeHtml(h.title)}</td>
-              <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${h.due_date}</td>
+              <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${escapeHtml(formatDisplayDate(h.due_date))}</td>
               <td class="py-2 pr-3 whitespace-nowrap">
                 <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${progCls}">${progLabel}</span>
                 ${flagCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🚩 ${flagCount}</span>` : ""}
@@ -2418,7 +2481,7 @@
       const hw = state.assignments.find((a) => a.id === state.activeSubsHwId);
       if (!hw) return;
       $("hwSubsTitle").textContent = hw.title || "Assignment Submissions";
-      $("hwSubsSub").textContent = `${hw.class_name || state.activeGrade} • ${hw.subject || ""} • Due ${hw.due_date || ""}`;
+      $("hwSubsSub").textContent = `${hw.class_name || state.activeGrade} • ${hw.subject || ""} • Due ${formatDisplayDate(hw.due_date)}`;
       const hKey = normalizeClassKey(hw.class_name);
       const roster = (state.students || [])
         .filter((s) => !hKey || normalizeClassKey(s.class_name) === hKey)
@@ -2762,7 +2825,7 @@
         ? notes.map((n) => {
             const ackStamp = n.audience === "parent" ? n.parent_acknowledged_at : n.student_acknowledged_at;
             const seenBadge = ackStamp
-              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${String(ackStamp).slice(0, 10)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${formatDisplayDate(ackStamp)}</span>`
               : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">⏳ Unread</span>`;
             const isFlagNote = isIncompleteNoteText(n.note_text);
             const displayNoteText = isFlagNote ? stripIncompletePrefix(n.note_text) : n.note_text;
@@ -2775,7 +2838,7 @@
                 ${roleBadge}
                 <div class="flex items-center gap-1.5">
                   ${seenBadge}
-                  <span class="text-[#526583]">${String(n.created_at || "").slice(0, 10) || "Today"}</span>
+                  <span class="text-[#526583]">${n.created_at ? formatDisplayDate(n.created_at) : "Today"}</span>
                 </div>
               </div>
               <p class="text-[#10234b]">${escapeHtml(displayNoteText)}</p>
@@ -3059,17 +3122,27 @@
       const studentClassKey = normalizeClassKey(prof.class_name || "Grade 8-A");
       const studentSchool = normStr(prof.school_name);
 
-      const [{ data: hwRows }, { data: subRows }, { data: noteRows }, { data: resRows }] = await Promise.all([
-        sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").eq("grade", gradeNum).order("created_at", { ascending: false }),
+      const [hwRes, subRes, noteRes, resRes] = await Promise.all([
+        sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").in("grade", [gradeNum, `Grade ${gradeNum}`]).order("created_at", { ascending: false }),
         sb.from("submissions").select("assignment_id, marked_done, mcq_score, blank_copy_flagged, flagged_at, created_at").eq("student_id", prof.id),
-        sb.from("private_notes").select("note_text").eq("student_id", prof.id).eq("audience", "student").order("created_at", { ascending: false }),
-        sb.from("study_resources").select("*").eq("grade", gradeNum).order("created_at", { ascending: false })
+        sb.from("private_notes").select("id, note_text, created_at, student_acknowledged_at").eq("student_id", prof.id).eq("audience", "student").order("created_at", { ascending: false }),
+        sb.from("study_resources").select("*").in("grade", [gradeNum, `Grade ${gradeNum}`]).order("created_at", { ascending: false })
       ]);
+      let hwRows = hwRes.data || [];
+      if (hwRes.error) {
+        console.warn("Assignments fetch error, retrying without MCQ join:", hwRes.error.message);
+        const fallbackHw = await sb.from("assignments").select("*").in("grade", [gradeNum, `Grade ${gradeNum}`]).order("created_at", { ascending: false });
+        hwRows = fallbackHw.data || [];
+      }
+      const subRows = subRes.data || [];
+      const noteRows = noteRes.data || [];
+      const resRows = resRes.data || [];
 
-      const subMap = new Map((subRows || []).map((s) => [s.assignment_id, s]));
-      const scopedHw = (hwRows || []).filter((h) => {
-        const hClass = String(h.class_name || "").toLowerCase();
-        const classOk = !studentClassKey || !hClass || hClass.includes("all") || normalizeClassKey(h.class_name) === studentClassKey;
+      const subMap = new Map(subRows.map((s) => [s.assignment_id, s]));
+      const scopedHw = hwRows.filter((h) => {
+        const hClass = String(h.class_name || "").toLowerCase().trim();
+        const hKey = normalizeClassKey(h.class_name);
+        const classOk = !studentClassKey || !hClass || hClass.includes("all") || hKey === studentClassKey || hKey === gradeNum;
         const hSchool = normStr(h.school_name);
         const schoolOk = !studentSchool || !hSchool || hSchool === studentSchool;
         return classOk && schoolOk;
@@ -3686,7 +3759,7 @@
         if (!modal || !body || !flagsList || !flagsList.length) return;
         body.innerHTML = flagsList.map((f) => {
           const title = escapeHtml(f.assignment?.title || f.title || "Homework Assignment");
-          const dt = f.flagged_at ? `Flagged ${String(f.flagged_at).slice(0, 10)}` : "Marked Incomplete by Teacher";
+          const dt = f.flagged_at ? `Flagged ${formatDisplayDate(f.flagged_at)}` : "Marked Incomplete by Teacher";
           return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
             <div>
               <p class="font-bold text-rose-800">🚩 ${title}</p>
@@ -3734,9 +3807,9 @@
               if (!f.id) f.id = fid;
               const ackType = f._ackType || "blank_flag";
               const ackHtml = f.parent_acknowledged_at
-                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${String(f.parent_acknowledged_at).slice(0, 10)})</span>`
+                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${formatDisplayDate(f.parent_acknowledged_at)})</span>`
                 : `<button type="button" data-ack-type="${ackType}" data-ack-id="${fid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
-              const dtStr = f.flagged_at ? ` · ${String(f.flagged_at).slice(0, 10)}` : "";
+              const dtStr = f.flagged_at ? ` · ${formatDisplayDate(f.flagged_at)}` : "";
               return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p class="font-bold text-rose-800">⚠️ Your child's notebook is incomplete</p>
@@ -3756,7 +3829,7 @@
               const nid = n.id || `demo-note-${idx}`;
               if (!n.id) n.id = nid;
               const ackHtml = n.parent_acknowledged_at
-                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${String(n.parent_acknowledged_at).slice(0, 10)})</span>`
+                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${formatDisplayDate(n.parent_acknowledged_at)})</span>`
                 : `<button type="button" data-ack-type="note" data-ack-id="${nid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
               return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
                 <div><span class="text-[#1455e8] font-semibold">${escapeHtml(n.teacher?.full_name || "Teacher")}:</span> ${escapeHtml(n.note_text)}</div>
@@ -3949,13 +4022,13 @@
 
       $("hwClassSection")?.addEventListener("change", updateHwDivBadge);
       document.querySelectorAll(".hw-div-chk").forEach((c) => c.addEventListener("change", updateHwDivBadge));
+      if ($("hwDueDate") && !$("hwDueDate").value) $("hwDueDate").value = getISTDateOffset(1);
+      if ($("inClassDate") && !$("inClassDate").value) $("inClassDate").value = getISTDateOffset(0);
       $("hwAllDivsBtn")?.addEventListener("click", () => {
         const allChks = Array.from(document.querySelectorAll(".hw-div-chk"));
         const allChecked = allChks.every((c) => c.checked);
         allChks.forEach((c) => { c.checked = !allChecked; });
         updateHwDivBadge();
-      if ($("hwDueDate")) $("hwDueDate").value = getISTDateOffset(1);
-      if ($("inClassDate")) $("inClassDate").value = getISTDateOffset(0);
       });
 
       $("homeworkForm").addEventListener("submit", async (e) => {
@@ -4657,7 +4730,7 @@
         const pendingStudents = gradeStudents.filter((s) => !doneIds.has(s.id));
         const flaggedStudents = gradeStudents.filter((s) => flaggedIds.has(s.id));
 
-        const dayIso = state.attendanceDay || new Date().toISOString().slice(0, 10);
+        const dayIso = state.attendanceDay || getISTDateOffset(0);
         let presentCount = 0;
         let absentCount = 0;
         gradeStudents.forEach((s) => {
@@ -4946,7 +5019,7 @@
           }
         }
 
-        const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+        const tomorrow = getISTDateOffset(1);
         if ($("hwSubject")) $("hwSubject").value = chosen.subject;
         if ($("hwTitle")) $("hwTitle").value = chosen.title;
         if ($("hwTasks")) $("hwTasks").value = chosen.tasks;
@@ -5020,7 +5093,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         const addGoalMatch = q.match(/(?:add reminder|remember|save note|my goal is)[:\s]+(.+)/i);
         if (addGoalMatch && addGoalMatch[1]) {
           const text = addGoalMatch[1].trim();
-          learnyState.goals.push({ text, date: new Date().toISOString().slice(0, 10) });
+          learnyState.goals.push({ text, date: getISTDateOffset(0) });
           saveLearnyPersonalMemory();
           return `Saved reminder for ${tSnap.teacherName}:\n📌 "${text}"`;
         }
@@ -5097,7 +5170,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         const addGoalMatch = q.match(/(?:add goal|remember|save goal|track|my goal is)[:\s]+(.+)/i);
         if (addGoalMatch && addGoalMatch[1]) {
           const goalText = addGoalMatch[1].trim();
-          learnyState.goals.push({ text: goalText, date: new Date().toISOString().slice(0, 10) });
+          learnyState.goals.push({ text: goalText, date: getISTDateOffset(0) });
           saveLearnyPersonalMemory();
           return `Got it, ${snap.fullName}! I saved this to your personal tracker:\n📌 "${goalText}"\nAsk "What are my study goals?" anytime to review them.`;
         }
@@ -5166,7 +5239,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           if (!snap.pendingCount) {
             return `Awesome job, ${snap.fullName}! All ${snap.doneCount} homework task(s) for ${snap.className} are completed. Check the History tab anytime to review them.`;
           }
-          const listText = snap.pendingList.slice(0, 4).map((a, i) => `${i + 1}. [${a.subject}] ${a.title} (Due ${a.due_date}) — ${a.tasks_text}`).join("\n");
+          const listText = snap.pendingList.slice(0, 4).map((a, i) => `${i + 1}. [${a.subject}] ${a.title} (Due ${formatDisplayDate(a.due_date)}) — ${a.tasks_text}`).join("\n");
           return `${snap.fullName}, you have ${snap.pendingCount} pending task(s) (${snap.doneCount} done):\n${listText}\n\nTip: Write your answers in your physical notebook first, then submit the quick MCQ check!`;
         }
 
@@ -5296,7 +5369,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           const qLen = (a.mcq_questions || []).length;
           const mcq = typeof a.mcq_score === "number" && qLen > 0 ? `${a.mcq_score}/${qLen}` : "—";
           const status = a.blank_copy_flagged ? "Incomplete Notebook" : (a.done ? "Done" : "Pending");
-          return `<tr><td>${esc(a.subject || "General")}</td><td>${esc(a.title || "Assignment")}</td><td>${esc(a.due_date || "—")}</td><td>${esc(status)}</td><td>${mcq}</td></tr>`;
+          return `<tr><td>${esc(a.subject || "General")}</td><td>${esc(a.title || "Assignment")}</td><td>${esc(formatDisplayDate(a.due_date))}</td><td>${esc(status)}</td><td>${mcq}</td></tr>`;
         }).join("") || `<tr><td colspan="5">No assignments recorded yet.</td></tr>`;
 
         const parentNotesSection = includeParentDetails ? `
@@ -5305,8 +5378,8 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             <thead><tr><th>Date</th><th>Note</th><th>Acknowledgment</th></tr></thead>
             <tbody>
               ${parentNotes.length ? parentNotes.map((n) => {
-                const ack = n.parent_acknowledged_at ? `✓ Acknowledged (${esc(new Date(n.parent_acknowledged_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }))})` : "Pending";
-                const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : "—";
+                const ack = n.parent_acknowledged_at ? `✓ Acknowledged (${esc(formatDisplayDate(n.parent_acknowledged_at))})` : "Pending";
+                const dateStr = n.created_at ? formatDisplayDate(n.created_at) : "—";
                 return `<tr><td>${esc(dateStr)}</td><td>${esc(n.note_text || n.message || "")}</td><td>${ack}</td></tr>`;
               }).join("") : `<tr><td colspan="3">No private Teacher-to-Parent notes recorded.</td></tr>`}
             </tbody>
@@ -5608,38 +5681,34 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
     };
 
     function formatShortISTPill(iso) {
-      const d = new Date(`${iso}T12:00:00+05:30`);
-      return new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short"
-      }).format(d);
+      const clean = toISTIsoDate(iso) || getISTDateOffset(0);
+      return formatDisplayDate(clean);
     }
 
     function formatFullISTTitle(iso) {
-      const d = new Date(`${iso}T12:00:00+05:30`);
-      return new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric"
-      }).format(d);
+      const clean = toISTIsoDate(iso) || getISTDateOffset(0);
+      const d = new Date(`${clean}T12:00:00+05:30`);
+      const wd = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "long" }).format(d);
+      return `${wd}, ${formatDisplayDate(clean)}`;
     }
 
     function getStreakActiveDateSet() {
       const active = new Set();
       (state.assignments || []).forEach((a) => {
         if (a.done && !a.incomplete_notebook && a.submitted_at) {
-          const dt = new Date(a.submitted_at);
-          if (!Number.isNaN(dt.getTime())) {
-            const iso = new Intl.DateTimeFormat("en-CA", {
-              timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
-            }).format(dt);
-            active.add(iso);
-          }
+          const iso = toISTIsoDate(a.submitted_at);
+          if (iso) active.add(iso);
         }
       });
-      const lastDate = state.profile?.last_active_date || state.profile?.last_completed_date || "";
+      const lastDate = toISTIsoDate(state.profile?.last_active_date || state.profile?.last_completed_date);
       const streak = Math.max(0, Number(state.profile?.streak_count || 0));
+      const todayIso = getISTDateOffset(0);
+      const ydayIso = getISTDateOffset(-1);
       if (lastDate) {
-        active.add(String(lastDate).slice(0, 10));
-        if (streak > 1) {
-          const anchorMs = new Date(`${String(lastDate).slice(0, 10)}T12:00:00+05:30`).getTime();
+        active.add(lastDate);
+        // Only project streak history backwards if the streak is still alive (today or yesterday)
+        if (streak > 1 && (lastDate === todayIso || lastDate === ydayIso)) {
+          const anchorMs = new Date(`${lastDate}T12:00:00+05:30`).getTime();
           for (let i = 1; i < Math.min(streak, 90); i++) {
             const iso = new Intl.DateTimeFormat("en-CA", {
               timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
@@ -5649,6 +5718,26 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         }
       }
       return active;
+    }
+
+    function computeEffectiveStreak() {
+      const todayIso = getISTDateOffset(0);
+      const ydayIso = getISTDateOffset(-1);
+      const active = getStreakActiveDateSet();
+      const anchor = active.has(todayIso) ? todayIso : (active.has(ydayIso) ? ydayIso : "");
+      if (!anchor) return 0;
+      let count = 0;
+      const anchorMs = new Date(`${anchor}T12:00:00+05:30`).getTime();
+      for (let i = 0; i < 365; i++) {
+        const iso = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+        }).format(new Date(anchorMs - i * 86400000));
+        if (active.has(iso)) count += 1;
+        else break;
+      }
+      const lastDate = toISTIsoDate(state.profile?.last_active_date || state.profile?.last_completed_date);
+      const dbStreak = (lastDate === todayIso || lastDate === ydayIso) ? Math.max(0, Number(state.profile?.streak_count || 0)) : 0;
+      return Math.max(count, dbStreak);
     }
 
     function updateGlobalHeaderDate() {
@@ -5693,7 +5782,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
       const streakDays = getStreakActiveDateSet();
       const hwDueDates = new Set((state.assignments || []).map((a) => String(a.due_date || "").slice(0, 10)).filter(Boolean));
-      const streakCount = Math.max(0, Number(state.profile?.streak_count || 0));
+      const streakCount = computeEffectiveStreak();
 
       if (mode === "student") {
         if ($("sStreakBigCount")) $("sStreakBigCount").textContent = String(streakCount);

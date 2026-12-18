@@ -681,6 +681,30 @@
       return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
     }
 
+    function toIstIsoDate(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const plain = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (plain) return `${plain[1]}-${plain[2]}-${plain[3]}`;
+      const dt = new Date(s);
+      if (!Number.isNaN(dt.getTime())) {
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(dt);
+      }
+      const p = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return p ? `${p[1]}-${p[2]}-${p[3]}` : "";
+    }
+
+    function formatDisplayDate(val) {
+      if (!val) return "—";
+      const s = String(val).trim();
+      if (!s || s === "—") return "—";
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+      const iso = toIstIsoDate(s);
+      if (!iso) return s;
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
     function normalizeGrade(val) {
       const m = String(val || "").match(/(\d+)/);
       return m ? `Grade ${m[1]}` : "";
@@ -1111,9 +1135,11 @@
               })));
               if (mcqErr) showToast(`Saved ${class_name}, MCQ error: ${mcqErr.message}`);
             }
-            state.assignments.unshift({ ...inserted, mcq_questions: cleanMcqs });
+            const normMcqs = cleanMcqs.map((m, idx) => ({ id: `m-${inserted.id}-${idx}`, question_text: m.q.trim(), options_json: m.opts.map((o) => o.trim()), correct_index: m.ans }));
+            state.assignments.unshift({ ...inserted, mcq_questions: normMcqs });
           } else {
-            state.assignments.unshift({ id: `demo-hw-${Date.now()}-${div}`, grade: gradeNum, class_name, subject, title, due_date, tasks_text, mcq_questions: cleanMcqs });
+            const normMcqs = cleanMcqs.map((m, idx) => ({ id: `dm-${Date.now()}-${idx}`, question_text: m.q.trim(), options_json: m.opts.map((o) => o.trim()), correct_index: m.ans }));
+            state.assignments.unshift({ id: `demo-hw-${Date.now()}-${div}`, grade: gradeNum, class_name, subject, title, due_date, tasks_text, mcq_questions: normMcqs });
           }
           okCount++;
         }
@@ -1144,7 +1170,7 @@
           <td class="py-2 pr-3 font-bold whitespace-nowrap">${escapeHtml(h.class_name || `Grade ${h.grade}`)}</td>
           <td class="py-2 pr-3 font-semibold text-[#1455e8] whitespace-nowrap">${escapeHtml(h.subject)}</td>
           <td class="py-2 pr-3">${escapeHtml(h.title)}</td>
-          <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${escapeHtml(h.due_date || "")}</td>
+          <td class="py-2 pr-3 text-[#526583] whitespace-nowrap">${escapeHtml(formatDisplayDate(h.due_date))}</td>
           <td class="py-2 pr-3 whitespace-nowrap">
             <span class="px-2 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] font-bold">${done} Done</span>
             ${flagged ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold">🚩 ${flagged}</span>` : ""}
@@ -1228,7 +1254,7 @@
       const hw = state.assignments.find((a) => String(a.id) === String(id));
       if (!hw) return;
       $("hwSubsTitle").textContent = hw.title;
-      $("hwSubsSub").textContent = `${hw.class_name} • ${hw.subject} • Due ${hw.due_date || ""}`;
+      $("hwSubsSub").textContent = `${hw.class_name} • ${hw.subject} • Due ${formatDisplayDate(hw.due_date)}`;
       const hk = normalizeClassKey(hw.class_name);
       const roster = state.students.filter((s) => !hk || normalizeClassKey(s.class_name) === hk);
       const subMap = new Map(state.submissions.filter((x) => x.assignment_id === hw.id).map((x) => [x.student_id, x]));
@@ -1411,7 +1437,7 @@
             const txt = isFlag ? stripIncompletePrefix(n.note_text) : n.note_text;
             const ack = n.audience === "parent" ? n.parent_acknowledged_at : n.student_acknowledged_at;
             const seen = ack
-              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${String(ack).slice(0, 10)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${formatDisplayDate(ack)}</span>`
               : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">⏳ Unread</span>`;
             return `<div class="p-2.5 rounded-xl ${isFlag ? "bg-rose-50/70 border border-rose-200" : "bg-[#f8fbff] border border-[#d7e3f3]"} space-y-1">
               <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
@@ -1608,7 +1634,7 @@
       const dues = state.assignments.filter((a) => a.due_date === state.selectedCalDate);
       $("calDayDetails").innerHTML = `
         <div class="flex items-center justify-between">
-          <p class="font-extrabold text-[#10234b]">📅 ${state.selectedCalDate}</p>
+          <p class="font-extrabold text-[#10234b]">📅 ${formatDisplayDate(state.selectedCalDate)}</p>
           <button type="button" id="jumpAttBtn" class="px-3 py-1 rounded-lg bg-[#e6f6f1] text-[#13745b] font-bold">Open Attendance →</button>
         </div>
         ${dues.length ? dues.map((a) => `<p class="text-[#526583]">📝 ${escapeHtml(a.class_name)} — ${escapeHtml(a.title)}</p>`).join("") : `<p class="text-[#526583]">No homework due on this date.</p>`}`;
