@@ -752,9 +752,12 @@
 
     <!-- Sub-tab: Student Analytics -->
     <div id="stab-analytics" class="hidden space-y-4 tab-animate">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wider text-[#526583]">Personal Learning Analytics</h2>
-        <span id="stuAnalyticsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Live Metrics</span>
+        <div class="flex items-center gap-2">
+          <button id="studentPrintReportBtn" type="button" class="btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold whitespace-nowrap">🖨️ Weekly Report</button>
+          <span id="stuAnalyticsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Live Metrics</span>
+        </div>
       </div>
       <div id="studentAnalyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div class="card-3d rounded-3xl p-5 space-y-3">
@@ -868,6 +871,10 @@
         </div>
 
         <div id="parentAnalyticsView" class="hidden space-y-4 tab-animate">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#526583]">Child Progress Overview</h3>
+            <button id="parentPrintReportBtn" type="button" class="btn-3d px-3 py-1.5 rounded-xl bg-[#13745b] text-white text-xs font-extrabold whitespace-nowrap">🖨️ Print Weekly Report</button>
+          </div>
           <div id="parentAnalyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
           <div class="card-3d rounded-3xl p-5 space-y-3">
             <h3 class="text-sm font-bold text-[#13745b]">📅 Attendance Consistency</h3>
@@ -1560,21 +1567,22 @@
     </div>
   </div>
 
-  <!-- Incomplete Notebook Assignment Selector & Undo Modal (Task 9) -->
+  <!-- Incomplete Notebook Direct Flag & Undo Modal (No Assignment Required) -->
   <div id="blankCopyModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-3xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 id="blankModalTitle" class="text-base font-bold text-[#10234b]">Incomplete Notebook Check</h3>
-          <p id="blankModalSub" class="text-xs text-[#526583]">Select which assignment to flag or undo.</p>
+          <p id="blankModalSub" class="text-xs text-[#526583]">Flag this student's notebook directly — no assignment needed.</p>
         </div>
         <button id="closeBlankCopyModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <div class="space-y-1.5">
-        <label for="blankAssignmentSelect" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Assignment</label>
-        <select id="blankAssignmentSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold"></select>
+        <label for="blankReasonInput" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Note / Subject (Optional)</label>
+        <input id="blankReasonInput" type="text" maxlength="160" placeholder="e.g., Science CW notebook incomplete" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold" />
+        <p class="text-[11px] text-[#526583]">Leave blank to send a general Incomplete Notebook alert straight to the Parent tab.</p>
       </div>
-      <p id="blankModalStatus" class="text-xs text-[#526583] min-h-[1rem]"></p>
+      <p id="blankModalStatus" class="text-xs font-semibold text-[#526583] min-h-[1.25rem]"></p>
       <div class="flex flex-wrap gap-2">
         <button id="confirmBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">🚩 Flag Incomplete Notebook</button>
         <button id="undoBlankFlagBtn" type="button" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-xs">↩️ Undo Flag</button>
@@ -2187,10 +2195,46 @@
       }
     }
 
+    // Task 22: Student Private Note Acknowledgment Receipts
+    async function acknowledgeStudentNote(noteId) {
+      if (!noteId) return;
+      const target = state.studentNotes.find((n) => String(n.id) === String(noteId));
+      let ackAt = new Date().toISOString();
+      if (state.liveMode && sb) {
+        const rpc = await sb.rpc("acknowledge_student_note_rpc", { p_note_id: noteId });
+        if (!rpc.error && rpc.data?.ok) {
+          ackAt = rpc.data.acknowledged_at || ackAt;
+        } else {
+          const upd = await sb.from("private_notes")
+            .update({ student_acknowledged_at: ackAt })
+            .eq("id", noteId)
+            .eq("student_id", state.profile.id);
+          if (upd.error) {
+            showToast("Could not acknowledge note: " + upd.error.message);
+            return;
+          }
+        }
+      }
+      if (target) target.student_acknowledged_at = ackAt;
+      renderStudentNotes();
+      showToast("Marked note as seen!");
+    }
+
     function renderStudentNotes() {
       $("studentNotesList").innerHTML = state.studentNotes.length
-        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]">${escapeHtml(n.note_text)}</div>`).join("")
+        ? state.studentNotes.map((n) => {
+            const ackHtml = n.student_acknowledged_at
+              ? `<span class="text-[10px] font-bold text-[#13745b] whitespace-nowrap">✓ Seen ${escapeHtml(String(n.student_acknowledged_at).slice(0, 10))}</span>`
+              : (n.id ? `<button type="button" data-stu-ack-id="${escapeHtml(n.id)}" class="stu-ack-btn px-2 py-0.5 rounded-lg bg-[#eaf1fb] border border-[#d7e3f3] text-[#1455e8] text-[10px] font-bold whitespace-nowrap hover:bg-[#dbeafe]">✓ Got it</button>` : "");
+            return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-start justify-between gap-2">
+              <p class="text-[#10234b] leading-relaxed">${escapeHtml(n.note_text)}</p>
+              ${ackHtml}
+            </div>`;
+          }).join("")
         : `<p class="text-[#526583]">No teacher notes yet.</p>`;
+      $("studentNotesList").querySelectorAll(".stu-ack-btn").forEach((btn) => {
+        btn.addEventListener("click", () => acknowledgeStudentNote(btn.dataset.stuAckId));
+      });
     }
 
     function renderParentGate() {
@@ -2487,78 +2531,138 @@
       document.querySelectorAll(".reset-pin-btn").forEach((b) => b.addEventListener("click", () => openResetPinModal(b.dataset.id)));
     }
 
+    const INCOMPLETE_NOTE_PREFIX = "[INCOMPLETE_NOTEBOOK]";
+    if (!state.generalBlankFlags) state.generalBlankFlags = {};
+
+    function stripIncompletePrefix(text) {
+      return String(text || "").replace(/^\[INCOMPLETE_NOTEBOOK\]\s*/i, "").trim();
+    }
+
+    function isIncompleteNoteText(text) {
+      return /^\[INCOMPLETE_NOTEBOOK\]/i.test(String(text || "").trim());
+    }
+
     async function openBlankCopyModal(studentId) {
       const s = state.students.find((st) => st.id === studentId);
       if (!s) return;
       state.blankTargetStudent = s;
       $("blankModalTitle").textContent = `Incomplete Notebook: ${s.full_name}`;
       $("blankModalSub").textContent = `${s.class_name || "Class"} • Roll #${s.roll_number}`;
-      const populateOptions = () => {
-        const studentKey = normalizeClassKey(s.class_name);
-        const matchingHw = state.assignments.filter((a) => {
-          const hk = normalizeClassKey(a.class_name);
-          return !hk || !studentKey || hk === studentKey;
-        });
-        const pool = matchingHw.length ? matchingHw : state.assignments;
-        const sel = $("blankAssignmentSelect");
-        if (pool.length) {
-          sel.innerHTML = pool.map((a) => {
-            const isFlagged = (state.teacherSubmissions || []).some((sub) => sub.assignment_id === a.id && sub.student_id === s.id && sub.blank_copy_flagged);
-            return `<option value="${a.id}">${isFlagged ? "🚩 " : ""}[${a.subject}] ${a.title} (${a.due_date || ""})</option>`;
-          }).join("");
+      const reasonInput = $("blankReasonInput");
+      if (reasonInput) reasonInput.value = "";
+      const updateStatus = () => {
+        const statusEl = $("blankModalStatus");
+        if (!statusEl) return;
+        const gFlags = (state.generalBlankFlags && state.generalBlankFlags[s.id]) || [];
+        const hasSubFlag = (state.teacherSubmissions || []).some((sub) => sub.student_id === s.id && sub.blank_copy_flagged);
+        if (s.blank_flagged || gFlags.length || hasSubFlag) {
+          const latest = gFlags[0] ? stripIncompletePrefix(gFlags[0].note_text) : "";
+          statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 min-h-[1.25rem]";
+          statusEl.textContent = latest
+            ? `🚩 Currently flagged: ${latest}`
+            : "🚩 Currently flagged as Incomplete Notebook. Tap Undo Flag to clear.";
         } else {
-          sel.innerHTML = `<option value="">No assignments posted for this class</option>`;
+          statusEl.className = "text-xs font-semibold text-[#526583] min-h-[1.25rem]";
+          statusEl.textContent = "Not flagged yet. Tap Flag Incomplete Notebook to alert the Parent tab immediately.";
         }
-        $("blankModalStatus").textContent = s.blank_flagged
-          ? "Currently flagged for Incomplete Notebook. Select an assignment to flag or undo."
-          : "Select the assignment to mark as Incomplete Notebook.";
       };
-      populateOptions();
+      updateStatus();
       $("blankCopyModal").classList.remove("hidden");
       await fetchTeacherSubmissions();
-      populateOptions();
+      updateStatus();
       renderStudents();
     }
 
     async function applyBlankFlag(shouldFlag) {
       const s = state.blankTargetStudent;
       if (!s) return;
-      const hwId = $("blankAssignmentSelect")?.value;
-      if (!hwId) {
-        showToast("No assignment selected. Post homework first.");
-        return;
-      }
       const btn = shouldFlag ? $("confirmBlankFlagBtn") : $("undoBlankFlagBtn");
+      const statusEl = $("blankModalStatus");
       const origText = btn ? btn.textContent : "";
       if (btn) { btn.disabled = true; btn.classList.add("opacity-60"); btn.textContent = "Saving..."; }
+      if (statusEl) {
+        statusEl.className = "text-xs font-semibold text-[#1455e8] min-h-[1.25rem]";
+        statusEl.textContent = shouldFlag ? "Flagging Incomplete Notebook..." : "Removing Incomplete Notebook flag...";
+      }
+      const reasonRaw = ($("blankReasonInput")?.value || "").trim();
+      const noteText = reasonRaw
+        ? `${INCOMPLETE_NOTE_PREFIX} ${reasonRaw} — Incomplete Notebook marked by teacher. Please check your child's notebook.`
+        : `${INCOMPLETE_NOTE_PREFIX} Incomplete Notebook marked by teacher. Please check your child's notebook.`;
       try {
         if (state.liveMode && sb) {
-          const payload = shouldFlag
-            ? { assignment_id: hwId, student_id: s.id, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: new Date().toISOString() }
-            : { assignment_id: hwId, student_id: s.id, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null };
-          const { error } = await sb.from("submissions").upsert(payload, { onConflict: "assignment_id,student_id" });
-          if (error) {
-            $("blankModalStatus").textContent = "Error: " + error.message;
-            showToast("Update failed: " + error.message);
-            return;
+          if (shouldFlag) {
+            const { error } = await sb.from("private_notes").insert({
+              teacher_id: state.teacher.id,
+              student_id: s.id,
+              audience: "parent",
+              note_text: noteText
+            });
+            if (error) {
+              if (statusEl) {
+                statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+                statusEl.textContent = "Could not save flag: " + error.message;
+              }
+              showToast("Flag failed: " + error.message);
+              return;
+            }
+          } else {
+            // Clear general student-level flags from private_notes
+            const { error: delErr } = await sb
+              .from("private_notes")
+              .delete()
+              .eq("student_id", s.id)
+              .eq("audience", "parent")
+              .ilike("note_text", `${INCOMPLETE_NOTE_PREFIX}%`);
+            if (delErr) {
+              if (statusEl) {
+                statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+                statusEl.textContent = "Could not remove flag: " + delErr.message;
+              }
+              showToast("Undo failed: " + delErr.message);
+              return;
+            }
+            // Also clear any assignment-level submission flags for this student
+            await sb
+              .from("submissions")
+              .update({ blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null })
+              .eq("student_id", s.id)
+              .eq("blank_copy_flagged", true);
+          }
+          await fetchTeacherSubmissions();
+        } else {
+          if (shouldFlag) {
+            if (!state.generalBlankFlags[s.id]) state.generalBlankFlags[s.id] = [];
+            state.generalBlankFlags[s.id].unshift({
+              id: `gen-flag-${Date.now()}`,
+              student_id: s.id,
+              note_text: noteText,
+              created_at: new Date().toISOString()
+            });
+          } else {
+            state.generalBlankFlags[s.id] = [];
+            state.teacherSubmissions = (state.teacherSubmissions || []).map((sub) =>
+              sub.student_id === s.id ? { ...sub, blank_copy_flagged: false } : sub
+            );
           }
         }
-        await fetchTeacherSubmissions();
       } finally {
         if (btn) { btn.disabled = false; btn.classList.remove("opacity-60"); btn.textContent = origText; }
       }
-      const stillFlagged = (state.teacherSubmissions || []).some((sub) => sub.student_id === s.id && sub.blank_copy_flagged);
-      s.blank_flagged = shouldFlag ? true : stillFlagged;
-      if (shouldFlag) {
-        s.streak_count = 0;
-        s.xp = Math.max(0, (s.xp || 0) - 50);
-      } else {
-        s.xp = (s.xp || 0) + 50;
+      const gFlags = (state.generalBlankFlags && state.generalBlankFlags[s.id]) || [];
+      const stillSubFlagged = (state.teacherSubmissions || []).some((sub) => sub.student_id === s.id && sub.blank_copy_flagged);
+      s.blank_flagged = shouldFlag ? true : (stillSubFlagged || gFlags.length > 0);
+      if (statusEl) {
+        statusEl.className = shouldFlag
+          ? "text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"
+          : "text-xs font-bold text-[#13745b] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2";
+        statusEl.textContent = shouldFlag
+          ? `✅ Flagged! Incomplete Notebook marked for ${s.full_name} and sent to Parent tab.`
+          : `✅ Cleared! Incomplete Notebook flag removed for ${s.full_name}.`;
       }
-      $("blankCopyModal").classList.add("hidden");
       renderStudents();
       if (typeof refreshLearnyPersonalUI === "function") refreshLearnyPersonalUI();
-      showToast(shouldFlag ? `Flagged Incomplete Notebook for ${s.full_name}` : `Removed Incomplete Notebook flag for ${s.full_name}`);
+      showToast(shouldFlag ? `🚩 Flagged Incomplete Notebook for ${s.full_name}!` : `✓ Removed Incomplete Notebook flag for ${s.full_name}.`);
+      setTimeout(() => $("blankCopyModal")?.classList.add("hidden"), 650);
     }
 
     async function openTeacherNoteModal(studentId) {
@@ -2576,35 +2680,48 @@
       box.innerHTML = `<p class="text-[#526583]">Loading notes...</p>`;
       let notes = state.teacherSentNotes[studentId] || [];
       if (state.liveMode && sb && state.teacher?.id) {
-        const { data } = await sb
+        let res = await sb
           .from("private_notes")
-          .select("id, audience, note_text, created_at, parent_acknowledged_at")
+          .select("id, audience, note_text, created_at, parent_acknowledged_at, student_acknowledged_at")
           .eq("student_id", studentId)
           .eq("teacher_id", state.teacher.id)
           .order("created_at", { ascending: false })
           .limit(20);
-        if (data) {
-          notes = data;
-          state.teacherSentNotes[studentId] = data;
+        if (res.error && String(res.error.message || "").includes("student_acknowledged_at")) {
+          res = await sb
+            .from("private_notes")
+            .select("id, audience, note_text, created_at, parent_acknowledged_at")
+            .eq("student_id", studentId)
+            .eq("teacher_id", state.teacher.id)
+            .order("created_at", { ascending: false })
+            .limit(20);
+        }
+        if (res.data) {
+          notes = res.data;
+          state.teacherSentNotes[studentId] = res.data;
         }
       }
       box.innerHTML = notes.length
         ? notes.map((n) => {
-            const seenBadge = n.audience === "parent"
-              ? (n.parent_acknowledged_at
-                  ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${String(n.parent_acknowledged_at).slice(0, 10)}</span>`
-                  : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">⏳ Unread</span>`)
-              : "";
+            const ackStamp = n.audience === "parent" ? n.parent_acknowledged_at : n.student_acknowledged_at;
+            const seenBadge = ackStamp
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#13745b]">✓ Seen ${String(ackStamp).slice(0, 10)}</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">⏳ Unread</span>`;
+            const isFlagNote = isIncompleteNoteText(n.note_text);
+            const displayNoteText = isFlagNote ? stripIncompletePrefix(n.note_text) : n.note_text;
+            const roleBadge = isFlagNote
+              ? `<span class="text-rose-700">🚩 Incomplete Notebook Flag</span>`
+              : `<span class="${n.audience === "parent" ? "text-[#46358d]" : "text-[#13745b]"}">${n.audience === "parent" ? "🔒 Parent" : "💬 Student"}</span>`;
             return `
-            <div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] space-y-0.5">
+            <div class="p-2.5 rounded-xl ${isFlagNote ? "bg-rose-50/70 border border-rose-200" : "bg-[#f8fbff] border border-[#d7e3f3]"} space-y-0.5">
               <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold">
-                <span class="${n.audience === "parent" ? "text-[#46358d]" : "text-[#13745b]"}">${n.audience === "parent" ? "🔒 Parent" : "💬 Student"}</span>
+                ${roleBadge}
                 <div class="flex items-center gap-1.5">
                   ${seenBadge}
                   <span class="text-[#526583]">${String(n.created_at || "").slice(0, 10) || "Today"}</span>
                 </div>
               </div>
-              <p class="text-[#10234b]">${escapeHtml(n.note_text)}</p>
+              <p class="text-[#10234b]">${escapeHtml(displayNoteText)}</p>
             </div>`;
           }).join("")
         : `<p class="text-[#526583]">No previous notes sent to this student yet.</p>`;
@@ -2922,25 +3039,6 @@
       $("setupSchoolName").value = prof?.school_name || "";
       $("profileSetupStatus").textContent = "";
       $("profileSetupModal").classList.remove("hidden");
-    }
-
-    async function signInWithGoogle(role) {
-      if (!sb) throw new Error("Supabase client unavailable.");
-      safeStorage.setItem("learnverse_pending_role", role);
-      const cleanPath = window.location.pathname.replace(/index\.html$/, "");
-      const redirectTo = window.location.origin + cleanPath;
-      const inIframe = window.self !== window.top;
-      const { data, error } = await sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo, skipBrowserRedirect: inIframe }
-      });
-      if (error) throw error;
-      if (inIframe && data?.url) {
-        const opened = window.open(data.url, "_blank", "noopener,noreferrer");
-        if (!opened) {
-          showToast("Google Sign-In cannot run inside an embedded preview. Please open your GitHub Pages URL in a new tab.");
-        }
-      }
     }
 
     async function signInLive(email, password, expectedRole) {
@@ -3549,22 +3647,43 @@
 
       function renderUnlockedParentLists(payload) {
         const rpcFlags = Array.isArray(payload.blank_flags) ? payload.blank_flags : [];
+        const rawNotes = Array.isArray(payload.notes) ? payload.notes : [];
+        const generalNoteFlags = rawNotes
+          .filter((n) => isIncompleteNoteText(n.note_text))
+          .map((n, idx) => ({
+            id: n.id || `gen-note-flag-${idx}`,
+            _ackType: "note",
+            assignment: { title: stripIncompletePrefix(n.note_text) || "Incomplete Notebook" },
+            flagged_at: n.created_at || null,
+            parent_acknowledged_at: n.parent_acknowledged_at || null
+          }));
+        const regularNotes = rawNotes.filter((n) => !isIncompleteNoteText(n.note_text));
+        const localGeneralFlags = ((state.generalBlankFlags && state.generalBlankFlags[state.profile?.id]) || [])
+          .filter((gf) => !generalNoteFlags.some((nf) => String(nf.id) === String(gf.id)))
+          .map((gf, idx) => ({
+            id: gf.id || `local-gen-${idx}`,
+            _ackType: "note",
+            assignment: { title: stripIncompletePrefix(gf.note_text) || "Incomplete Notebook" },
+            flagged_at: gf.created_at || null,
+            parent_acknowledged_at: gf.parent_acknowledged_at || null
+          }));
         const localFlags = (state.assignments || [])
           .filter((a) => a.incomplete_notebook && !rpcFlags.some((rf) => String(rf.assignment_id) === String(a.id) || (rf.assignment?.title && rf.assignment.title === a.title)))
-          .map((a) => ({ id: `hw-${a.id}`, assignment_id: a.id, assignment: { title: a.title }, flagged_at: a.flagged_at || null }));
-        const allFlags = [...rpcFlags, ...localFlags];
+          .map((a) => ({ id: `hw-${a.id}`, _ackType: "blank_flag", assignment_id: a.id, assignment: { title: a.title }, flagged_at: a.flagged_at || null }));
+        const allFlags = [...generalNoteFlags, ...localGeneralFlags, ...rpcFlags, ...localFlags];
         $("blankFlagsList").innerHTML = allFlags.length
           ? allFlags.map((f, idx) => {
               const fid = f.id || `demo-flag-${idx}`;
               if (!f.id) f.id = fid;
+              const ackType = f._ackType || "blank_flag";
               const ackHtml = f.parent_acknowledged_at
                 ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${String(f.parent_acknowledged_at).slice(0, 10)})</span>`
-                : `<button type="button" data-ack-type="blank_flag" data-ack-id="${fid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
+                : `<button type="button" data-ack-type="${ackType}" data-ack-id="${fid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
               const dtStr = f.flagged_at ? ` · ${String(f.flagged_at).slice(0, 10)}` : "";
               return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p class="font-bold text-rose-800">⚠️ Your child's notebook is incomplete</p>
-                  <p class="text-[11px] text-rose-700">${escapeHtml(f.assignment?.title || "Flagged Homework")}${dtStr}</p>
+                  <p class="text-[11px] text-rose-700">${escapeHtml(f.assignment?.title || "Flagged Notebook")}${dtStr}</p>
                 </div>
                 ${ackHtml}
               </div>`;
@@ -3575,8 +3694,8 @@
           showParentIncompletePopup(unackedFlags);
         }
 
-        $("parentNotesList").innerHTML = payload.notes?.length
-          ? payload.notes.map((n, idx) => {
+        $("parentNotesList").innerHTML = regularNotes.length
+          ? regularNotes.map((n, idx) => {
               const nid = n.id || `demo-note-${idx}`;
               if (!n.id) n.id = nid;
               const ackHtml = n.parent_acknowledged_at
@@ -4164,22 +4283,32 @@
       }
 
       async function fetchTeacherSubmissions() {
-        if (!state.liveMode || !sb || !state.assignments.length) return state.teacherSubmissions;
+        if (!state.liveMode || !sb) return state.teacherSubmissions;
         try {
-          const ids = state.assignments.map((a) => a.id).filter(Boolean);
-          if (!ids.length) return [];
-          const { data } = await sb
-            .from("submissions")
-            .select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at")
-            .in("assignment_id", ids);
-          if (data) {
-            state.teacherSubmissions = data;
-            if (Array.isArray(state.students)) {
-              const flaggedSet = new Set(data.filter((sub) => sub.blank_copy_flagged).map((sub) => sub.student_id));
-              state.students.forEach((st) => {
-                st.blank_flagged = flaggedSet.has(st.id);
-              });
-            }
+          const ids = (state.assignments || []).map((a) => a.id).filter(Boolean);
+          const subPromise = ids.length
+            ? sb.from("submissions").select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at").in("assignment_id", ids)
+            : Promise.resolve({ data: [] });
+          const noteFlagPromise = sb
+            .from("private_notes")
+            .select("id, student_id, note_text, created_at")
+            .eq("audience", "parent")
+            .ilike("note_text", `${INCOMPLETE_NOTE_PREFIX}%`)
+            .order("created_at", { ascending: false });
+          const [{ data: subData }, { data: flagNotes }] = await Promise.all([subPromise, noteFlagPromise]);
+          if (subData) state.teacherSubmissions = subData;
+          const genMap = {};
+          (flagNotes || []).forEach((n) => {
+            if (!genMap[n.student_id]) genMap[n.student_id] = [];
+            genMap[n.student_id].push(n);
+          });
+          state.generalBlankFlags = genMap;
+          if (Array.isArray(state.students)) {
+            const flaggedSet = new Set((state.teacherSubmissions || []).filter((sub) => sub.blank_copy_flagged).map((sub) => sub.student_id));
+            Object.keys(genMap).forEach((sid) => { if (genMap[sid].length) flaggedSet.add(sid); });
+            state.students.forEach((st) => {
+              st.blank_flagged = flaggedSet.has(st.id);
+            });
           }
         } catch (_) {}
         return state.teacherSubmissions;
@@ -4365,7 +4494,7 @@
 
         if (low.includes("sign in") || low.includes("signin") || low.includes("log in") || low.includes("login") || low.includes("otp") || low.includes("google") || low.includes("sign out") || low.includes("switch account") || low.includes("how to enter") || low.includes("account")) {
           return `🔑 How to Sign In & Switch Accounts in Learnverse:\n` +
-            `1. Student & Parent Portal: Tap "Open Student / Parent Portal →" on the home screen, then choose "Continue with Google" or enter your Email to get a 6-digit OTP code.\n` +
+            `1. Student & Parent Portal: Tap "Get Started →" → "Sign in as Student" on the home screen, then enter your assigned Student ID and Password.\n` +
             `2. First-Time Profile Setup: Enter your Full Name, School Name, Grade & Division (e.g., Grade 8 - Lilac), Roll #, and optional Parent ID (e.g., parent0001).\n` +
             `3. Verified Teacher Portal: Tap "Open Teacher Portal →" (or go to Student Settings → "Sign in with teacher" on a shared browser). Only accounts with Verified Teacher status can post/edit homework, flag Incomplete Notebooks, reset Parent PINs, or mark Attendance.\n` +
             `4. Sign Out: Open Settings → Sign Out anytime.`;
@@ -4897,6 +5026,114 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           </div>
         `;
       }
+
+      // Task 21: Student & Parent Printable Weekly Progress Summary
+      function openWeeklyProgressReport(isParentView = false) {
+        const snap = getStudentPersonalSnapshot();
+        const includeParentDetails = Boolean(isParentView && state.parentUnlocked);
+        const att = includeParentDetails
+          ? (state.parentHistoryPayload?.attendance || [])
+          : (snap.attendance || []);
+        const presentDays = att.filter((a) => a.status === "present").length;
+        const attRateText = att.length ? `${Math.round((presentDays / att.length) * 100)}% (${presentDays}/${att.length})` : (includeParentDetails ? "No data yet" : "Locked (Parent PIN)");
+        const parentNotes = includeParentDetails ? (state.parentHistoryPayload?.notes || state.parentHistoryPayload?.teacher_notes || []) : [];
+        const blankFlags = includeParentDetails ? (state.parentHistoryPayload?.blank_flags || []) : [];
+        const esc = (v) => (typeof escapeHtml === "function" ? escapeHtml(String(v ?? "")) : String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+        const generatedAt = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+
+        const bySubject = {};
+        state.assignments.forEach((a) => {
+          const sub = a.subject || "General";
+          if (!bySubject[sub]) bySubject[sub] = { total: 0, done: 0, earned: 0, qTotal: 0 };
+          bySubject[sub].total += 1;
+          if (a.done) bySubject[sub].done += 1;
+          const qLen = (a.mcq_questions || []).length;
+          if (typeof a.mcq_score === "number" && qLen > 0) {
+            bySubject[sub].earned += a.mcq_score;
+            bySubject[sub].qTotal += qLen;
+          }
+        });
+
+        const subjectRows = Object.entries(bySubject).map(([subj, d]) => {
+          const pct = Math.round((d.done / d.total) * 100);
+          const mcq = d.qTotal ? `${Math.round((d.earned / d.qTotal) * 100)}% (${d.earned}/${d.qTotal})` : "—";
+          return `<tr><td>${esc(subj)}</td><td>${d.done}/${d.total}</td><td>${pct}%</td><td>${mcq}</td></tr>`;
+        }).join("") || `<tr><td colspan="4">No subject homework recorded yet.</td></tr>`;
+
+        const hwRows = state.assignments.slice(0, 15).map((a) => {
+          const qLen = (a.mcq_questions || []).length;
+          const mcq = typeof a.mcq_score === "number" && qLen > 0 ? `${a.mcq_score}/${qLen}` : "—";
+          const status = a.blank_copy_flagged ? "Incomplete Notebook" : (a.done ? "Done" : "Pending");
+          return `<tr><td>${esc(a.subject || "General")}</td><td>${esc(a.title || "Assignment")}</td><td>${esc(a.due_date || "—")}</td><td>${esc(status)}</td><td>${mcq}</td></tr>`;
+        }).join("") || `<tr><td colspan="5">No assignments recorded yet.</td></tr>`;
+
+        const parentNotesSection = includeParentDetails ? `
+          <h2>Teacher-to-Parent Notes &amp; Acknowledgments</h2>
+          <table>
+            <thead><tr><th>Date</th><th>Note</th><th>Acknowledgment</th></tr></thead>
+            <tbody>
+              ${parentNotes.length ? parentNotes.map((n) => {
+                const ack = n.parent_acknowledged_at ? `✓ Acknowledged (${esc(new Date(n.parent_acknowledged_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }))})` : "Pending";
+                const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : "—";
+                return `<tr><td>${esc(dateStr)}</td><td>${esc(n.note_text || n.message || "")}</td><td>${ack}</td></tr>`;
+              }).join("") : `<tr><td colspan="3">No private Teacher-to-Parent notes recorded.</td></tr>`}
+            </tbody>
+          </table>
+          ${blankFlags.length ? `<p class="warn"><strong>Incomplete Notebook Alerts:</strong> ${blankFlags.length} flagged item(s) recorded.</p>` : `<p class="ok"><strong>Incomplete Notebook Alerts:</strong> None 🎉</p>`}
+        ` : "";
+
+        const reportHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>Learnverse Weekly Progress Report</title>
+          <style>
+            body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#10234b;margin:24px;max-width:860px}
+            .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1455e8;padding-bottom:12px;margin-bottom:18px}
+            h1{font-size:20px;margin:0 0 4px} h2{font-size:14px;margin:18px 0 8px;color:#1455e8;text-transform:uppercase;letter-spacing:.04em}
+            .meta{font-size:12px;color:#526583}
+            .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+            .kpi{border:1px solid #d7e3f3;border-radius:10px;padding:10px;background:#f8fbff}
+            .kpi .lbl{font-size:10px;text-transform:uppercase;color:#526583;font-weight:700}
+            .kpi .val{font-size:18px;font-weight:800;margin-top:2px}
+            table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+            th,td{border:1px solid #d7e3f3;padding:7px 9px;text-align:left}
+            th{background:#eaf1fb;font-weight:700}
+            .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#1455e8;color:#fff;font-weight:700;cursor:pointer}
+            .ok{color:#13745b;font-size:12px}.warn{color:#b45309;font-size:12px}
+            @media print{.no-print{display:none!important}body{margin:10px}}
+          </style></head><body>
+          <div class="top">
+            <div>
+              <h1>Learnverse Weekly Progress Report</h1>
+              <div class="meta"><strong>${esc(snap.name || "Student")}</strong> • ${esc(snap.className || "—")} • Roll #${esc(snap.roll || "—")}</div>
+              <div class="meta">School: ${esc(state.profile?.school_name || "—")} • Generated: ${esc(generatedAt)} IST (${includeParentDetails ? "Parent Verified View" : "Student View"})</div>
+            </div>
+            <button class="print-btn no-print" onclick="window.print()">Print / Save PDF</button>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div class="lbl">Homework Done</div><div class="val">${snap.completionPct}%</div><div class="meta">${snap.doneCount}/${snap.totalHw} tasks</div></div>
+            <div class="kpi"><div class="lbl">MCQ Accuracy</div><div class="val">${snap.mcqPct !== null ? `${snap.mcqPct}%` : "—"}</div><div class="meta">${snap.mcqTotal ? `${snap.mcqEarned}/${snap.mcqTotal} correct` : "No quizzes"}</div></div>
+            <div class="kpi"><div class="lbl">Streak &amp; XP</div><div class="val">${snap.streak}d</div><div class="meta">${snap.xp} XP total</div></div>
+            <div class="kpi"><div class="lbl">Attendance</div><div class="val">${esc(attRateText.split(" ")[0])}</div><div class="meta">${esc(attRateText)}</div></div>
+          </div>
+          <h2>Subject-Wise Mastery</h2>
+          <table><thead><tr><th>Subject</th><th>Done / Total</th><th>Completion</th><th>MCQ Score</th></tr></thead><tbody>${subjectRows}</tbody></table>
+          <h2>Recent Assignments</h2>
+          <table><thead><tr><th>Subject</th><th>Title</th><th>Due Date</th><th>Status</th><th>MCQ</th></tr></thead><tbody>${hwRows}</tbody></table>
+          ${parentNotesSection}
+          <p class="meta" style="margin-top:20px">Generated by Learnverse Ecosystem • Physical notebook work verified in class.</p>
+          </body></html>`;
+
+        const win = window.open("", "_blank", "width=920,height=720");
+        if (!win) {
+          showToast("Please allow pop-ups to print/save the weekly report.");
+          return;
+        }
+        win.document.open();
+        win.document.write(reportHtml);
+        win.document.close();
+        win.focus();
+      }
+
+      $("studentPrintReportBtn")?.addEventListener("click", () => openWeeklyProgressReport(false));
+      $("parentPrintReportBtn")?.addEventListener("click", () => openWeeklyProgressReport(true));
 
       function renderStudentAnalytics() {
         const snap = getStudentPersonalSnapshot();
