@@ -1553,6 +1553,14 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       tbody.querySelectorAll(".edit-hw-btn").forEach((b) => b.addEventListener("click", () => openEditHw(b.dataset.id)));
       tbody.querySelectorAll(".delete-hw-btn").forEach((b) => b.addEventListener("click", () => openDeleteHw(b.dataset.id)));
     }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      ["blankCopyModal", "noteModal", "resetPinModal", "hwSubmissionsModal", "editHwModal", "deleteHwModal", "bulkRosterModal"].forEach((mid) => {
+        const el = $(mid);
+        if (el && !el.classList.contains("hidden")) el.classList.add("hidden");
+      });
+    });
+
     if ($("hwHistorySearch")) $("hwHistorySearch").addEventListener("input", () => renderHwHistory());
 
     $("refreshAllBtn").addEventListener("click", async () => {
