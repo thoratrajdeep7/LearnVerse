@@ -261,6 +261,9 @@
     body.theme-neon-black .text-\[\#46358d\] {
       color: #c4b5fd !important;
     }
+        body.theme-neon-black .border-l-\[\#1455e8\] {
+      border-left-color: var(--lv-theme-accent, #38bdf8) !important;
+    }
     body.theme-neon-black .border-\[\#d7e3f3\],
     body.theme-neon-black .divide-\[\#d7e3f3\] > :not([hidden]) ~ :not([hidden]) {
       border-color: rgba(56, 189, 248, 0.26) !important;
@@ -2276,16 +2279,22 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </div>
         `).join("");
 
+        const hwInstructionsText = String(hw.tasks_text || "").trim();
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div>
+            <div class="min-w-0 flex-1">
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">${escapeHtml(hw.subject)}</span>
-              <h3 class="text-base font-bold mt-1.5">${escapeHtml(hw.title)}</h3>
-              <p class="text-xs text-[#526583] mt-1">${escapeHtml(hw.tasks_text)}</p>
-              ${hw.incomplete_notebook ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">⚠️ Incomplete Notebook — Marked by Teacher${hw.flagged_at ? ` (${formatDisplayDate(hw.flagged_at)})` : ""}. Please finish in your notebook and re-submit.</div>` : ""}
+              <h3 class="text-base font-bold text-[#10234b] mt-1.5 break-words">${escapeHtml(hw.title)}</h3>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${dueBadgeClass} shrink-0 whitespace-nowrap">${escapeHtml(dueBadgeText)}</span>
           </div>
+          ${hwInstructionsText ? `
+            <div class="rounded-xl bg-[#f8fbff] border border-[#d7e3f3] border-l-4 border-l-[#1455e8] px-3.5 py-2.5">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#1455e8] mb-1">Notebook Instructions</p>
+              <p class="text-sm sm:text-[15px] font-medium text-[#10234b] leading-relaxed whitespace-pre-line break-words">${escapeHtml(hwInstructionsText)}</p>
+            </div>
+          ` : ""}
+          ${hw.incomplete_notebook ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">⚠️ Incomplete Notebook — Marked by Teacher${hw.flagged_at ? ` (${formatDisplayDate(hw.flagged_at)})` : ""}. Please finish in your notebook and re-submit.</div>` : ""}
           ${mcqsHtml}
           <div class="flex justify-end">
             <button type="button" data-id="${hw.id}" ${hw.done ? "disabled" : ""} class="mark-done-btn btn-3d px-4 py-2 rounded-xl text-xs font-extrabold ${
@@ -6182,12 +6191,13 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         const hwForDay = (state.assignments || []).filter((a) => String(a.due_date || "").slice(0, 10) === sel);
         const isStreak = streakDays.has(sel);
         const hwListHtml = hwForDay.length
-          ? hwForDay.map((h) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="font-bold text-[#10234b] truncate">${escapeHtml(h.title)}</p>
-                <p class="text-[11px] text-[#526583]">${escapeHtml(h.class_name || "")} · ${escapeHtml(h.subject || "")}</p>
+          ? hwForDay.map((h) => `<div class="p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-[#10234b] break-words">${escapeHtml(h.title)}</p>
+                <p class="text-xs text-[#526583]">${escapeHtml(h.class_name || "")} · ${escapeHtml(h.subject || "")}</p>
+                ${String(h.tasks_text || "").trim() ? `<p class="text-sm font-medium text-[#10234b] leading-relaxed whitespace-pre-line break-words mt-1.5 pt-1.5 border-t border-[#d7e3f3]">${escapeHtml(h.tasks_text)}</p>` : ""}
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${h.done ? "bg-emerald-50 text-[#13745b]" : "bg-[#eaf1fb] text-[#1455e8]"}">${h.done ? "Done" : "Due"}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${h.done ? "bg-emerald-50 text-[#13745b]" : "bg-[#eaf1fb] text-[#1455e8]"}">${h.done ? "Done" : "Due"}</span>
             </div>`).join("")
           : `<p class="text-[#526583]">No homework due on ${formatShortISTPill(sel)}.</p>`;
 
