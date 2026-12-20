@@ -305,6 +305,69 @@
       border-color: rgba(56, 189, 248, 0.45) !important;
       box-shadow: 0 0 36px -8px rgba(6, 182, 212, 0.55), 0 20px 50px -15px rgba(0, 0, 0, 0.9) !important;
     }
+  
+    /* Force DD/MM/YYYY visual display on native date inputs across all OS locales */
+    .lv-date-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .lv-date-wrap.inline-date {
+      width: auto;
+      display: inline-flex;
+    }
+    .lv-date-wrap input[type="date"] {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      min-height: 38px;
+    }
+    .lv-date-display {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0 0.75rem;
+      border-radius: 0.75rem;
+      background: #f8fbff;
+      border: 1px solid #d7e3f3;
+      color: #10234b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+    body.theme-neon-black .lv-date-display {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #e2e8f0;
+    }
+
+    /* Clean Teacher-template parity for Student app with Blue (#1455e8) borders */
+    .lv-student-header-fix {
+      flex-wrap: wrap;
+    }
+    #studentHeaderRight, .lv-header-right {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    body:not(.theme-neon-black) .card-3d {
+      border-color: #bfd4f8;
+      box-shadow:
+        0 14px 30px -14px rgba(20, 85, 232, 0.14),
+        0 3px 0 rgba(191, 212, 248, 0.65),
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
+    }
+    body:not(.theme-neon-black) .bottom-dock {
+      border-top: 1px solid #bfd4f8;
+    }
+
   </style>
 </head>
 <body class="pb-24 md:pb-16">
@@ -314,7 +377,7 @@
 
   <!-- Floating Centered Glass Header -->
   <header class="sticky top-3 z-30 px-3 sm:px-4 w-full">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 rounded-2xl glass-nav flex items-center justify-between gap-2 min-w-0">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 rounded-2xl glass-nav lv-student-header-fix flex items-center justify-between gap-2 min-w-0 border border-[#bfd4f8]">
       <div class="flex items-center gap-2 min-w-0 shrink">
         <button id="mobileSidebarBtn" type="button" title="Tap to open sidebar." aria-label="Tap to open sidebar." class="hidden md:hidden relative group shrink-0 w-9 h-9 rounded-xl bg-[#eaf1fb] border border-[#d7e3f3] text-[#10234b] flex items-center justify-center hover:border-[#1455e8] hover:text-[#1455e8] transition-colors">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -339,7 +402,7 @@
         <a href="#home-faq" class="hover:text-[#1455e8] transition-colors">FAQ</a>
       </nav>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="lv-header-right flex items-center gap-1.5 sm:gap-2 max-w-full">
         <button id="installPwaBtn" type="button" class="hidden inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1455e8] text-white shadow-sm hover:brightness-105 whitespace-nowrap">📲 <span class="hidden sm:inline">Install</span></button>
         <button id="headerDateBtn" type="button" title="Open Date & Streak Calendar" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full bg-white text-[#10234b] border border-[#d7e3f3] hover:border-[#1455e8] hover:text-[#1455e8] whitespace-nowrap transition-colors">
           <span>📅</span><span id="headerDateText">Syncing...</span>
@@ -6200,6 +6263,54 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+
+    function initDdMmYyyyDateInputs() {
+      const formatIsoToDmy = (val) => {
+        if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return "DD/MM/YYYY";
+        const [y, m, d] = val.split("-");
+        return `${d}/${m}/${y}`;
+      };
+      document.querySelectorAll('input[type="date"]').forEach((inp) => {
+        if (inp.dataset.lvDateEnhanced === "1") return;
+        inp.dataset.lvDateEnhanced = "1";
+        const wrap = document.createElement("div");
+        wrap.className = "lv-date-wrap" + (inp.classList.contains("w-full") ? "" : " inline-date");
+        const display = document.createElement("div");
+        display.className = "lv-date-display";
+        const textSpan = document.createElement("span");
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = "📅";
+        iconSpan.className = "text-xs opacity-80";
+        display.appendChild(textSpan);
+        display.appendChild(iconSpan);
+        const sync = () => { textSpan.textContent = formatIsoToDmy(inp.value); };
+        sync();
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(display);
+        wrap.appendChild(inp);
+        inp.addEventListener("input", sync);
+        inp.addEventListener("change", sync);
+        inp.addEventListener("click", () => {
+          try { if (typeof inp.showPicker === "function") inp.showPicker(); } catch (_) {}
+        });
+        // Keep display synced when JS sets inp.value programmatically
+        inp._lvSyncDateDisplay = sync;
+      });
+      if (!window.__lvDateSyncTimer) {
+        window.__lvDateSyncTimer = setInterval(() => {
+          document.querySelectorAll('input[type="date"]').forEach((inp) => {
+            if (typeof inp._lvSyncDateDisplay === "function") inp._lvSyncDateDisplay();
+          });
+        }, 400);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initDdMmYyyyDateInputs);
+    } else {
+      initDdMmYyyyDateInputs();
+    }
+
 </script>
 
   <!-- ==================== LEARNY DIAMOND FLOATING ISLAND CHATBOT ==================== -->

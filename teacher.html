@@ -95,6 +95,49 @@
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
     }
+  
+    /* Force DD/MM/YYYY visual display on native date inputs across all OS locales */
+    .lv-date-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .lv-date-wrap.inline-date {
+      width: auto;
+      display: inline-flex;
+    }
+    .lv-date-wrap input[type="date"] {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      min-height: 38px;
+    }
+    .lv-date-display {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0 0.75rem;
+      border-radius: 0.75rem;
+      background: #f8fbff;
+      border: 1px solid #d7e3f3;
+      color: #10234b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+    body.theme-neon-black .lv-date-display {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #e2e8f0;
+    }
+
   </style>
 </head>
 <body class="min-h-screen pb-24 md:pb-10">
@@ -2055,6 +2098,54 @@
           btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
         });
       });
+  
+
+    function initDdMmYyyyDateInputs() {
+      const formatIsoToDmy = (val) => {
+        if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return "DD/MM/YYYY";
+        const [y, m, d] = val.split("-");
+        return `${d}/${m}/${y}`;
+      };
+      document.querySelectorAll('input[type="date"]').forEach((inp) => {
+        if (inp.dataset.lvDateEnhanced === "1") return;
+        inp.dataset.lvDateEnhanced = "1";
+        const wrap = document.createElement("div");
+        wrap.className = "lv-date-wrap" + (inp.classList.contains("w-full") ? "" : " inline-date");
+        const display = document.createElement("div");
+        display.className = "lv-date-display";
+        const textSpan = document.createElement("span");
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = "📅";
+        iconSpan.className = "text-xs opacity-80";
+        display.appendChild(textSpan);
+        display.appendChild(iconSpan);
+        const sync = () => { textSpan.textContent = formatIsoToDmy(inp.value); };
+        sync();
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(display);
+        wrap.appendChild(inp);
+        inp.addEventListener("input", sync);
+        inp.addEventListener("change", sync);
+        inp.addEventListener("click", () => {
+          try { if (typeof inp.showPicker === "function") inp.showPicker(); } catch (_) {}
+        });
+        // Keep display synced when JS sets inp.value programmatically
+        inp._lvSyncDateDisplay = sync;
+      });
+      if (!window.__lvDateSyncTimer) {
+        window.__lvDateSyncTimer = setInterval(() => {
+          document.querySelectorAll('input[type="date"]').forEach((inp) => {
+            if (typeof inp._lvSyncDateDisplay === "function") inp._lvSyncDateDisplay();
+          });
+        }, 400);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initDdMmYyyyDateInputs);
+    } else {
+      initDdMmYyyyDateInputs();
+    }
+
   </script>
 </body>
 </html>
