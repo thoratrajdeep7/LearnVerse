@@ -1724,7 +1724,7 @@
         const stillHasFlag = !shouldFlag && ((state.generalFlags[s.id] || []).length > 0 || state.submissions.some((x) => String(x.student_id) === String(s.id) && x.blank_copy_flagged));
         if (stillHasFlag) {
           statusEl.className = "text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2";
-          statusEl.textContent = "Flag still exists in database (likely blocked by a Supabase RLS DELETE/UPDATE policy). Clear it directly in Supabase SQL Editor.";
+          statusEl.textContent = "Flag still exists in database (blocked by Supabase RLS DELETE/UPDATE policy). Run 010_fix_flag_undo_and_attendance_rls.sql once in Supabase SQL Editor, then tap Undo again.";
           showToast("Flag still present in DB — check Supabase RLS policy.");
           return;
         }
@@ -1881,23 +1881,53 @@
     });
     $("attSaveBtn").addEventListener("click", async () => {
       const date = $("attDateInput").value || getIstDateIso(0);
-      if (state.liveMode && sb) {
-        const rows = state.students.filter((s) => !s._localRoster).map((s) => ({
-          student_id: s.id,
-          class_name: s.class_name || state.teacher.homeroom_class || "Grade 8-A",
-          attendance_date: date,
-          status: state.attendanceRecords[`${s.id}__${date}`] || "present",
-          marked_by: state.teacher.id
-        }));
-        if (rows.length) {
-          const { error } = await sb.from("attendance").upsert(rows, { onConflict: "student_id,attendance_date" });
-          if (error) { showToast("Attendance save failed: " + error.message); return; }
+      const btn = $("attSaveBtn");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        if (state.liveMode && sb) {
+          const baseRows = state.students.filter((s) => !s._localRoster).map((s) => ({
+            student_id: s.id,
+            class_name: s.class_name || state.teacher.homeroom_class || "Grade 8-A",
+            roll_number: Number(s.roll_number) || 0,
+            attendance_date: date,
+            status: state.attendanceRecords[`${s.id}__${date}`] || "present",
+            marked_by_teacher_id: state.teacher.id
+          }));
+          if (!baseRows.length) {
+            showToast("No synced students found to save attendance for.");
+            return;
+          }
+          let res = await sb.from("attendance").upsert(baseRows, { onConflict: "class_name,student_id,attendance_date" });
+          if (res.error) {
+            const msg = String(res.error.message || "").toLowerCase();
+            if (msg.includes("marked_by_teacher_id") || msg.includes("roll_number")) {
+              const altRows = baseRows.map((r) => ({
+                student_id: r.student_id,
+                class_name: r.class_name,
+                attendance_date: r.attendance_date,
+                status: r.status,
+                marked_by: r.marked_by_teacher_id
+              }));
+              res = await sb.from("attendance").upsert(altRows, { onConflict: "student_id,attendance_date" });
+            } else if (msg.includes("on conflict") || msg.includes("no unique")) {
+              res = await sb.from("attendance").upsert(baseRows, { onConflict: "student_id,attendance_date" });
+            }
+          }
+          if (res.error) {
+            showToast("Attendance save failed: " + res.error.message);
+            return;
+          }
+        } else {
+          safeSet("learnverse_teacher_demo_att_v1", JSON.stringify(state.attendanceRecords));
         }
-      } else {
-        safeSet("learnverse_teacher_demo_att_v1", JSON.stringify(state.attendanceRecords));
+        showToast(`💾 Attendance saved for ${formatDisplayDate(date)}!`);
+        renderAttendance();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
       }
-      showToast(`💾 Attendance saved for ${date}!`);
-      renderAttendance();
     });
     $("attExportCsvBtn").addEventListener("click", () => {
       const date = $("attDateInput").value || getIstDateIso(0);
