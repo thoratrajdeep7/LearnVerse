@@ -1304,6 +1304,54 @@
       showToast("🗑️ Assignment deleted.");
     });
 
+    async function setAssignmentSubStatus(hwId, studentId, mode) {
+      if (!state.teacher?.is_verified_teacher) {
+        showToast("Only Verified Teachers can confirm or flag homework.");
+        return;
+      }
+      const s = state.students.find((st) => String(st.id) === String(studentId));
+      if (!s) return;
+      const shouldFlag = mode === "flag";
+      const shouldDone = mode === "done";
+      const nowIso = new Date().toISOString();
+      if (state.liveMode && sb) {
+        const payload = shouldFlag
+          ? { assignment_id: hwId, student_id: studentId, marked_done: false, blank_copy_flagged: true, flagged_by_teacher_id: state.teacher.id, flagged_at: nowIso }
+          : shouldDone
+            ? { assignment_id: hwId, student_id: studentId, marked_done: true, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null }
+            : { assignment_id: hwId, student_id: studentId, blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null };
+        const { error } = await sb.from("submissions").upsert(payload, { onConflict: "assignment_id,student_id" });
+        if (error) { showToast("Update failed: " + error.message); return; }
+        await fetchTeacherFlagsAndSubs();
+      } else {
+        const existing = state.submissions.find((x) => String(x.assignment_id) === String(hwId) && String(x.student_id) === String(studentId));
+        if (existing) {
+          if (shouldFlag) { existing.blank_copy_flagged = true; existing.marked_done = false; existing.flagged_at = nowIso; }
+          else if (shouldDone) { existing.blank_copy_flagged = false; existing.marked_done = true; existing.flagged_at = null; }
+          else { existing.blank_copy_flagged = false; existing.flagged_at = null; }
+        } else {
+          state.submissions.push({
+            assignment_id: hwId,
+            student_id: studentId,
+            marked_done: shouldDone,
+            mcq_score: 0,
+            blank_copy_flagged: shouldFlag,
+            flagged_at: shouldFlag ? nowIso : null
+          });
+        }
+      }
+      const stillFlagged = state.submissions.some((x) => String(x.student_id) === String(studentId) && x.blank_copy_flagged);
+      s.blank_flagged = shouldFlag ? true : stillFlagged;
+      showToast(
+        shouldFlag ? `Flagged Incomplete Notebook for ${s.full_name}.`
+        : shouldDone ? `Confirmed Done for ${s.full_name}.`
+        : `Cleared flag for ${s.full_name}.`
+      );
+      openSubsModal(hwId);
+      renderStudents();
+      renderAnalytics();
+    }
+
     function openSubsModal(id) {
       state.activeSubsHwId = id;
       const hw = state.assignments.find((a) => String(a.id) === String(id));
@@ -1312,10 +1360,11 @@
       $("hwSubsSub").textContent = `${hw.class_name} • ${hw.subject} • Due ${formatDisplayDate(hw.due_date)}`;
       const hk = normalizeClassKey(hw.class_name);
       const roster = state.students.filter((s) => !hk || normalizeClassKey(s.class_name) === hk);
-      const subMap = new Map(state.submissions.filter((x) => x.assignment_id === hw.id).map((x) => [x.student_id, x]));
+      const subMap = new Map(state.submissions.filter((x) => String(x.assignment_id) === String(hw.id)).map((x) => [String(x.student_id), x]));
       let done = 0, flag = 0, pend = 0;
-      $("hwSubsList").innerHTML = roster.map((s) => {
-        const sub = subMap.get(s.id);
+      const listEl = $("hwSubsList");
+      listEl.innerHTML = roster.map((s) => {
+        const sub = subMap.get(String(s.id));
         const isF = Boolean(sub?.blank_copy_flagged);
         const isD = Boolean(sub?.marked_done && !isF);
         if (isF) flag++; else if (isD) done++; else pend++;
@@ -1324,11 +1373,29 @@
           : isD
             ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b] font-bold">✓ Done</span>`
             : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] font-bold">Pending</span>`;
-        return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between gap-2">
-          <span class="font-bold text-[#10234b]">#${s.roll_number} ${escapeHtml(s.full_name)}</span>
-          ${badge}
+        const safeSid = escapeHtml(String(s.id));
+        const doneBtn = isD
+          ? ""
+          : `<button type="button" data-sub-action="done" data-sid="${safeSid}" class="px-2 py-1 rounded-lg bg-emerald-50 text-[#13745b] border border-emerald-200 text-[10px] font-extrabold hover:bg-emerald-100">✓ Done</button>`;
+        const flagBtn = isF
+          ? `<button type="button" data-sub-action="clear" data-sid="${safeSid}" class="px-2 py-1 rounded-lg bg-slate-100 text-[#526583] border border-[#d7e3f3] text-[10px] font-extrabold hover:bg-slate-200">Undo</button>`
+          : `<button type="button" data-sub-action="flag" data-sid="${safeSid}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold hover:bg-rose-100">🚩 Flag</button>`;
+        return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-bold text-[#10234b] truncate">#${escapeHtml(String(s.roll_number))} ${escapeHtml(s.full_name)}</span>
+            ${badge}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${doneBtn}
+            ${flagBtn}
+          </div>
         </div>`;
       }).join("");
+      listEl.querySelectorAll("button[data-sub-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setAssignmentSubStatus(hw.id, btn.dataset.sid, btn.dataset.subAction);
+        });
+      });
       $("hwSubsStats").innerHTML = `
         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b]">${done} Done</span>
         <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583]">${pend} Pending</span>
