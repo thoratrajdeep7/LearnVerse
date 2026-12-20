@@ -98,6 +98,7 @@
   </style>
 </head>
 <body class="min-h-screen pb-24 md:pb-10">
+  <div id="lvOfflineBanner" role="status" aria-live="polite" class="hidden no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center transition-all"></div>
 
   <!-- ==================== GLOBAL TOAST ==================== -->
   <div id="lvToast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-[#10234b] text-white text-xs font-bold shadow-xl border border-white/15 max-w-[92vw] text-center"></div>
@@ -123,8 +124,12 @@
         </div>
         <div>
           <label for="loginTeacherPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
-          <input id="loginTeacherPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
+          <div class="relative">
+            <input id="loginTeacherPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+              class="w-full px-3.5 pr-16 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
+            <button type="button" data-pwd-toggle="loginTeacherPass" aria-label="Show password" aria-pressed="false"
+              class="pwd-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold border border-[#d7e3f3]">Show</button>
+          </div>
         </div>
         <p id="loginError" class="text-xs font-semibold text-rose-600 min-h-[1rem]"></p>
         <button id="loginSubmitBtn" type="submit" class="w-full btn-3d py-3 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
@@ -305,9 +310,12 @@
 
             <!-- Posted Homework History -->
             <div class="card-3d rounded-3xl p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display text-base font-extrabold text-[#10234b]">Posted Homework History</h3>
-                <button id="refreshAllBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-xs font-bold">🔄 Refresh</button>
+                <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+                  <input id="hwHistorySearch" type="search" placeholder="Search class, subject, title..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold text-[#10234b]" />
+                  <button id="refreshAllBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-xs font-bold">🔄 Refresh</button>
+                </div>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
@@ -347,6 +355,11 @@
                   <option value="Zinnia">Zinnia (D)</option>
                 </select>
                 <input id="studentSearchInput" type="search" placeholder="Search name or Roll #..." class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1" role="group" aria-label="Quick student filters">
+                <button id="scFilterAll" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#1455e8] text-white border border-[#1455e8]">All (0)</button>
+                <button id="scFilterFlagged" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-rose-700 border border-rose-200">🚩 Flagged (0)</button>
+                <button id="scFilterLowXp" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-amber-800 border border-amber-200">⚡ Low XP &lt;100 (0)</button>
               </div>
             </div>
             <div id="studentProfilesList" class="space-y-2.5"></div>
@@ -518,6 +531,13 @@
           <option value="parent">🔒 Private to Parent (PIN-protected)</option>
           <option value="student">💬 Direct to Student</option>
         </select>
+        <div id="noteQuickTemplates" class="flex flex-wrap gap-1.5">
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold hover:bg-emerald-100" data-msg="Well done! Great effort and neat notebook work today.">🌟 Well done!</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-[#eaf1fb] border border-[#d7e3f3] text-[#1455e8] text-[10px] font-bold hover:bg-[#dce8fa]" data-msg="Please revise today's chapter and practice the key questions in your notebook.">📖 Revise chapter</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold hover:bg-rose-100" data-msg="Your homework notebook was incomplete today. Please finish and show it tomorrow.">⚠️ Incomplete HW</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold hover:bg-amber-100" data-msg="You were absent today. Please catch up on class notes and today's homework.">📝 Absent catch-up</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold hover:bg-indigo-100" data-audience="parent" data-msg="Please review your child's recent homework and notebook progress at home.">🤝 Parent follow-up</button>
+        </div>
         <textarea id="noteText" rows="3" required placeholder="Write a note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
         <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Send Private Note</button>
       </form>
@@ -1155,11 +1175,43 @@
       }
     });
 
+    function duplicateHwToForm(id) {
+      const h = state.assignments.find((a) => String(a.id) === String(id));
+      if (!h) return;
+      if ($("hwSubject")) $("hwSubject").value = h.subject || "Mathematics";
+      if ($("hwTitle")) $("hwTitle").value = h.title || "";
+      if ($("hwTasks")) $("hwTasks").value = h.tasks_text || "";
+      if ($("hwDueDate")) {
+        const d = new Date(Date.now() + 86400000);
+        $("hwDueDate").value = toISTIsoDate(d.toISOString());
+      }
+      if (h.grade && typeof state.hwGrade !== "undefined") {
+        state.hwGrade = Number(h.grade);
+        if (typeof renderHwGradePills === "function") renderHwGradePills();
+      }
+      if (h.class_name) {
+        const matchDiv = String(h.class_name).trim().split(/\s+/).pop();
+        const chks = document.querySelectorAll(".hw-div-chk");
+        let matched = false;
+        chks.forEach((c) => {
+          const hit = c.value.toLowerCase() === matchDiv.toLowerCase();
+          c.checked = hit;
+          if (hit) matched = true;
+        });
+        if (matched && typeof updateHwDivBadge === "function") updateHwDivBadge();
+      }
+      const formEl = $("homeworkForm");
+      if (formEl) formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("📋 Copied into Publish form — adjust date or division and publish!");
+    }
+
     function renderHwHistory() {
       const tbody = $("hwHistoryBody");
-      const rows = state.assignments || [];
+      const q = String($("hwHistorySearch")?.value || "").trim().toLowerCase();
+      const rows = (state.assignments || []).filter((h) => !q
+        || `${h.class_name || ""} grade ${h.grade || ""} ${h.subject || ""} ${h.title || ""} ${formatDisplayDate(h.due_date)}`.toLowerCase().includes(q));
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-[#526583]">No assignments posted yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-[#526583]">${q ? "No assignments match your search." : "No assignments posted yet."}</td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map((h) => {
@@ -1177,15 +1229,18 @@
           </td>
           <td class="py-2 text-right whitespace-nowrap">
             <button type="button" data-id="${escapeHtml(h.id)}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] mr-1">📋 Roster</button>
+            <button type="button" data-id="${escapeHtml(h.id)}" title="Copy to form" class="copy-hw-btn px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px] mr-1">📋 Copy</button>
             <button type="button" data-id="${escapeHtml(h.id)}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] mr-1">✏️</button>
             <button type="button" data-id="${escapeHtml(h.id)}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">🗑️</button>
           </td>
         </tr>`;
       }).join("");
       tbody.querySelectorAll(".view-subs-btn").forEach((b) => b.addEventListener("click", () => openSubsModal(b.dataset.id)));
+      tbody.querySelectorAll(".copy-hw-btn").forEach((b) => b.addEventListener("click", () => duplicateHwToForm(b.dataset.id)));
       tbody.querySelectorAll(".edit-hw-btn").forEach((b) => b.addEventListener("click", () => openEditHw(b.dataset.id)));
       tbody.querySelectorAll(".delete-hw-btn").forEach((b) => b.addEventListener("click", () => openDeleteHw(b.dataset.id)));
     }
+    if ($("hwHistorySearch")) $("hwHistorySearch").addEventListener("input", () => renderHwHistory());
 
     $("refreshAllBtn").addEventListener("click", async () => {
       await loadLiveData();
@@ -1283,14 +1338,48 @@
     $("closeHwSubsModal").addEventListener("click", () => $("hwSubmissionsModal").classList.add("hidden"));
 
     // ==================== STUDENTS CONTROL (DIRECT INCOMPLETE NOTEBOOK FLAG) ====================
+    if (!state.studentFilterMode) state.studentFilterMode = "all";
+    function updateStudentFilterChips(baseList) {
+      const flaggedCnt = baseList.filter((s) => Boolean(s.blank_flagged)).length;
+      const lowXpCnt = baseList.filter((s) => Number(s.xp || 0) < 100).length;
+      const mode = state.studentFilterMode || "all";
+      const allBtn = $("scFilterAll");
+      const flgBtn = $("scFilterFlagged");
+      const lowBtn = $("scFilterLowXp");
+      if (allBtn) {
+        allBtn.textContent = `All (${baseList.length})`;
+        allBtn.className = mode === "all"
+          ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#1455e8] text-white border border-[#1455e8]"
+          : "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-[#10234b] border border-[#d7e3f3]";
+      }
+      if (flgBtn) {
+        flgBtn.textContent = `🚩 Flagged (${flaggedCnt})`;
+        flgBtn.className = mode === "flagged"
+          ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white border border-rose-600"
+          : "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-rose-700 border border-rose-200";
+      }
+      if (lowBtn) {
+        lowBtn.textContent = `⚡ Low XP <100 (${lowXpCnt})`;
+        lowBtn.className = mode === "lowxp"
+          ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500 text-white border border-amber-500"
+          : "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-amber-800 border border-amber-200";
+      }
+    }
+
     function renderStudents() {
       const g = $("scGradeSelect").value;
       const c = $("scClassSelect").value;
       const q = $("studentSearchInput").value.trim().toLowerCase();
-      const filtered = state.students.filter((s) =>
+      const baseList = state.students.filter((s) =>
         (!g || normalizeGrade(s.grade || s.class_name) === g) &&
         (!c || s.section === c || (s.class_name || "").includes(c) || normalizeClassKey(s.class_name).endsWith((DIV_TO_LETTER[c] || c).toLowerCase())) &&
         (!q || (s.full_name || "").toLowerCase().includes(q) || String(s.roll_number).includes(q))
+      );
+      updateStudentFilterChips(baseList);
+      const mode = state.studentFilterMode || "all";
+      const filtered = baseList.filter((s) =>
+        mode === "flagged" ? Boolean(s.blank_flagged)
+          : (mode === "lowxp" ? Number(s.xp || 0) < 100 : true)
       );
       $("studentsCountBadge").textContent = `${filtered.length} Student${filtered.length === 1 ? "" : "s"}`;
       const box = $("studentProfilesList");
@@ -1322,6 +1411,9 @@
     $("scGradeSelect").addEventListener("change", renderStudents);
     $("scClassSelect").addEventListener("change", renderStudents);
     $("studentSearchInput").addEventListener("input", renderStudents);
+    if ($("scFilterAll")) $("scFilterAll").addEventListener("click", () => { state.studentFilterMode = "all"; renderStudents(); });
+    if ($("scFilterFlagged")) $("scFilterFlagged").addEventListener("click", () => { state.studentFilterMode = "flagged"; renderStudents(); });
+    if ($("scFilterLowXp")) $("scFilterLowXp").addEventListener("click", () => { state.studentFilterMode = "lowxp"; renderStudents(); });
 
     async function openBlankModal(id) {
       const s = state.students.find((x) => String(x.id) === String(id));
@@ -1420,6 +1512,19 @@
       await renderSentNotes(s.id);
     }
     $("closeNoteModal").addEventListener("click", () => $("noteModal").classList.add("hidden"));
+    // Task 25: Quick-Reply Note Templates
+    document.querySelectorAll(".note-tpl-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const msg = btn.getAttribute("data-msg") || "";
+        const aud = btn.getAttribute("data-audience");
+        if (aud && $("noteAudience")) $("noteAudience").value = aud;
+        if ($("noteText")) {
+          $("noteText").value = msg;
+          $("noteText").focus();
+        }
+      });
+    });
+
 
     async function renderSentNotes(studentId) {
       const box = $("teacherSentNotesList");
@@ -1669,7 +1774,110 @@
         ? flags.map((s) => `<div class="flex justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><span>#${s.roll_number} ${escapeHtml(s.full_name)}</span><span class="font-bold">🚩 Flagged</span></div>`).join("")
         : `<p class="text-[#526583]">All notebooks clear!</p>`;
     }
-    $("printDigestBtn").addEventListener("click", () => window.print());
+    // Task 24: Standalone Teacher PWA Printable Class Homework & Attendance Digest
+    function openTeacherClassDigest() {
+      if (!state.profile?.is_verified_teacher) {
+        showToast("Verified teacher account required to print class digest.");
+        return;
+      }
+      const total = state.students.length;
+      const flags = state.students.filter((s) => s.blank_flagged);
+      const doneSubs = state.submissions.filter((x) => x.marked_done && !x.blank_copy_flagged).length;
+      const totalPossible = Math.max(1, total * Math.max(1, state.assignments.length));
+      const compRate = state.assignments.length ? Math.round((doneSubs / totalPossible) * 100) : 0;
+      const attEntries = Object.values(state.attendanceRecords || {});
+      const attPresent = attEntries.filter((v) => v === "present").length;
+      const attRateText = attEntries.length
+        ? `${Math.round((attPresent / attEntries.length) * 100)}% (${attPresent}/${attEntries.length})`
+        : "Not marked yet";
+      const timeStr = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date());
+      const generatedAt = `${formatDisplayDate(getISTDateOffset(0))} ${timeStr} IST`;
+      const esc = (v) => escapeHtml(String(v ?? ""));
+      const classLabel = state.activeGrade || state.profile?.homeroom_class || "All Classes";
+
+      const hwRows = (state.assignments || []).slice(0, 25).map((hw) => {
+        const hwDone = state.submissions.filter((s) => s.assignment_id === hw.id && s.marked_done && !s.blank_copy_flagged).length;
+        const hwFlag = state.submissions.filter((s) => s.assignment_id === hw.id && s.blank_copy_flagged).length;
+        const pct = total ? Math.round((hwDone / total) * 100) : 0;
+        return `<tr>
+          <td>${esc(hw.class_name || classLabel)}</td>
+          <td>${esc(hw.subject || "General")}</td>
+          <td>${esc(hw.title || "Assignment")}</td>
+          <td>${esc(formatDisplayDate(hw.due_date))}</td>
+          <td>${hwDone}/${total} (${pct}%)</td>
+          <td class="${hwFlag ? "warn" : "ok"}">${hwFlag ? `🚩 ${hwFlag}` : "0"}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6">No assignments posted yet.</td></tr>`;
+
+      const attentionList = [...state.students]
+        .filter((s) => s.blank_flagged || (s.xp || 0) < 100 || (s.streak_count || 0) === 0)
+        .sort((a, b) => Number(Boolean(b.blank_flagged)) - Number(Boolean(a.blank_flagged)) || (a.xp || 0) - (b.xp || 0))
+        .slice(0, 20);
+      const attentionRows = attentionList.map((s) => {
+        const reason = s.blank_flagged ? "🚩 Incomplete Notebook" : ((s.streak_count || 0) === 0 ? "0-day Streak" : "Low XP");
+        return `<tr>
+          <td>#${esc(s.roll_number || "—")}</td>
+          <td>${esc(s.full_name || "Student")}</td>
+          <td>${esc(s.class_name || classLabel)}</td>
+          <td class="${s.blank_flagged ? "warn" : ""}">${esc(reason)}</td>
+          <td>${esc(s.xp || 0)}</td>
+          <td>${esc(s.streak_count || 0)}d</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" class="ok">All notebooks clear!</td></tr>`;
+
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>Learnverse Teacher Digest — ${esc(classLabel)}</title>
+        <style>
+          body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#10234b;margin:24px;max-width:920px}
+          .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #13745b;padding-bottom:12px;margin-bottom:18px;gap:12px}
+          h1{font-size:20px;margin:0 0 4px} h2{font-size:13px;margin:18px 0 8px;color:#13745b;text-transform:uppercase;letter-spacing:.04em}
+          .meta{font-size:12px;color:#526583}
+          .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+          .kpi{border:1px solid #d7e3f3;border-radius:10px;padding:10px;background:#f8fbff}
+          .kpi .lbl{font-size:10px;text-transform:uppercase;color:#526583;font-weight:700}
+          .kpi .val{font-size:16px;font-weight:800;margin-top:3px}
+          table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+          th,td{border:1px solid #d7e3f3;padding:7px 9px;text-align:left}
+          th{background:#e6f6f1;font-weight:700}
+          .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#13745b;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+          .ok{color:#13745b;font-weight:700}.warn{color:#b91c1c;font-weight:700}
+          @media print{.no-print{display:none!important}body{margin:10px}}
+        </style></head><body>
+        <div class="top">
+          <div>
+            <h1>Learnverse Teacher — Class Homework &amp; Attendance Digest</h1>
+            <div class="meta"><strong>${esc(classLabel)}</strong> • Teacher: ${esc(state.profile?.full_name || "Teacher")} • School: ${esc(state.profile?.school_name || "Learnverse Academy")}</div>
+            <div class="meta">Generated: ${esc(generatedAt)}</div>
+          </div>
+          <button class="print-btn no-print" onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Students</div><div class="val">${total}</div></div>
+          <div class="kpi"><div class="lbl">HW Completion</div><div class="val">${compRate}%</div></div>
+          <div class="kpi"><div class="lbl">Attendance Rate</div><div class="val">${esc(attRateText)}</div></div>
+          <div class="kpi"><div class="lbl">Incomplete Flags</div><div class="val">${flags.length}</div></div>
+        </div>
+        <h2>Assignment Completion Summary</h2>
+        <table>
+          <thead><tr><th>Class</th><th>Subject</th><th>Title</th><th>Due Date</th><th>Completed</th><th>Incomplete Flags</th></tr></thead>
+          <tbody>${hwRows}</tbody>
+        </table>
+        <h2>Students Needing Attention</h2>
+        <table>
+          <thead><tr><th>Roll</th><th>Student Name</th><th>Class</th><th>Reason</th><th>XP</th><th>Streak</th></tr></thead>
+          <tbody>${attentionRows}</tbody>
+        </table>
+      </body></html>`;
+
+      const win = window.open("", "_blank");
+      if (!win) {
+        showToast("Popup blocked — please allow popups to print the Class Digest.");
+        return;
+      }
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    }
+    $("printDigestBtn").addEventListener("click", () => openTeacherClassDigest());
 
     // ==================== CHANGE PIN & COPY GUIDE ====================
     $("changePinSaveBtn").addEventListener("click", async () => {
@@ -1701,6 +1909,47 @@
         showScreen("login");
       }
     })();
+
+    // Offline / Reconnected Connectivity Banner
+    (function initOfflineBanner() {
+      const banner = $("lvOfflineBanner");
+      if (!banner) return;
+      let hideTimer = null;
+      function showOffline() {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        banner.className = "no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center";
+        banner.textContent = "📡 Offline — showing saved view. Changes sync once back online.";
+      }
+      function showBackOnline() {
+        banner.className = "no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center";
+        banner.textContent = "✅ Back online — syncing latest data.";
+        if (typeof loadLiveData === "function" && typeof state !== "undefined" && state.liveMode) {
+          Promise.resolve(loadLiveData()).then(() => {
+            if (typeof renderHwHistory === "function") renderHwHistory();
+            if (typeof renderStudents === "function") renderStudents();
+            if (typeof renderAttendance === "function") renderAttendance();
+            if (typeof renderAnalytics === "function") renderAnalytics();
+          }).catch(() => {});
+        }
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => banner.classList.add("hidden"), 3000);
+      }
+      window.addEventListener("offline", showOffline);
+      window.addEventListener("online", showBackOnline);
+      if (!navigator.onLine) showOffline();
+    })();
+
+      document.querySelectorAll(".pwd-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.pwdToggle);
+          if (!input) return;
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          btn.textContent = showing ? "Show" : "Hide";
+          btn.setAttribute("aria-pressed", String(!showing));
+          btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        });
+      });
   </script>
 </body>
 </html>

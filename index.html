@@ -308,6 +308,7 @@
   </style>
 </head>
 <body class="pb-24 md:pb-16">
+  <div id="lvOfflineBanner" role="status" aria-live="polite" class="hidden no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center transition-all"></div>
   <!-- Toast Banner (replaces alert/confirm) -->
   <div id="toastBanner" class="hidden fixed bottom-36 md:bottom-24 left-3 right-3 sm:left-auto sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm px-4 py-3 rounded-2xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b] shadow-xl"></div>
 
@@ -742,10 +743,19 @@
           <button id="studentRefreshFeedBtn" type="button" class="btn-3d px-3 py-1 rounded-xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-extrabold hover:bg-[#dfe9f8]">🔄 Refresh</button>
         </div>
       </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="studentHwSearch" type="search" placeholder="Search homework title or topic..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b]" />
+        <select id="studentHwSubjectFilter" class="px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold text-[#10234b]">
+          <option value="ALL">All Subjects</option>
+        </select>
+      </div>
       <div id="studentHomeworkList" class="space-y-4"></div>
 
       <div class="card-3d rounded-2xl p-4 space-y-2">
-        <h3 class="text-sm font-bold text-[#13745b]">💬 Teacher Notes for You</h3>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#13745b]">💬 Teacher Notes for You</h3>
+          <span id="studentUnreadNotesBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">0 New</span>
+        </div>
         <div id="studentNotesList" class="space-y-2 text-xs text-[#526583]"></div>
       </div>
     </div>
@@ -1229,7 +1239,10 @@
     <div id="ttab-analytics" class="hidden space-y-5 tab-animate">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wider text-[#526583]">Class &amp; Homework Analytics</h2>
-        <span id="teacherAnalyticsGradeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Grade 8</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="teacherAnalyticsGradeBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Grade 8</span>
+          <button id="teacherPrintDigestBtn" type="button" class="btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">🖨️ Print Class Digest</button>
+        </div>
       </div>
       <div id="teacherAnalyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
       <div class="card-3d rounded-3xl p-5 space-y-3">
@@ -1434,8 +1447,12 @@
         </div>
         <div>
           <label for="stuLoginPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
-          <input id="stuLoginPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
-            class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+          <div class="relative">
+            <input id="stuLoginPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+              class="w-full px-3 pr-16 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+            <button type="button" data-pwd-toggle="stuLoginPass" aria-label="Show password" aria-pressed="false"
+              class="pwd-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold border border-[#d7e3f3]">Show</button>
+          </div>
         </div>
         <p id="stuAuthError" class="text-xs text-rose-600 min-h-[1rem]"></p>
         <button id="stuSignInSubmitBtn" type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Sign In</button>
@@ -1462,8 +1479,12 @@
         </div>
         <div>
           <label for="tchLoginPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
-          <input id="tchLoginPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
-            class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+          <div class="relative">
+            <input id="tchLoginPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+              class="w-full px-3 pr-16 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+            <button type="button" data-pwd-toggle="tchLoginPass" aria-label="Show password" aria-pressed="false"
+              class="pwd-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold border border-[#d7e3f3]">Show</button>
+          </div>
         </div>
         <p id="tchAuthError" class="text-xs text-rose-600 min-h-[1rem]"></p>
         <button id="tchSignInSubmitBtn" type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Sign In</button>
@@ -1572,6 +1593,13 @@
           <option value="parent">🔒 Teacher-to-Parent (PIN-Locked)</option>
           <option value="student">💬 Teacher-to-Student</option>
         </select>
+        <div id="noteQuickTemplates" class="flex flex-wrap gap-1.5">
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold hover:bg-emerald-100" data-msg="Well done! Great effort and neat notebook work today.">🌟 Well done!</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-[#eaf1fb] border border-[#d7e3f3] text-[#1455e8] text-[10px] font-bold hover:bg-[#dce8fa]" data-msg="Please revise today's chapter and practice the key questions in your notebook.">📖 Revise chapter</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold hover:bg-rose-100" data-msg="Your homework notebook was incomplete today. Please finish and show it tomorrow.">⚠️ Incomplete HW</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold hover:bg-amber-100" data-msg="You were absent today. Please catch up on class notes and today's homework.">📝 Absent catch-up</button>
+          <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold hover:bg-indigo-100" data-audience="parent" data-msg="Please review your child's recent homework and notebook progress at home.">🤝 Parent follow-up</button>
+        </div>
         <textarea id="noteText" rows="3" required placeholder="Write note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></textarea>
         <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Send Note</button>
       </form>
@@ -2033,9 +2061,20 @@
       const doneCount = state.assignments.filter((a) => a.done).length;
       const todayIso = getISTDateOffset(0);
       const tomorrowIso = getISTDateOffset(1);
+      const subjSel = $("studentHwSubjectFilter");
+      const allPending = state.assignments.filter((a) => !a.done);
+      if (subjSel) {
+        const prevVal = subjSel.value || "ALL";
+        const subjects = Array.from(new Set(allPending.map((a) => String(a.subject || "").trim()).filter(Boolean))).sort();
+        subjSel.innerHTML = `<option value="ALL">All Subjects</option>` + subjects.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        subjSel.value = subjects.includes(prevVal) ? prevVal : "ALL";
+      }
+      const qTerm = String($("studentHwSearch")?.value || "").trim().toLowerCase();
+      const qSubj = subjSel?.value || "ALL";
       // Show incomplete-flagged homework first, then sort soonest due date first
-      const pending = state.assignments
-        .filter((a) => !a.done)
+      const pending = allPending
+        .filter((a) => (qSubj === "ALL" || String(a.subject || "").trim() === qSubj)
+          && (!qTerm || `${a.subject || ""} ${a.title || ""} ${a.tasks_text || ""}`.toLowerCase().includes(qTerm)))
         .slice()
         .sort((a, b) => {
           if (Boolean(a.incomplete_notebook) !== Boolean(b.incomplete_notebook)) {
@@ -2056,8 +2095,18 @@
         list.innerHTML = `<div class="card-3d rounded-2xl p-4 text-xs text-[#526583]">No homework posted yet for ${escapeHtml(formatClassDisplay(state.profile?.class_name || "your class"))}.</div>`;
         return;
       }
-      if (!pending.length) {
+      if (!allPending.length) {
         list.innerHTML = `<div class="card-3d rounded-2xl p-6 text-center space-y-1.5"><div class="text-2xl">🎉</div><p class="text-sm font-bold text-[#10234b]">Congratulations! You did today's tasks.</p><p class="text-xs text-[#526583]">All posted homework for your class is completed.</p></div>`;
+        return;
+      }
+      if (!pending.length) {
+        list.innerHTML = `<div class="card-3d rounded-2xl p-4 flex items-center justify-between gap-2 text-xs text-[#526583]"><span>No pending homework matches your search or subject filter.</span><button id="clearHwFilterBtn" type="button" class="shrink-0 px-3 py-1 rounded-xl bg-[#eaf1fb] text-[#1455e8] font-bold border border-[#d7e3f3]">Reset</button></div>`;
+        const clrBtn = $("clearHwFilterBtn");
+        if (clrBtn) clrBtn.addEventListener("click", () => {
+          if ($("studentHwSearch")) $("studentHwSearch").value = "";
+          if ($("studentHwSubjectFilter")) $("studentHwSubjectFilter").value = "ALL";
+          renderStudentHomework();
+        });
         return;
       }
 
@@ -2245,6 +2294,16 @@
       $("congratsModal").classList.remove("hidden");
     }
 
+    function safeHttpUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      try {
+        const u = new URL(s, window.location.href);
+        if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+      } catch (_) {}
+      return "";
+    }
+
     function renderStudyHub() {
       const f = $("subjectFilter").value;
       const box = $("studyHubList");
@@ -2252,14 +2311,18 @@
       state.studyResources.filter((r) => f === "ALL" || r.subject === f).forEach((res) => {
         const el = document.createElement("div");
         el.className = "card-3d rounded-2xl p-4 flex items-center justify-between gap-3";
+        const noteHref = safeHttpUrl(res.note_url);
+        const ytHref = safeHttpUrl(res.youtube_url);
+        const noteLink = noteHref ? `<a href="${escapeHtml(noteHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#10234b] text-xs font-semibold border border-[#d7e3f3]">📄 Notes</a>` : "";
+        const ytLink = ytHref ? `<a href="${escapeHtml(ytHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 text-xs font-semibold border border-rose-400/30">▶ Video</a>` : "";
         el.innerHTML = `
           <div>
-            <span class="text-[11px] font-bold text-[#1455e8]">${res.subject} • ${res.chapter}</span>
-            <h3 class="text-sm font-bold mt-0.5">${res.note_title}</h3>
+            <span class="text-[11px] font-bold text-[#1455e8]">${escapeHtml(res.subject || "")} • ${escapeHtml(res.chapter || "")}</span>
+            <h3 class="text-sm font-bold mt-0.5">${escapeHtml(res.note_title || "")}</h3>
           </div>
           <div class="flex gap-2">
-            <a href="${res.note_url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#10234b] text-xs font-semibold border border-[#d7e3f3]">📄 Notes</a>
-            <a href="${res.youtube_url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 text-xs font-semibold border border-rose-400/30">▶ Video</a>
+            ${noteLink}
+            ${ytLink}
           </div>
         `;
         box.appendChild(el);
@@ -2299,15 +2362,20 @@
         : `<p class="text-[#526583]">No homework history yet. Complete an assignment to see it here.</p>`;
 
       $("historyNotesList").innerHTML = state.studentNotes.length
-        ? state.studentNotes.map((n) => `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]">${escapeHtml(n.note_text)}</div>`).join("")
+        ? state.studentNotes.map((n) => {
+            const statusPill = n.student_acknowledged_at
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200 whitespace-nowrap">✓ Seen ${escapeHtml(formatDisplayDate(n.student_acknowledged_at))}</span>`
+              : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">Unread</span>`;
+            return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-start justify-between gap-2 text-[#10234b]"><span>${escapeHtml(n.note_text)}</span>${statusPill}</div>`;
+          }).join("")
         : `<p class="text-[#526583]">No student notes yet.</p>`;
 
       if (state.parentHistoryPayload) {
         const att = (state.parentHistoryPayload.attendance || [])
-          .map((a) => `<span class="px-2.5 py-1 rounded-lg bg-[#f8fbff] border border-[#d7e3f3]">${a.attendance_date}: <strong>${a.status}</strong></span>`)
+          .map((a) => `<span class="px-2.5 py-1 rounded-lg bg-[#f8fbff] border border-[#d7e3f3]">${escapeHtml(formatDisplayDate(a.attendance_date))}: <strong>${escapeHtml(a.status || "")}</strong></span>`)
           .join("");
         const flags = (state.parentHistoryPayload.blank_flags || [])
-          .map((f) => `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">${f.assignment?.title || "Incomplete Notebook Flag"}</div>`)
+          .map((f) => `<div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">${escapeHtml(f.assignment?.title || "Incomplete Notebook Flag")}</div>`)
           .join("");
         $("historyParentSection").innerHTML = `${flags || "<p>No incomplete notebook flags.</p>"}<div class="flex flex-wrap gap-2 pt-1">${att || "<span>No attendance records yet.</span>"}</div>`;
       } else {
@@ -2341,6 +2409,12 @@
     }
 
     function renderStudentNotes() {
+      const unreadCount = state.studentNotes.filter((n) => n.id && !n.student_acknowledged_at).length;
+      const badge = $("studentUnreadNotesBadge");
+      if (badge) {
+        badge.textContent = `${unreadCount} New`;
+        badge.classList.toggle("hidden", unreadCount === 0);
+      }
       $("studentNotesList").innerHTML = state.studentNotes.length
         ? state.studentNotes.map((n) => {
             const ackHtml = n.student_acknowledged_at
@@ -3678,6 +3752,8 @@
         });
       });
       $("historyUnlockParentBtn").addEventListener("click", () => switchStudentTab("parent"));
+      if ($("studentHwSearch")) $("studentHwSearch").addEventListener("input", () => renderStudentHomework());
+      if ($("studentHwSubjectFilter")) $("studentHwSubjectFilter").addEventListener("change", () => renderStudentHomework());
       $("subjectFilter").addEventListener("change", renderStudyHub);
 
       // Parent PIN Setup & Unlock
@@ -4521,6 +4597,19 @@
       syncTeacherQuickPinUI();
 
       $("closeNoteModal").addEventListener("click", () => $("noteModal").classList.add("hidden"));
+    // Task 25: Quick-Reply Note Templates
+    document.querySelectorAll(".note-tpl-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const msg = btn.getAttribute("data-msg") || "";
+        const aud = btn.getAttribute("data-audience");
+        if (aud && $("noteAudience")) $("noteAudience").value = aud;
+        if ($("noteText")) {
+          $("noteText").value = msg;
+          $("noteText").focus();
+        }
+      });
+    });
+
       $("closeBlankCopyModal")?.addEventListener("click", () => $("blankCopyModal").classList.add("hidden"));
       $("confirmBlankFlagBtn")?.addEventListener("click", () => applyBlankFlag(true));
       $("undoBlankFlagBtn")?.addEventListener("click", () => applyBlankFlag(false));
@@ -5600,7 +5689,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             kpiCardHtml("Class Students", `${tSnap.students.length}`, tSnap.activeGrade),
             kpiCardHtml("Latest HW Rate", `${latestRate}%`, `${tSnap.doneStudents.length}/${tSnap.students.length} submitted`, "text-[#13745b]"),
             kpiCardHtml("Avg MCQ Score", avgMcq, mcqMax ? `${mcqSum}/${mcqMax} total pts` : "Awaiting submissions", "text-[#46358d]"),
-            kpiCardHtml("Day Attendance", attRate, `${tSnap.presentCount} P / ${tSnap.absentCount} A (${tSnap.dayIso})`, "text-amber-600")
+            kpiCardHtml("Day Attendance", attRate, `${tSnap.presentCount} P / ${tSnap.absentCount} A (${formatDisplayDate(tSnap.dayIso)})`, "text-amber-600")
           ].join("");
         }
 
@@ -5612,7 +5701,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
                 return `
                   <div class="space-y-1">
                     <div class="flex justify-between font-bold text-[#10234b]">
-                      <span>[${hw.subject}] ${hw.title}</span>
+                      <span>[${escapeHtml(hw.subject)}] ${escapeHtml(hw.title)}</span>
                       <span class="text-[#1455e8]">${hwSubs.length}/${tSnap.students.length} (${pct}%)</span>
                     </div>
                     <div class="w-full h-2.5 rounded-full bg-[#eaf1fb] border border-[#d7e3f3] overflow-hidden">
@@ -5629,7 +5718,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           $("teacherAnalyticsTop").innerHTML = top.length
             ? top.map((s, idx) => `
                 <div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex items-center justify-between">
-                  <span class="font-bold text-[#10234b]">#${idx + 1} ${s.full_name} <span class="text-[#526583]">(Roll #${s.roll_number})</span></span>
+                  <span class="font-bold text-[#10234b]">#${idx + 1} ${escapeHtml(s.full_name)} <span class="text-[#526583]">(Roll #${escapeHtml(s.roll_number)})</span></span>
                   <span class="font-bold text-[#13745b]">⚡ ${s.xp || 0} XP • 🔥 ${s.streak_count || 0}d</span>
                 </div>
               `).join("")
@@ -5673,6 +5762,123 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
     });
   
+    // Task 23: Teacher Printable Class Homework & Attendance Digest
+    async function openTeacherClassDigest() {
+      if (state.liveMode && !state.teacher?.is_verified_teacher) {
+        showToast("Verified teacher account required to print class digest.");
+        return;
+      }
+      await fetchTeacherSubmissions();
+      const tSnap = getTeacherSnapshot();
+      const subs = state.teacherSubmissions || [];
+      const totalStudents = tSnap.students.length;
+      const flaggedStudents = tSnap.students.filter((s) => s.blank_flagged);
+      const attTotal = tSnap.presentCount + tSnap.absentCount;
+      const attRateText = attTotal ? `${Math.round((tSnap.presentCount / attTotal) * 100)}% (${tSnap.presentCount} P / ${tSnap.absentCount} A)` : "Not marked today";
+      const latestRate = totalStudents && tSnap.latestHw
+        ? `${Math.round((tSnap.doneStudents.length / totalStudents) * 100)}% (${tSnap.doneStudents.length}/${totalStudents})`
+        : "—";
+
+      let mcqSum = 0;
+      let mcqMax = 0;
+      subs.forEach((sub) => {
+        const hw = state.assignments.find((a) => a.id === sub.assignment_id);
+        const qLen = (hw?.mcq_questions || []).length;
+        if (typeof sub.mcq_score === "number" && qLen > 0) {
+          mcqSum += sub.mcq_score;
+          mcqMax += qLen;
+        }
+      });
+      const avgMcqText = mcqMax ? `${Math.round((mcqSum / mcqMax) * 100)}% (${mcqSum}/${mcqMax})` : "—";
+      const timeStr = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date());
+      const generatedAt = `${formatDisplayDate(getISTDateOffset(0))} ${timeStr} IST`;
+      const esc = (v) => escapeHtml(String(v ?? ""));
+
+      const hwRows = (state.assignments || []).slice(0, 20).map((hw) => {
+        const hwDone = subs.filter((s) => s.assignment_id === hw.id && s.marked_done && !s.blank_copy_flagged).length;
+        const hwFlag = subs.filter((s) => s.assignment_id === hw.id && s.blank_copy_flagged).length;
+        const pct = totalStudents ? Math.round((hwDone / totalStudents) * 100) : 0;
+        return `<tr>
+          <td>${esc(hw.class_name || tSnap.activeGrade)}</td>
+          <td>${esc(hw.subject || "General")}</td>
+          <td>${esc(hw.title || "Assignment")}</td>
+          <td>${esc(formatDisplayDate(hw.due_date))}</td>
+          <td>${hwDone}/${totalStudents} (${pct}%)</td>
+          <td class="${hwFlag ? "warn" : "ok"}">${hwFlag ? `🚩 ${hwFlag}` : "0"}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6">No assignments posted yet for ${esc(tSnap.activeGrade)}.</td></tr>`;
+
+      const attentionList = [...tSnap.students]
+        .filter((s) => s.blank_flagged || (s.xp || 0) < 100 || (s.streak_count || 0) === 0)
+        .sort((a, b) => Number(Boolean(b.blank_flagged)) - Number(Boolean(a.blank_flagged)) || (a.xp || 0) - (b.xp || 0))
+        .slice(0, 15);
+      const attentionRows = attentionList.map((s) => {
+        const flagTxt = s.blank_flagged ? "🚩 Incomplete Notebook" : ((s.streak_count || 0) === 0 ? "0-day Streak" : "Low XP");
+        return `<tr>
+          <td>#${esc(s.roll_number || "—")}</td>
+          <td>${esc(s.full_name || "Student")}</td>
+          <td>${esc(s.class_name || tSnap.activeGrade)}</td>
+          <td class="${s.blank_flagged ? "warn" : ""}">${esc(flagTxt)}</td>
+          <td>${esc(s.xp || 0)}</td>
+          <td>${esc(s.streak_count || 0)}d</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" class="ok">No students flagged or needing urgent attention.</td></tr>`;
+
+      const digestHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8" /><title>Learnverse Class Digest — ${esc(tSnap.activeGrade)}</title>
+        <style>
+          body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#10234b;margin:24px;max-width:920px}
+          .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1455e8;padding-bottom:12px;margin-bottom:18px;gap:12px}
+          h1{font-size:20px;margin:0 0 4px} h2{font-size:13px;margin:18px 0 8px;color:#1455e8;text-transform:uppercase;letter-spacing:.04em}
+          .meta{font-size:12px;color:#526583}
+          .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+          .kpi{border:1px solid #d7e3f3;border-radius:10px;padding:10px;background:#f8fbff}
+          .kpi .lbl{font-size:10px;text-transform:uppercase;color:#526583;font-weight:700}
+          .kpi .val{font-size:16px;font-weight:800;margin-top:3px}
+          table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+          th,td{border:1px solid #d7e3f3;padding:7px 9px;text-align:left}
+          th{background:#eaf1fb;font-weight:700}
+          .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#1455e8;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+          .ok{color:#13745b;font-weight:700}.warn{color:#b91c1c;font-weight:700}
+          @media print{.no-print{display:none!important}body{margin:10px}}
+        </style></head><body>
+        <div class="top">
+          <div>
+            <h1>Learnverse Class Homework &amp; Attendance Digest</h1>
+            <div class="meta"><strong>${esc(tSnap.activeGrade)}</strong> • Teacher: ${esc(tSnap.teacherName || "Teacher")} • School: ${esc(state.teacher?.school_name || "Learnverse Academy")}</div>
+            <div class="meta">Attendance Date: ${esc(formatDisplayDate(tSnap.dayIso))} • Generated: ${esc(generatedAt)}</div>
+          </div>
+          <button class="print-btn no-print" onclick="window.print()">Print / Save PDF</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Students</div><div class="val">${totalStudents}</div></div>
+          <div class="kpi"><div class="lbl">Latest HW Rate</div><div class="val">${esc(latestRate)}</div></div>
+          <div class="kpi"><div class="lbl">Avg MCQ Score</div><div class="val">${esc(avgMcqText)}</div></div>
+          <div class="kpi"><div class="lbl">Attendance</div><div class="val">${esc(attRateText)}</div></div>
+        </div>
+        <p class="meta">Active Incomplete Notebook Flags: <span class="${flaggedStudents.length ? "warn" : "ok"}">${flaggedStudents.length}</span></p>
+        <h2>Assignment Completion Summary</h2>
+        <table>
+          <thead><tr><th>Class</th><th>Subject</th><th>Title</th><th>Due Date</th><th>Completed</th><th>Incomplete Flags</th></tr></thead>
+          <tbody>${hwRows}</tbody>
+        </table>
+        <h2>Students Needing Attention</h2>
+        <table>
+          <thead><tr><th>Roll</th><th>Student Name</th><th>Class</th><th>Reason</th><th>XP</th><th>Streak</th></tr></thead>
+          <tbody>${attentionRows}</tbody>
+        </table>
+      </body></html>`;
+
+      const win = window.open("", "_blank");
+      if (!win) {
+        showToast("Popup blocked — please allow popups to print the Class Digest.");
+        return;
+      }
+      win.document.open();
+      win.document.write(digestHtml);
+      win.document.close();
+    }
+    $("teacherPrintDigestBtn")?.addEventListener("click", () => { openTeacherClassDigest(); });
+
     // ==================== SYNCHRONIZED IST DATE & DUOLINGO-STYLE STREAK TAB ====================
     const dateStreakState = {
       selectedDate: getISTDateOffset(0),
@@ -6017,5 +6223,45 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       <p id="streakCelebrateSub" class="text-xs font-semibold text-[#526583]">You kept the fire alive! Tap anywhere to continue.</p>
     </div>
   </div>
+
+  <script>
+    (function initOfflineBanner() {
+      const banner = document.getElementById("lvOfflineBanner");
+      if (!banner) return;
+      let hideTimer = null;
+      function showOffline() {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        banner.className = "no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center";
+        banner.textContent = "📡 Offline — showing saved view. Changes sync once back online.";
+      }
+      function showBackOnline() {
+        banner.className = "no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center";
+        banner.textContent = "✅ Back online — syncing latest updates.";
+        if (typeof loadStudentLiveFeed === "function" && typeof state !== "undefined" && state.liveMode && state.profile?.role === "student") {
+          try { loadStudentLiveFeed(); } catch (_) {}
+        }
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => banner.classList.add("hidden"), 3000);
+      }
+      window.addEventListener("offline", showOffline);
+      window.addEventListener("online", showBackOnline);
+      if (!navigator.onLine) showOffline();
+    })();
+  </script>
+  <script>
+    (function initPwdToggles() {
+      document.querySelectorAll(".pwd-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.pwdToggle);
+          if (!input) return;
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          btn.textContent = showing ? "Show" : "Hide";
+          btn.setAttribute("aria-pressed", String(!showing));
+          btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
