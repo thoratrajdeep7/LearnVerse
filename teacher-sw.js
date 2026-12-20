@@ -1,4 +1,4 @@
-const CACHE_NAME = "learnverse-teacher-v2";
+const CACHE_NAME = "learnverse-teacher-v3";
 const ASSETS = ["./teacher.html", "./teacher-manifest.json", "./logo.png"];
 
 self.addEventListener("install", (event) => {

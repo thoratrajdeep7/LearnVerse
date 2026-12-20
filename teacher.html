@@ -478,6 +478,21 @@
               <h2 class="font-display text-lg font-extrabold text-[#10234b]">Class Analytics &amp; Digest</h2>
               <button id="printDigestBtn" type="button" class="no-print btn-3d px-4 py-2 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">🖨 Print Class Digest</button>
             </div>
+            <div class="no-print grid grid-cols-2 gap-2">
+              <select id="statsGradeFilter" aria-label="Filter stats by grade" class="px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold text-[#10234b]">
+                <option value="">All Grades (7–9)</option>
+                <option value="Grade 7">Grade 7</option>
+                <option value="Grade 8">Grade 8</option>
+                <option value="Grade 9">Grade 9</option>
+              </select>
+              <select id="statsDivFilter" aria-label="Filter stats by division" class="px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold text-[#10234b]">
+                <option value="">All Divisions</option>
+                <option value="Lilac">Lilac (A)</option>
+                <option value="Pansy">Pansy (B)</option>
+                <option value="Tulip">Tulip (C)</option>
+                <option value="Zinnia">Zinnia (D)</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="card-3d rounded-2xl p-4"><p class="text-[10px] font-bold uppercase text-[#526583]">Students</p><p id="kpiTotalStudents" class="font-display text-2xl font-extrabold text-[#10234b] mt-1">0</p></div>
               <div class="card-3d rounded-2xl p-4"><p class="text-[10px] font-bold uppercase text-[#526583]">Completion</p><p id="kpiCompletionRate" class="font-display text-2xl font-extrabold text-[#13745b] mt-1">0%</p></div>
@@ -493,6 +508,18 @@
                 <h3 class="text-sm font-extrabold text-rose-700">🚩 Needs Attention (Incomplete Notebook)</h3>
                 <div id="analyticsAttentionList" class="space-y-1.5 text-xs"></div>
               </div>
+            </div>
+            <div class="card-3d rounded-3xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#13745b]">Homework Tracker</p>
+                  <h3 class="text-sm font-extrabold text-[#10234b]">Who Completed Which Homework</h3>
+                </div>
+                <select id="statsHwFilter" aria-label="Filter by homework assignment" class="no-print max-w-full sm:max-w-[240px] px-3 py-1.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold text-[#10234b]">
+                  <option value="">Latest Assignments</option>
+                </select>
+              </div>
+              <div id="statsHwTrackerList" class="space-y-3 text-xs"></div>
             </div>
           </section>
 
@@ -1971,22 +1998,127 @@
     });
 
     // ==================== ANALYTICS & PRINT DIGEST ====================
+    function matchesStatsFilter(itemGradeOrClass, gradeVal, divVal) {
+      const gOk = !gradeVal || normalizeGrade(itemGradeOrClass) === gradeVal;
+      if (!gOk) return false;
+      if (!divVal) return true;
+      const letter = (DIV_TO_LETTER[divVal] || divVal).toLowerCase();
+      const raw = String(itemGradeOrClass || "").toLowerCase();
+      const norm = normalizeClassKey(itemGradeOrClass);
+      return raw.includes(divVal.toLowerCase()) || norm.endsWith(letter);
+    }
+
     function renderAnalytics() {
-      const total = state.students.length;
-      const flags = state.students.filter((s) => s.blank_flagged);
-      const doneSubs = state.submissions.filter((x) => x.marked_done && !x.blank_copy_flagged).length;
-      const totalPossible = Math.max(1, total * Math.max(1, state.assignments.length));
-      const attEntries = Object.values(state.attendanceRecords);
-      const attPresent = attEntries.filter((v) => v === "present").length;
-      $("kpiTotalStudents").textContent = String(total);
-      $("kpiCompletionRate").textContent = `${state.assignments.length ? Math.round((doneSubs / totalPossible) * 100) : 0}%`;
-      $("kpiAttendanceRate").textContent = `${attEntries.length ? Math.round((attPresent / attEntries.length) * 100) : 0}%`;
+      const gradeVal = $("statsGradeFilter") ? $("statsGradeFilter").value : "";
+      const divVal = $("statsDivFilter") ? $("statsDivFilter").value : "";
+      const allUniqueStudents = dedupeStudents(state.students);
+      const students = allUniqueStudents.filter((s) => matchesStatsFilter(s.class_name || s.grade, gradeVal, divVal));
+      const studentIdSet = new Set(students.map((s) => String(s.id)));
+
+      const matchingHws = state.assignments.filter((hw) => {
+        const gOk = !gradeVal || normalizeGrade(hw.class_name || hw.grade) === gradeVal;
+        if (!gOk) return false;
+        if (!divVal) return true;
+        return matchesStatsFilter(hw.class_name || hw.grade, gradeVal, divVal);
+      });
+
+      let doneSubs = 0;
+      let totalPossible = 0;
+      matchingHws.forEach((hw) => {
+        const hk = normalizeClassKey(hw.class_name);
+        const roster = students.filter((s) => !hk || normalizeClassKey(s.class_name) === hk);
+        totalPossible += roster.length;
+        const rSet = new Set(roster.map((s) => String(s.id)));
+        state.submissions.forEach((x) => {
+          if (String(x.assignment_id) === String(hw.id) && rSet.has(String(x.student_id)) && x.marked_done && !x.blank_copy_flagged) {
+            doneSubs++;
+          }
+        });
+      });
+
+      const flags = students.filter((s) => s.blank_flagged);
+      const attVals = Object.entries(state.attendanceRecords)
+        .filter(([k]) => studentIdSet.has(String(k.split("__")[0])))
+        .map(([, v]) => v);
+      const attPresent = attVals.filter((v) => v === "present").length;
+
+      $("kpiTotalStudents").textContent = String(students.length);
+      $("kpiCompletionRate").textContent = `${totalPossible ? Math.round((doneSubs / totalPossible) * 100) : 0}%`;
+      $("kpiAttendanceRate").textContent = `${attVals.length ? Math.round((attPresent / attVals.length) * 100) : 0}%`;
       $("kpiFlagsCount").textContent = String(flags.length);
-      const top = [...state.students].sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 5);
-      $("analyticsLeaderboard").innerHTML = top.map((s, i) => `<div class="flex justify-between p-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]"><span><strong>${i + 1}.</strong> ${escapeHtml(s.full_name)}</span><span class="font-bold text-[#1455e8]">⚡ ${s.xp || 0} XP</span></div>`).join("");
+
+      const top = [...students].sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 5);
+      $("analyticsLeaderboard").innerHTML = top.length
+        ? top.map((s, i) => `<div class="flex justify-between p-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]"><span><strong>${i + 1}.</strong> ${escapeHtml(s.full_name)} <span class="text-[#526583] text-[10px]">${escapeHtml(s.class_name || "")}</span></span><span class="font-bold text-[#1455e8]">⚡ ${s.xp || 0} XP</span></div>`).join("")
+        : `<p class="text-[#526583]">No students match this filter.</p>`;
+
       $("analyticsAttentionList").innerHTML = flags.length
-        ? flags.map((s) => `<div class="flex justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><span>#${s.roll_number} ${escapeHtml(s.full_name)}</span><span class="font-bold">🚩 Flagged</span></div>`).join("")
+        ? flags.map((s) => `<div class="flex justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><span>#${escapeHtml(String(s.roll_number || ""))} ${escapeHtml(s.full_name)}</span><span class="font-bold">🚩 Flagged</span></div>`).join("")
         : `<p class="text-[#526583]">All notebooks clear!</p>`;
+
+      // Populate #statsHwFilter while preserving current selection
+      const hwSel = $("statsHwFilter");
+      const trackerEl = $("statsHwTrackerList");
+      if (hwSel && trackerEl) {
+        const prevHw = hwSel.value;
+        hwSel.innerHTML = `<option value="">Latest Assignments (${Math.min(matchingHws.length, 6)})</option>` +
+          matchingHws.map((h) => `<option value="${escapeHtml(String(h.id))}">${escapeHtml(h.title || "Homework")} • ${escapeHtml(h.class_name || "")}</option>`).join("");
+        if (prevHw && matchingHws.some((h) => String(h.id) === prevHw)) {
+          hwSel.value = prevHw;
+        }
+        const selectedHwId = hwSel.value;
+        const displayHws = selectedHwId
+          ? matchingHws.filter((h) => String(h.id) === selectedHwId)
+          : matchingHws.slice(0, 6);
+
+        if (!displayHws.length) {
+          trackerEl.innerHTML = `<p class="text-[#526583] py-2">No homework posted for this grade/division yet.</p>`;
+        } else {
+          trackerEl.innerHTML = displayHws.map((hw) => {
+            const hk = normalizeClassKey(hw.class_name);
+            const roster = students
+              .filter((s) => !hk || normalizeClassKey(s.class_name) === hk)
+              .sort((a, b) => Number(a.roll_number || 999) - Number(b.roll_number || 999));
+            const subMap = new Map(state.submissions.filter((x) => String(x.assignment_id) === String(hw.id)).map((x) => [String(x.student_id), x]));
+            let dCnt = 0, pCnt = 0, fCnt = 0;
+            const rowsHtml = roster.map((s) => {
+              const sub = subMap.get(String(s.id));
+              const isF = Boolean(sub?.blank_copy_flagged);
+              const isD = Boolean(sub?.marked_done && !isF);
+              if (isF) fCnt++; else if (isD) dCnt++; else pCnt++;
+              const pill = isF
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold whitespace-nowrap">🚩 Incomplete</span>`
+                : isD
+                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200 font-bold whitespace-nowrap">✓ Done</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3] font-bold whitespace-nowrap">Pending</span>`;
+              return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#eaf1fb] last:border-b-0">
+                <span class="font-semibold text-[#10234b] truncate">#${escapeHtml(String(s.roll_number || ""))} ${escapeHtml(s.full_name)}</span>
+                ${pill}
+              </div>`;
+            }).join("");
+            const safeHwId = escapeHtml(String(hw.id));
+            return `<div class="rounded-2xl border border-[#d7e3f3] bg-[#f8fbff] p-3 space-y-2">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-extrabold text-[#10234b] truncate">${escapeHtml(hw.title || "Homework")}</p>
+                  <p class="text-[11px] text-[#526583]">${escapeHtml(hw.class_name || "")} • ${escapeHtml(hw.subject || "")} • Due ${formatDisplayDate(hw.due_date)}</p>
+                </div>
+                <button type="button" data-stats-hw="${safeHwId}" class="no-print shrink-0 px-2.5 py-1 rounded-xl bg-white border border-[#d7e3f3] text-[10px] font-extrabold text-[#1455e8] hover:bg-[#eaf1fb]">Manage</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px] font-extrabold">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#13745b] border border-emerald-200">${dCnt} Done</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3]">${pCnt} Pending</span>
+                <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">${fCnt} Flagged</span>
+              </div>
+              <div class="max-h-48 overflow-y-auto pr-1">${rowsHtml || `<p class="text-[#526583] text-[11px]">No students in this division.</p>`}</div>
+            </div>`;
+          }).join("");
+
+          trackerEl.querySelectorAll("button[data-stats-hw]").forEach((btn) => {
+            btn.addEventListener("click", () => openSubsModal(btn.dataset.statsHw));
+          });
+        }
+      }
     }
     // Task 24: Standalone Teacher PWA Printable Class Homework & Attendance Digest
     function openTeacherClassDigest() {
@@ -2211,6 +2343,13 @@
     } else {
       initDdMmYyyyDateInputs();
     }
+
+  
+
+    ["statsGradeFilter", "statsDivFilter", "statsHwFilter"].forEach((id) => {
+      const node = $(id);
+      if (node) node.addEventListener("change", () => renderAnalytics());
+    });
 
   </script>
 </body>
