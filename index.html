@@ -389,7 +389,86 @@
       border-color: #bfd4f8;
     }
 
-  </style>
+  
+/* === Learnverse Settings: Border Theme Swatches & Toggle Bars === */
+.lv-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.lv-switch[aria-checked="true"], .lv-switch[aria-pressed="true"] {
+  background: var(--lv-theme-accent, #1455e8);
+}
+.lv-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.24);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lv-switch[aria-checked="true"] .lv-switch-thumb,
+.lv-switch[aria-pressed="true"] .lv-switch-thumb {
+  transform: translateX(20px);
+}
+.lv-swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1.5px solid #d7e3f3;
+  background: #f8fbff;
+  font-size: 12px;
+  font-weight: 700;
+  color: #10234b;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.lv-swatch-btn:active { transform: scale(0.97); }
+.lv-swatch-btn.active {
+  border-color: var(--lv-theme-accent, #1455e8) !important;
+  box-shadow: 0 0 0 3px var(--lv-theme-soft, rgba(20, 85, 232, 0.18));
+  background: #ffffff;
+}
+body.theme-neon-black .lv-swatch-btn {
+  background: #0d1526 !important;
+  color: #e6efff !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+body.theme-neon-black .lv-swatch-btn.active {
+  background: #142038 !important;
+}
+body.lv-has-border-theme .card-3d,
+body.lv-has-border-theme .lv-themed-card {
+  border-color: var(--lv-theme-border) !important;
+  border-width: 1.5px !important;
+  box-shadow: 0 10px 24px -12px var(--lv-theme-shadow), 0 3px 0 var(--lv-theme-edge) !important;
+}
+body.lv-has-border-theme.theme-neon-black .card-3d,
+body.lv-has-border-theme.theme-neon-black .lv-themed-card {
+  border-color: var(--lv-theme-accent) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--lv-theme-border) !important;
+}
+body.lv-has-border-theme .bottom-dock,
+body.lv-has-border-theme header {
+  border-color: var(--lv-theme-border) !important;
+}
+body.lv-compact-mode .card-3d { padding: 12px !important; }
+body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+</style>
 </head>
 <body class="pb-24 md:pb-16">
   <div id="lvOfflineBanner" role="status" aria-live="polite" class="hidden no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center transition-all"></div>
@@ -728,7 +807,7 @@
             <span>What if a teacher and student share the same browser?</span>
             <svg class="w-4 h-4 text-[#526583] transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
-          <p class="mt-2 text-xs text-[#526583] leading-relaxed">In the Student Settings tab, click "Sign in with teacher" to switch to the Teacher-only portal. Teachers can return anytime from Teacher Settings.</p>
+          <p class="mt-2 text-xs text-[#526583] leading-relaxed">Use the dedicated Teacher app (teacher.html) for faculty access and the Student app (index.html) for students and parents. Each app stays installed separately on mobile with its own sign-in.</p>
         </details>
         <details class="p-5 group">
           <summary class="flex items-center justify-between cursor-pointer text-sm font-bold text-[#10234b]">
@@ -958,45 +1037,93 @@
 
     <!-- Sub-tab: Settings (Theme & Shared Browser Teacher Switch) -->
     <div id="stab-settings" class="hidden space-y-4">
-      <div class="card-3d rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="w-11 h-11 rounded-xl bg-[#eaf1fb] text-[#1455e8] flex items-center justify-center text-xl">✨</span>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-[#526583]">Settings &amp; Account</h2>
+        <span id="borderThemeActiveBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Blue</span>
+      </div>
+
+      <!-- Border Theme Color Picker -->
+      <div class="card-3d rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#10234b]">🎨 Border Color Theme</h3>
+          <p class="text-xs text-[#526583] mt-0.5">Pick a border accent color for your cards, header, and bottom dock.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-border-theme="blue" aria-pressed="false" class="lv-swatch-btn">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:#1455e8;box-shadow:0 0 0 2px #93c5fd;"></span><span>Blue</span>
+          </button>
+          <button type="button" data-border-theme="green" aria-pressed="false" class="lv-swatch-btn">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:#13745b;box-shadow:0 0 0 2px #6ee7b7;"></span><span>Green</span>
+          </button>
+          <button type="button" data-border-theme="orange" aria-pressed="false" class="lv-swatch-btn">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:#ea580c;box-shadow:0 0 0 2px #fdba74;"></span><span>Orange</span>
+          </button>
+          <button type="button" data-border-theme="yellow" aria-pressed="false" class="lv-swatch-btn">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:#ca8a04;box-shadow:0 0 0 2px #fde047;"></span><span>Yellow</span>
+          </button>
+          <button type="button" data-border-theme="purple" aria-pressed="false" class="lv-swatch-btn">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:#7c3aed;box-shadow:0 0 0 2px #c4b5fd;"></span><span>Purple</span>
+          </button>
+          <button type="button" data-border-theme="rose" aria-pressed="false" class="lv-swatch-btn">
+            <span class="w-4 h-4 rounded-full shrink-0" style="background:#e11d48;box-shadow:0 0 0 2px #fda4af;"></span><span>Rose</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Display & Preference Toggle Bars -->
+      <div class="card-3d rounded-2xl p-5 space-y-3.5">
+        <h3 class="text-sm font-extrabold text-[#10234b]">⚙️ Display &amp; Controls</h3>
+
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#eaf1fb]">
           <div>
             <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-[#10234b]">Neon Black Mode</h2>
-              <span id="neonThemeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">
-                Daylight
-              </span>
+              <p class="text-sm font-bold text-[#10234b]">Neon Black Mode</p>
+              <span id="neonThemeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Daylight</span>
             </div>
-            <p class="text-xs text-[#526583] mt-0.5">
-              Switch to a sleek neon-blue black theme while keeping the same Learnverse layout.
-            </p>
+            <p class="text-xs text-[#526583]">Dark background with glowing borders.</p>
           </div>
+          <button id="neonThemeToggleBtn" type="button" role="switch" aria-pressed="false" aria-label="Toggle Neon Black Mode" class="lv-switch">
+            <span class="lv-switch-thumb"></span>
+          </button>
         </div>
-        <button id="neonThemeToggleBtn" type="button" aria-pressed="false"
-          class="btn-3d shrink-0 px-5 py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">
-          Enable Neon Black
-        </button>
-      </div>
-      <div class="card-3d rounded-2xl p-6 space-y-4">
-        <div class="flex items-center gap-3">
-          <span class="text-2xl">👩‍🏫</span>
+
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#eaf1fb]">
           <div>
-            <h2 class="text-base font-bold">Shared Browser? Switch to Teacher</h2>
-            <p class="text-xs text-[#526583]">
-              If a teacher's child uses this same browser, sign in below to switch to the Teacher Portal (only the Teacher tab will be shown).
-            </p>
+            <p class="text-sm font-bold text-[#10234b]">Compact Card Spacing</p>
+            <p class="text-xs text-[#526583]">Fit more homework and stats on smaller phone screens.</p>
           </div>
+          <button id="compactModeToggle" type="button" role="switch" aria-checked="false" aria-label="Toggle Compact Card Spacing" class="lv-switch">
+            <span class="lv-switch-thumb"></span>
+          </button>
         </div>
-        <div class="flex flex-wrap gap-3">
-          <button id="studentQuickTeacherPinBtn" type="button" class="hidden btn-3d px-5 py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
-            🔐 Teacher 4-Digit PIN
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-[#10234b]">Reduce Animations</p>
+            <p class="text-xs text-[#526583]">Turn off pops and flickers for calmer browsing.</p>
+          </div>
+          <button id="reduceMotionToggle" type="button" role="switch" aria-checked="false" aria-label="Toggle Reduce Animations" class="lv-switch">
+            <span class="lv-switch-thumb"></span>
           </button>
-          <button id="settingsTeacherSignInBtn" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">
-            Sign in with teacher
+        </div>
+      </div>
+
+      <!-- Account Settings & Edit Profile -->
+      <div class="card-3d rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#10234b]">👤 Account Settings</h3>
+          <p id="studentSettingsSummary" class="text-xs text-[#526583] mt-0.5">Manage your student profile, school, and Parent PIN.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button id="editProfileSetupBtn" type="button" class="btn-3d px-4 py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">
+            ✏️ Edit Profile &amp; School
           </button>
-          <button id="editProfileSetupBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] font-bold text-sm">
-            Edit Profile &amp; School
+          <button id="settingsOpenParentPinBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] font-bold text-xs">
+            🔒 Parent 4-Digit PIN
+          </button>
+          <button id="settingsSignOutStudentBtn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs">
+            Sign Out
           </button>
         </div>
       </div>
@@ -3459,7 +3586,6 @@
         if (state.authenticatedRole === "teacher") { setView("teacher"); return; }
         $("teacherAuthModal").classList.remove("hidden");
       });
-      $("settingsTeacherSignInBtn").addEventListener("click", () => $("teacherAuthModal").classList.remove("hidden"));
 
       $("closeStudentAuth").addEventListener("click", () => $("studentAuthModal").classList.add("hidden"));
       $("closeTeacherAuth").addEventListener("click", () => $("teacherAuthModal").classList.add("hidden"));
@@ -4444,7 +4570,6 @@
         const hasPin = Boolean(rec && rec.hash && rec.salt);
         const badge = $("teacherQuickPinBadge");
         const clearBtn = $("clearTeacherQuickPinBtn");
-        const sBtn = $("studentQuickTeacherPinBtn");
         const authBtn = $("openTeacherQuickPinBtn");
         if (badge) {
           badge.className = hasPin
@@ -4453,7 +4578,6 @@
           badge.textContent = hasPin ? "PIN Active ✓" : "Not Set";
         }
         if (clearBtn) clearBtn.classList.toggle("hidden", !hasPin);
-        if (sBtn) sBtn.classList.toggle("hidden", !hasPin);
         if (authBtn) authBtn.classList.toggle("hidden", !hasPin);
       }
 
@@ -4522,7 +4646,6 @@
         showToast("Teacher Quick-Switch PIN removed.");
       });
 
-      $("studentQuickTeacherPinBtn")?.addEventListener("click", openTeacherQuickPinModal);
       $("openTeacherQuickPinBtn")?.addEventListener("click", openTeacherQuickPinModal);
       $("closeTeacherQuickPinModal")?.addEventListener("click", () => $("teacherQuickPinModal")?.classList.add("hidden"));
       $("teacherQuickPinUsePasswordBtn")?.addEventListener("click", () => {
@@ -4883,7 +5006,7 @@
           return `🔑 How to Sign In & Switch Accounts in Learnverse:\n` +
             `1. Student & Parent Portal: Tap "Get Started →" → "Sign in as Student" on the home screen, then enter your assigned Student ID and Password.\n` +
             `2. First-Time Profile Setup: Enter your Full Name, School Name, Grade & Division (e.g., Grade 8 - Lilac), Roll #, and optional Parent ID (e.g., parent0001).\n` +
-            `3. Verified Teacher Portal: Tap "Open Teacher Portal →" (or go to Student Settings → "Sign in with teacher" on a shared browser). Only accounts with Verified Teacher status can post/edit homework, flag Incomplete Notebooks, reset Parent PINs, or mark Attendance.\n` +
+            `3. Verified Teacher Portal: Open the dedicated Teacher app (teacher.html) to sign in as a teacher. Only accounts with Verified Teacher status can post/edit homework, flag Incomplete Notebooks, reset Parent PINs, or mark Attendance.\n` +
             `4. Sign Out: Open Settings → Sign Out anytime.`;
         }
 
@@ -6316,6 +6439,96 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         });
       });
     })();
-  </script>
+  
+    // === Learnverse Settings: Border Theme Colors + Toggle Bars ===
+    const LV_BORDER_THEMES = {
+      blue:   { label: "Blue",   accent: "#1455e8", border: "#93c5fd", edge: "rgba(20,85,232,0.16)",  shadow: "rgba(20,85,232,0.16)",  soft: "rgba(20,85,232,0.18)" },
+      green:  { label: "Green",  accent: "#13745b", border: "#6ee7b7", edge: "rgba(19,116,91,0.18)",  shadow: "rgba(19,116,91,0.18)",  soft: "rgba(19,116,91,0.20)" },
+      orange: { label: "Orange", accent: "#ea580c", border: "#fdba74", edge: "rgba(234,88,12,0.18)",  shadow: "rgba(234,88,12,0.18)",  soft: "rgba(234,88,12,0.20)" },
+      yellow: { label: "Yellow", accent: "#ca8a04", border: "#fde047", edge: "rgba(202,138,4,0.22)",  shadow: "rgba(202,138,4,0.18)",  soft: "rgba(202,138,4,0.24)" },
+      purple: { label: "Purple", accent: "#7c3aed", border: "#c4b5fd", edge: "rgba(124,58,237,0.18)", shadow: "rgba(124,58,237,0.18)", soft: "rgba(124,58,237,0.20)" },
+      rose:   { label: "Rose",   accent: "#e11d48", border: "#fda4af", edge: "rgba(225,29,72,0.18)",  shadow: "rgba(225,29,72,0.18)",  soft: "rgba(225,29,72,0.20)" }
+    };
+
+    function applyBorderTheme(key, save = true) {
+      const t = LV_BORDER_THEMES[key] || LV_BORDER_THEMES["blue"];
+      const activeKey = LV_BORDER_THEMES[key] ? key : "blue";
+      const root = document.documentElement;
+      root.style.setProperty("--lv-theme-accent", t.accent);
+      root.style.setProperty("--lv-theme-border", t.border);
+      root.style.setProperty("--lv-theme-edge", t.edge);
+      root.style.setProperty("--lv-theme-shadow", t.shadow);
+      root.style.setProperty("--lv-theme-soft", t.soft);
+      document.body.classList.add("lv-has-border-theme");
+      document.querySelectorAll(".lv-swatch-btn[data-border-theme]").forEach((btn) => {
+        const isAct = btn.dataset.borderTheme === activeKey;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-pressed", String(isAct));
+      });
+      const badge = document.getElementById("borderThemeActiveBadge");
+      if (badge) badge.textContent = t.label;
+      if (save) {
+        try { localStorage.setItem("lv_student_border_theme", activeKey); } catch {}
+      }
+    }
+
+    function applyCompactMode(enabled, save = true) {
+      document.body.classList.toggle("lv-compact-mode", Boolean(enabled));
+      const sw = document.getElementById("compactModeToggle");
+      if (sw) sw.setAttribute("aria-checked", String(Boolean(enabled)));
+      if (save) {
+        try { localStorage.setItem("lv_student_compact", enabled ? "1" : "0"); } catch {}
+      }
+    }
+
+    function applyReduceMotion(enabled, save = true) {
+      document.body.classList.toggle("lv-reduce-motion", Boolean(enabled));
+      const sw = document.getElementById("reduceMotionToggle");
+      if (sw) sw.setAttribute("aria-checked", String(Boolean(enabled)));
+      if (save) {
+        try { localStorage.setItem("lv_student_reduce_motion", enabled ? "1" : "0"); } catch {}
+      }
+    }
+
+    (function initAppearanceSettings() {
+      let savedBorder = "blue";
+      let savedCompact = false;
+      let savedMotion = false;
+      try {
+        savedBorder = localStorage.getItem("lv_student_border_theme") || "blue";
+        savedCompact = localStorage.getItem("lv_student_compact") === "1";
+        savedMotion = localStorage.getItem("lv_student_reduce_motion") === "1";
+      } catch {}
+      applyBorderTheme(savedBorder, false);
+      applyCompactMode(savedCompact, false);
+      applyReduceMotion(savedMotion, false);
+
+      document.querySelectorAll(".lv-swatch-btn[data-border-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyBorderTheme(btn.dataset.borderTheme, true);
+          if (typeof showToast === "function") showToast(`Border theme: ${LV_BORDER_THEMES[btn.dataset.borderTheme].label}`);
+        });
+      });
+      document.getElementById("compactModeToggle")?.addEventListener("click", () => {
+        applyCompactMode(!document.body.classList.contains("lv-compact-mode"), true);
+      });
+      document.getElementById("reduceMotionToggle")?.addEventListener("click", () => {
+        applyReduceMotion(!document.body.classList.contains("lv-reduce-motion"), true);
+      });
+    })();
+
+    function updateStudentSettingsSummary() {
+      const el = document.getElementById("studentSettingsSummary");
+      if (!el || !state.profile) return;
+      const p = state.profile;
+      el.textContent = `${p.full_name || "Student"} • ${p.class_name || "Grade 8-A"} • Roll #${p.roll_number || "—"} • ${p.school_name || "Learnverse"}`;
+    }
+    document.getElementById("settingsOpenParentPinBtn")?.addEventListener("click", () => {
+      document.querySelector('[data-stab="parent"]')?.click();
+    });
+    document.getElementById("settingsSignOutStudentBtn")?.addEventListener("click", handleFullSignOut);
+    updateStudentSettingsSummary();
+
+</script>
 </body>
 </html>
