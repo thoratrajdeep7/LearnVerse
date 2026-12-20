@@ -110,10 +110,15 @@
     .lv-date-wrap input[type="date"] {
       position: relative;
       z-index: 2;
-      opacity: 0;
+      opacity: 0.001;
+      color: transparent !important;
+      background: transparent !important;
       cursor: pointer;
       width: 100%;
-      min-height: 38px;
+      height: 44px;
+      min-height: 44px;
+      -webkit-appearance: none;
+      appearance: none;
     }
     .lv-date-display {
       position: absolute;
@@ -129,8 +134,9 @@
       border: 1px solid #d7e3f3;
       color: #10234b;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       pointer-events: none;
+      min-height: 44px;
     }
     body.theme-neon-black .lv-date-display {
       background: rgba(15, 23, 42, 0.9);

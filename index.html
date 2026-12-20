@@ -339,8 +339,9 @@
       border: 1px solid #d7e3f3;
       color: #10234b;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.875rem;
       pointer-events: none;
+      min-height: 44px;
     }
     body.theme-neon-black .lv-date-display {
       background: rgba(15, 23, 42, 0.9);
@@ -368,6 +369,26 @@
       border-top: 1px solid #bfd4f8;
     }
 
+  
+    /* Compact Learny button on mobile so it never covers tasks or calendar */
+    @media (max-width: 640px) {
+      #learnyLauncher {
+        transform: scale(0.76) !important;
+        transform-origin: bottom right !important;
+      }
+      #learnyFabWrap, .learny-fab-wrap {
+        bottom: 74px !important;
+        right: 10px !important;
+      }
+    }
+    /* Crisp blue border parity with Teacher green template */
+    .card-3d {
+      border-color: #bfd4f8;
+    }
+    body:not(.theme-neon-black) .bg-white.border-\[\#d7e3f3\] {
+      border-color: #bfd4f8;
+    }
+
   </style>
 </head>
 <body class="pb-24 md:pb-16">
@@ -375,24 +396,23 @@
   <!-- Toast Banner (replaces alert/confirm) -->
   <div id="toastBanner" class="hidden fixed bottom-36 md:bottom-24 left-3 right-3 sm:left-auto sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm px-4 py-3 rounded-2xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b] shadow-xl"></div>
 
-  <!-- Floating Centered Glass Header -->
-  <header class="sticky top-3 z-30 px-3 sm:px-4 w-full">
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 rounded-2xl glass-nav lv-student-header-fix flex items-center justify-between gap-2 min-w-0 border border-[#bfd4f8]">
-      <div class="flex items-center gap-2 min-w-0 shrink">
-        <button id="mobileSidebarBtn" type="button" title="Tap to open sidebar." aria-label="Tap to open sidebar." class="hidden md:hidden relative group shrink-0 w-9 h-9 rounded-xl bg-[#eaf1fb] border border-[#d7e3f3] text-[#10234b] flex items-center justify-center hover:border-[#1455e8] hover:text-[#1455e8] transition-colors">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+  <!-- Compact Single-Row Header (Matches Teacher App with Blue Accents) -->
+  <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-[#bfd4f8] px-3 py-2 w-full">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <button id="mobileSidebarBtn" type="button" title="Tap to open sidebar." aria-label="Tap to open sidebar." class="hidden md:hidden shrink-0 w-8 h-8 rounded-xl bg-[#eaf1fb] border border-[#bfd4f8] text-[#10234b] flex items-center justify-center hover:border-[#1455e8] hover:text-[#1455e8] transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="4" y1="6" x2="20" y2="6"></line>
             <line x1="4" y1="12" x2="20" y2="12"></line>
             <line x1="4" y1="18" x2="20" y2="18"></line>
           </svg>
-          <span class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute left-0 top-full mt-1.5 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#10234b] text-white text-[11px] font-semibold shadow-lg z-50">Tap to open sidebar.</span>
         </button>
-        <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-left min-w-0 shrink">
-        <img src="logo.png" alt="Learnverse Ecosystem" class="w-[50px] h-[34px] sm:w-[58px] sm:h-[40px] shrink-0 rounded-xl object-cover shadow-sm border border-[#d7e3f3]" />
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight text-[#10234b] truncate">Learnverse</h1>
-          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-[#526583] truncate">School Ecosystem</p>
-        </div>
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-left min-w-0">
+          <img src="logo.png" alt="Learnverse Ecosystem" class="w-9 h-9 shrink-0 rounded-xl object-cover shadow-sm border border-[#bfd4f8]" />
+          <div class="min-w-0 leading-tight">
+            <h1 class="text-sm font-extrabold text-[#10234b] truncate">Learnverse</h1>
+            <p id="headerSubtitle" class="text-[10px] text-[#526583] truncate">School Ecosystem</p>
+          </div>
         </button>
       </div>
 
@@ -402,21 +422,21 @@
         <a href="#home-faq" class="hover:text-[#1455e8] transition-colors">FAQ</a>
       </nav>
 
-      <div class="lv-header-right flex items-center gap-1.5 sm:gap-2 max-w-full">
-        <button id="installPwaBtn" type="button" class="hidden inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1455e8] text-white shadow-sm hover:brightness-105 whitespace-nowrap">📲 <span class="hidden sm:inline">Install</span></button>
-        <button id="headerDateBtn" type="button" title="Open Date & Streak Calendar" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full bg-white text-[#10234b] border border-[#d7e3f3] hover:border-[#1455e8] hover:text-[#1455e8] whitespace-nowrap transition-colors">
-          <span>📅</span><span id="headerDateText">Syncing...</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="installPwaBtn" type="button" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-[#1455e8] text-white shadow-sm whitespace-nowrap">📲 <span class="hidden sm:inline">Install</span></button>
+        <button id="headerDateBtn" type="button" title="Open Date & Streak Calendar" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#f8fbff] text-[#1455e8] border border-[#bfd4f8] whitespace-nowrap">
+          <span id="headerDateText">Syncing...</span>
         </button>
-        <span id="connectionBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] whitespace-nowrap">
+        <span id="connectionBadge" class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#bfd4f8] whitespace-nowrap">
           Ready
         </span>
-        <div id="studentStatsPill" class="hidden items-center gap-1 sm:gap-1.5 bg-[#eaf1fb] border border-[#d7e3f3] rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-[#10234b] whitespace-nowrap">
-          <span>🔥 <span id="streakCount">0</span>d<span class="hidden sm:inline"> Streak</span></span>
+        <div id="studentStatsPill" class="hidden sm:inline-flex items-center gap-1 bg-[#eaf1fb] border border-[#bfd4f8] rounded-full px-2.5 py-1 text-[10px] font-bold text-[#10234b] whitespace-nowrap">
+          <span>🔥 <span id="streakCount">0</span>d</span>
           <span class="text-[#b7cef0]">|</span>
           <span class="text-[#1455e8]">⚡ <span id="xpCount">0</span> XP</span>
         </div>
-        <button id="headerSignOutBtn" type="button" class="hidden btn-3d text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white text-[#10234b] border border-[#d7e3f3] hover:bg-[#eaf1fb] whitespace-nowrap">
-          Sign out
+        <button id="headerSignOutBtn" type="button" class="hidden text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-[#10234b] border border-[#bfd4f8] hover:bg-[#eaf1fb] whitespace-nowrap">
+          <span class="sm:hidden">Out</span><span class="hidden sm:inline">Sign out</span>
         </button>
       </div>
     </div>
@@ -777,26 +797,18 @@
       <div class="card-3d rounded-3xl p-5 bg-gradient-to-br from-[#ffffff] to-[#eaf1fb]/60 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#1455e8]">Today's Study Plan</p>
-            <h2 class="font-display text-lg font-bold text-[#10234b]">1. Write in Notebook → 2. Quick MCQ → 3. Earn +50 XP</h2>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#1455e8]">Student Homework</p>
+            <h2 class="font-display text-lg font-extrabold text-[#10234b]">Today's Tasks</h2>
           </div>
           <span id="hwProgress" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#1455e8] text-white pill-3d">0 / 0 Completed</span>
+        </div>
+        <div id="mobileStudentStatsMini" class="flex sm:hidden items-center gap-2 text-[11px] font-extrabold">
+          <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">🔥 <span id="mobileStreakCount">0</span>d Streak</span>
+          <span class="px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#bfd4f8]">⚡ <span id="mobileXpCount">0</span> XP</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-[#eaf1fb] border border-[#d7e3f3] overflow-hidden">
           <div id="studentHwBar" class="h-full rounded-full bg-gradient-to-r from-[#1455e8] to-[#06b6d4] transition-all duration-300" style="width: 0%;"></div>
         </div>
-      </div>
-      <div class="card-3d rounded-2xl p-4 flex items-center justify-between gap-3 border-[#d7e3f3]">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-sm font-bold text-[#46358d]">📸 AI Notebook Photo Checker</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#e6e1ff] text-[#46358d] border border-[#d7e3f3]">
-              Under Development / Coming Soon
-            </span>
-          </div>
-          <p class="text-xs text-[#526583] mt-1">Solve homework in your physical notebook first, then complete the quick check below.</p>
-        </div>
-        <button disabled class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-[#eaf1fb] text-[#526583] border border-[#d7e3f3] cursor-not-allowed">Phase 2</button>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -2081,8 +2093,8 @@
       $("view-student").classList.toggle("hidden", viewName !== "student");
       $("view-teacher").classList.toggle("hidden", viewName !== "teacher");
 
-      $("studentStatsPill").classList.toggle("hidden", viewName !== "student");
-      $("studentStatsPill").classList.toggle("flex", viewName === "student");
+      $("studentStatsPill").classList.toggle("hidden", true);
+      $("studentStatsPill").classList.toggle("sm:inline-flex", viewName === "student");
       $("headerSignOutBtn").classList.toggle("hidden", viewName === "home");
 
       if (viewName === "home") {
@@ -5026,7 +5038,7 @@
         }
 
         if (low.includes("ai photo") || low.includes("camera") || low.includes("photo check")) {
-          return `📸 AI Notebook Photo Checker is currently in Phase 2 (Under Development / Coming Soon). For now, write homework in your physical notebook first and complete the 3-minute 4-option MCQ check to earn +50 XP!`;
+          return `Write your homework in your physical notebook first and complete the 3-minute 4-option MCQ check to earn +50 XP!`;
         }
 
         if (low.includes("theme") || low.includes("neon") || low.includes("dark") || low.includes("black") || low.includes("daylight")) {
@@ -5983,8 +5995,9 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
     };
 
     function formatShortISTPill(iso) {
-      const clean = toISTIsoDate(iso) || getISTDateOffset(0);
-      return formatDisplayDate(clean);
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" }).formatToParts(iso ? new Date(iso + "T12:00:00+05:30") : new Date());
+      const pm = {}; parts.forEach((p) => { pm[p.type] = p.value; });
+      return `${pm.weekday}, ${pm.day} ${pm.month}`;
     }
 
     function formatFullISTTitle(iso) {
@@ -6310,6 +6323,18 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
     } else {
       initDdMmYyyyDateInputs();
     }
+
+
+
+    function syncMobileStatsMini() {
+      const s = document.getElementById("streakCount");
+      const x = document.getElementById("xpCount");
+      const ms = document.getElementById("mobileStreakCount");
+      const mx = document.getElementById("mobileXpCount");
+      if (s && ms) ms.textContent = s.textContent || "0";
+      if (x && mx) mx.textContent = x.textContent || "0";
+    }
+    setInterval(syncMobileStatsMini, 500);
 
 </script>
 
