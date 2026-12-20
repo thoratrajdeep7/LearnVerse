@@ -351,9 +351,12 @@
                   <div id="mcqBuilderList" class="space-y-2"></div>
                 </div>
 
-                <button id="publishHwBtn" type="submit" class="btn-3d px-6 py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
-                  🚀 Publish Homework
-                </button>
+                <div class="space-y-2">
+                  <button id="publishHwBtn" type="submit" class="btn-3d px-6 py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
+                    🚀 Publish Homework
+                  </button>
+                  <div id="hwPublishStatus" class="hidden text-xs font-bold rounded-xl px-3 py-2 border"></div>
+                </div>
               </form>
             </div>
 
@@ -1167,34 +1170,73 @@
 
     $("homeworkForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!state.teacher?.is_verified_teacher) { showToast("Verified teacher required."); return; }
+      const statusBox = $("hwPublishStatus");
+      const setStatus = (msg, isErr) => {
+        if (!statusBox) return;
+        statusBox.className = isErr
+          ? "text-xs font-bold rounded-xl px-3 py-2 border bg-rose-50 text-rose-700 border-rose-200"
+          : "text-xs font-bold rounded-xl px-3 py-2 border bg-emerald-50 text-[#13745b] border-emerald-200";
+        statusBox.textContent = msg;
+      };
+      if (!state.teacher?.is_verified_teacher) {
+        setStatus("Only Verified Teachers can publish homework.", true);
+        showToast("Verified teacher required.");
+        return;
+      }
       const divs = [...document.querySelectorAll(".hw-div-chk:checked")].map((c) => c.value);
-      if (!divs.length) { showToast("Pick at least one division."); return; }
+      if (!divs.length) {
+        setStatus("Pick at least one division (e.g., Lilac).", true);
+        showToast("Pick at least one division.");
+        return;
+      }
       const btn = $("publishHwBtn");
       btn.disabled = true;
       btn.textContent = "Publishing...";
       const gradeNum = (state.activeGrade.match(/\d+/) || ["8"])[0];
       const subject = $("hwSubject").value;
       const title = $("hwTitle").value.trim();
-      const due_date = $("hwDueDate").value;
+      const due_date = $("hwDueDate").value || getIstDateIso(1);
       const tasks_text = $("hwTasks").value.trim();
+      if (!title) {
+        setStatus("Enter a homework title before publishing.", true);
+        btn.disabled = false;
+        btn.textContent = "🚀 Publish Homework";
+        return;
+      }
       const cleanMcqs = state.mcqDrafts.filter((m) => m.q.trim() && m.opts.every((o) => o.trim()));
       try {
         let okCount = 0;
+        const errors = [];
         for (const div of divs) {
           const class_name = `${state.activeGrade}-${DIV_TO_LETTER[div] || div}`;
           if (state.liveMode && sb) {
-            const { data: inserted, error } = await sb.from("assignments").insert({
+            const basePayload = {
               teacher_id: state.teacher.id,
               grade: gradeNum,
               class_name,
-              school_name: state.teacher.school_name || null,
               subject,
               title,
               due_date,
               tasks_text
+            };
+            let ins = await sb.from("assignments").insert({
+              ...basePayload,
+              school_name: state.teacher.school_name || ""
             }).select().single();
-            if (error) { showToast(`Failed for ${class_name}: ${error.message}`); continue; }
+            if (ins.error && String(ins.error.message || "").toLowerCase().includes("school_name")) {
+              ins = await sb.from("assignments").insert(basePayload).select().single();
+            }
+            if (ins.error && /integer|invalid input syntax/i.test(String(ins.error.message || ""))) {
+              ins = await sb.from("assignments").insert({
+                ...basePayload,
+                grade: Number(gradeNum)
+              }).select().single();
+            }
+            if (ins.error) {
+              errors.push(`${class_name}: ${ins.error.message}`);
+              continue;
+            }
+            const inserted = ins.data;
             if (cleanMcqs.length && inserted?.id) {
               const { error: mcqErr } = await sb.from("mcq_questions").insert(cleanMcqs.map((m) => ({
                 assignment_id: inserted.id,
@@ -1202,7 +1244,7 @@
                 options_json: m.opts.map((o) => o.trim()),
                 correct_index: m.ans
               })));
-              if (mcqErr) showToast(`Saved ${class_name}, MCQ error: ${mcqErr.message}`);
+              if (mcqErr) errors.push(`${class_name} MCQs: ${mcqErr.message}`);
             }
             const normMcqs = cleanMcqs.map((m, idx) => ({ id: `m-${inserted.id}-${idx}`, question_text: m.q.trim(), options_json: m.opts.map((o) => o.trim()), correct_index: m.ans }));
             state.assignments.unshift({ ...inserted, mcq_questions: normMcqs });
@@ -1212,12 +1254,30 @@
           }
           okCount++;
         }
+        renderHwHistory();
+        if (okCount === 0) {
+          const msg = errors.length ? `Publish failed: ${errors.join(" | ")}` : "Publish failed. Please check your connection and try again.";
+          setStatus(msg, true);
+          showToast(msg);
+          return;
+        }
+        if (errors.length) {
+          const msg = `Published to ${okCount} division${okCount === 1 ? "" : "s"}, with error: ${errors.join(" | ")}`;
+          setStatus(msg, true);
+          showToast(msg);
+          return;
+        }
         $("hwTitle").value = "";
         $("hwTasks").value = "";
         state.mcqDrafts = [];
         renderMcqDrafts();
-        renderHwHistory();
-        showToast(`🚀 Published to ${okCount} division${okCount === 1 ? "" : "s"}!`);
+        const okMsg = `✅ Published to ${okCount} division${okCount === 1 ? "" : "s"}!`;
+        setStatus(okMsg, false);
+        showToast(okMsg);
+      } catch (err) {
+        const msg = `Publish error: ${err?.message || err}`;
+        setStatus(msg, true);
+        showToast(msg);
       } finally {
         btn.disabled = false;
         btn.textContent = "🚀 Publish Homework";
@@ -1232,7 +1292,7 @@
       if ($("hwTasks")) $("hwTasks").value = h.tasks_text || "";
       if ($("hwDueDate")) {
         const d = new Date(Date.now() + 86400000);
-        $("hwDueDate").value = toISTIsoDate(d.toISOString());
+        $("hwDueDate").value = toIstIsoDate(d.toISOString());
       }
       if (h.grade && typeof state.hwGrade !== "undefined") {
         state.hwGrade = Number(h.grade);
