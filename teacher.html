@@ -851,10 +851,10 @@
         sb.from("attendance").select("student_id, attendance_date, status").order("attendance_date", { ascending: false }).limit(500)
       ]);
       if (pupils?.length) {
-        state.students = pupils.map((p) => {
+        state.students = dedupeStudents(pupils.map((p) => {
           const m = (p.class_name || "").match(/(\d+)\s*-\s*([A-D])\b/);
           return { ...p, grade: m ? `Grade ${m[1]}` : normalizeGrade(p.class_name), section: m ? SECTION_MAP[m[2]] : "" };
-        });
+        }));
       }
       if (hwRows) state.assignments = hwRows;
       if (attRows) {
@@ -1433,11 +1433,36 @@
       }
     }
 
+    
+    function dedupeStudents(list) {
+      const byId = new Set();
+      const byKey = new Map();
+      const scoreRow = (s) =>
+        (s.blank_flagged ? 1000 : 0) +
+        (Number(s.xp || 0) * 2) +
+        Number(s.streak_count || 0) +
+        (s.roll_number ? 5 : 0);
+      (Array.isArray(list) ? list : []).forEach((s) => {
+        if (!s) return;
+        const idStr = s.id != null ? String(s.id) : "";
+        if (idStr && byId.has(idStr)) return;
+        if (idStr) byId.add(idStr);
+        const normName = String(s.full_name || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const normClass = String(s.class_name || s.grade || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const key = normName ? `${normName}|${normClass}` : `id:${idStr}`;
+        const prev = byKey.get(key);
+        if (!prev || scoreRow(s) > scoreRow(prev)) {
+          byKey.set(key, s);
+        }
+      });
+      return Array.from(byKey.values());
+    }
+
     function renderStudents() {
       const g = $("scGradeSelect").value;
       const c = $("scClassSelect").value;
       const q = $("studentSearchInput").value.trim().toLowerCase();
-      const baseList = state.students.filter((s) =>
+      const baseList = dedupeStudents(state.students).filter((s) =>
         (!g || normalizeGrade(s.grade || s.class_name) === g) &&
         (!c || s.section === c || (s.class_name || "").includes(c) || normalizeClassKey(s.class_name).endsWith((DIV_TO_LETTER[c] || c).toLowerCase())) &&
         (!q || (s.full_name || "").toLowerCase().includes(q) || String(s.roll_number).includes(q))
@@ -1770,7 +1795,7 @@
         };
       }).filter(Boolean);
       if (!parsed.length) { showToast("No valid rows found."); return; }
-      state.students = parsed;
+      state.students = dedupeStudents(parsed);
       $("bulkRosterModal").classList.add("hidden");
       renderAttendance();
       renderStudents();

@@ -2683,13 +2683,38 @@
       if (state.activeGrade) sel.value = state.activeGrade;
     }
 
+    
+    function dedupeStudents(list) {
+      const byId = new Set();
+      const byKey = new Map();
+      const scoreRow = (s) =>
+        (s.blank_flagged ? 1000 : 0) +
+        (Number(s.xp || 0) * 2) +
+        Number(s.streak_count || 0) +
+        (s.roll_number ? 5 : 0);
+      (Array.isArray(list) ? list : []).forEach((s) => {
+        if (!s) return;
+        const idStr = s.id != null ? String(s.id) : "";
+        if (idStr && byId.has(idStr)) return;
+        if (idStr) byId.add(idStr);
+        const normName = String(s.full_name || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const normClass = String(s.class_name || s.grade || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const key = normName ? `${normName}|${normClass}` : `id:${idStr}`;
+        const prev = byKey.get(key);
+        if (!prev || scoreRow(s) > scoreRow(prev)) {
+          byKey.set(key, s);
+        }
+      });
+      return Array.from(byKey.values());
+    }
+
     function renderStudents() {
       const g = $("scGradeSelect").value;
       const c = $("scClassSelect").value;
       const q = $("studentSearchInput").value.trim().toLowerCase();
       const box = $("studentProfilesList");
       box.innerHTML = "";
-      const filtered = state.students.filter((s) =>
+      const filtered = dedupeStudents(state.students).filter((s) =>
         (!g || normalizeGrade(s.grade || s.class_name) === g || (s.class_name || "").startsWith(g)) &&
         (!c || s.section === c || (s.class_name || "").includes(c)) &&
         (!q || s.full_name.toLowerCase().includes(q) || String(s.roll_number).includes(q))
@@ -3313,10 +3338,10 @@
           : (state.teacher.assigned_grades[0] || "Grade 8");
         const { data: pupils } = await sb.from("profiles").select("id, full_name, class_name, roll_number, xp, streak_count").eq("role", "student").order("roll_number");
         if (pupils) {
-          state.students = pupils.map((p) => {
+          state.students = dedupeStudents(pupils.map((p) => {
             const m = (p.class_name || "").match(/(\d+)\s*-\s*([A-D])\b/);
             return { ...p, grade: m ? `Grade ${m[1]}` : p.class_name, section: m ? SECTION_MAP[m[2]] : "" };
-          });
+          }));
         }
         const gradeNums = [...new Set(state.teacher.assigned_grades.map((g) => String(g).replace(/\D+/g, "")).filter(Boolean))];
         const hwQuery = sb.from("assignments").select("*, mcq_questions(id, question_text, options_json, correct_index)").order("created_at", { ascending: false });
