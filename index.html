@@ -2841,11 +2841,19 @@
               return;
             }
             // Also clear any assignment-level submission flags for this student
-            await sb
+            const { error: subUndoErr } = await sb
               .from("submissions")
               .update({ blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null })
               .eq("student_id", s.id)
               .eq("blank_copy_flagged", true);
+            if (subUndoErr) {
+              if (statusEl) {
+                statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+                statusEl.textContent = "Error clearing submission flag: " + subUndoErr.message;
+              }
+              showToast("Undo failed: " + subUndoErr.message);
+              return;
+            }
           }
           await fetchTeacherSubmissions();
         } else {

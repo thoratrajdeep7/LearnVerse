@@ -1558,14 +1558,20 @@
               return;
             }
           } else {
-            const { error } = await sb.from("private_notes").delete().eq("student_id", s.id).eq("audience", "parent").ilike("note_text", `${INCOMPLETE_PREFIX}%`);
+            const { error } = await sb.from("private_notes").delete().eq("student_id", s.id).eq("audience", "parent").or(`note_text.ilike.${INCOMPLETE_PREFIX}%,note_text.ilike.%incomplete notebook%,note_text.ilike.%blank copy%`);
             if (error) {
               statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
-              statusEl.textContent = "Error: " + error.message;
+              statusEl.textContent = "Error removing flag note: " + error.message;
               showToast("Undo failed: " + error.message);
               return;
             }
-            await sb.from("submissions").update({ blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null }).eq("student_id", s.id).eq("blank_copy_flagged", true);
+            const { error: subErr } = await sb.from("submissions").update({ blank_copy_flagged: false, flagged_by_teacher_id: null, flagged_at: null }).eq("student_id", s.id).eq("blank_copy_flagged", true);
+            if (subErr) {
+              statusEl.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+              statusEl.textContent = "Error clearing submission flag: " + subErr.message;
+              showToast("Undo failed: " + subErr.message);
+              return;
+            }
           }
           await fetchTeacherFlagsAndSubs();
         } else {
@@ -1579,6 +1585,13 @@
         statusEl.className = shouldFlag
           ? "text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"
           : "text-xs font-bold text-[#13745b] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2";
+        const stillHasFlag = !shouldFlag && ((state.generalFlags[s.id] || []).length > 0 || state.submissions.some((x) => String(x.student_id) === String(s.id) && x.blank_copy_flagged));
+        if (stillHasFlag) {
+          statusEl.className = "text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2";
+          statusEl.textContent = "Flag still exists in database (likely blocked by a Supabase RLS DELETE/UPDATE policy). Clear it directly in Supabase SQL Editor.";
+          showToast("Flag still present in DB — check Supabase RLS policy.");
+          return;
+        }
         statusEl.textContent = shouldFlag
           ? `✅ Flagged! Incomplete Notebook alert sent to ${s.full_name}'s Parent tab.`
           : `✅ Cleared Incomplete Notebook flag for ${s.full_name}.`;
