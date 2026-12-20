@@ -404,6 +404,7 @@
   padding: 2px;
   transition: background 0.2s ease;
   flex-shrink: 0;
+  overflow: hidden;
 }
 .lv-switch[aria-checked="true"], .lv-switch[aria-pressed="true"] {
   background: var(--lv-theme-accent, #1455e8);
@@ -514,9 +515,6 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <span class="text-[#b7cef0]">|</span>
           <span class="text-[#1455e8]">⚡ <span id="xpCount">0</span> XP</span>
         </div>
-        <button id="headerSignOutBtn" type="button" class="hidden text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-[#10234b] border border-[#bfd4f8] hover:bg-[#eaf1fb] whitespace-nowrap">
-          <span class="sm:hidden">Out</span><span class="hidden sm:inline">Sign out</span>
-        </button>
       </div>
     </div>
   </header>
@@ -2157,7 +2155,6 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
       $("studentStatsPill").classList.toggle("hidden", true);
       $("studentStatsPill").classList.toggle("sm:inline-flex", viewName === "student");
-      $("headerSignOutBtn").classList.toggle("hidden", viewName === "home");
 
       if (viewName === "home") {
         $("headerSubtitle").textContent = "School Homework & Parent Ecosystem";
@@ -3786,7 +3783,6 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         if ($("getStartedBtn")) $("getStartedBtn").textContent = "Get Started →";
         setView("home");
       }
-      $("headerSignOutBtn").addEventListener("click", handleFullSignOut);
       $("teacherSettingsSignOutBtn").addEventListener("click", handleFullSignOut);
       $("goToStudentsBtn").addEventListener("click", () => setView("student"));
 
@@ -4737,7 +4733,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         const badge = $("neonThemeBadge");
         if (btn) {
           btn.setAttribute("aria-pressed", String(isNeon));
-          btn.textContent = isNeon ? "Switch to Daylight" : "Enable Neon Black";
+          btn.setAttribute("aria-checked", String(isNeon));
         }
         if (badge) {
           badge.textContent = isNeon ? "Neon Black ON" : "Daylight";

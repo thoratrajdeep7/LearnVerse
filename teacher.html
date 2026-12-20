@@ -159,6 +159,7 @@
   padding: 2px;
   transition: background 0.2s ease;
   flex-shrink: 0;
+  overflow: hidden;
 }
 .lv-switch[aria-checked="true"], .lv-switch[aria-pressed="true"] {
   background: var(--lv-theme-accent, #1455e8);
@@ -346,6 +347,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <button id="hdrDateBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-extrabold">Today</button>
           <button id="hdrInstallBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-[11px] font-extrabold">📲 App</button>
           <button id="hdrLockBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#f8fbff] text-[#10234b] border border-[#d7e3f3] text-[11px] font-bold" title="Lock with 4-digit PIN">🔒 Lock</button>
+          <button id="hdrSignOutBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap" title="Sign out">Sign out</button>
         </div>
       </div>
     </header>
@@ -644,7 +646,10 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
               <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#eaf1fb]">
                 <div>
-                  <p class="text-sm font-bold text-[#10234b]">Neon Black Mode</p>
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-bold text-[#10234b]">Neon Black Mode</p>
+                    <span id="neonThemeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3]">Daylight</span>
+                  </div>
                   <p class="text-xs text-[#526583]">Dark background with glowing border accents.</p>
                 </div>
                 <button id="neonThemeToggleBtn" type="button" role="switch" aria-pressed="false" aria-label="Toggle Neon Black Mode" class="lv-switch">
@@ -1037,7 +1042,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     function applyTheme(mode) {
       const neon = mode === "neon-black";
       document.body.classList.toggle("theme-neon-black", neon);
-      $("neonThemeToggleBtn").setAttribute("aria-pressed", String(neon)); $("neonThemeToggleBtn").setAttribute("aria-checked", String(neon));
+      const btn = $("neonThemeToggleBtn");
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(neon));
+        btn.setAttribute("aria-checked", String(neon));
+      }
+      const badge = $("neonThemeBadge");
+      if (badge) badge.textContent = neon ? "Neon Black ON" : "Daylight";
       safeSet("learnverse_teacher_theme_v1", neon ? "neon-black" : "light");
     }
     if (safeGet("learnverse_teacher_theme_v1") === "neon-black") applyTheme("neon-black");
@@ -1293,14 +1304,16 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       showScreen("pin-lock");
     });
     $("settingsLockNowBtn").addEventListener("click", () => $("hdrLockBtn").click());
-    $("settingsSignOutBtn").addEventListener("click", async () => {
+    async function handleTeacherSignOut() {
       if (sb && state.liveMode) await sb.auth.signOut().catch(() => {});
       safeDel(TEACHER_PIN_KEY);
       state.liveMode = false;
       state.teacher = null;
       showScreen("login");
       showToast("Signed out.");
-    });
+    }
+    $("settingsSignOutBtn")?.addEventListener("click", handleTeacherSignOut);
+    $("hdrSignOutBtn")?.addEventListener("click", handleTeacherSignOut);
 
     // ==================== HOMEWORK & MULTI-DIVISION ====================
     function renderGradePills() {
