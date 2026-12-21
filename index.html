@@ -261,7 +261,30 @@
     body.theme-neon-black .text-\[\#46358d\] {
       color: #c4b5fd !important;
     }
-        body.theme-neon-black .border-l-\[\#1455e8\] {
+        body.theme-neon-black .bg-rose-50,
+    body.theme-neon-black .bg-rose-50\/70,
+    body.theme-neon-black .bg-rose-50\/75 {
+      background-color: rgba(225, 29, 72, 0.18) !important;
+    }
+    body.theme-neon-black .text-rose-700,
+    body.theme-neon-black .text-rose-800 {
+      color: #fda4af !important;
+    }
+    body.theme-neon-black .bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+    body.theme-neon-black .text-emerald-700,
+    body.theme-neon-black .text-emerald-800 {
+      color: #6ee7b7 !important;
+    }
+    body.theme-neon-black .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.18) !important;
+    }
+    body.theme-neon-black .text-amber-700,
+    body.theme-neon-black .text-amber-800 {
+      color: #fcd34d !important;
+    }
+    body.theme-neon-black .border-l-\[\#1455e8\] {
       border-left-color: var(--lv-theme-accent, #38bdf8) !important;
     }
     body.theme-neon-black .border-\[\#d7e3f3\],
@@ -1727,7 +1750,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <div class="card-3d rounded-2xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="noteModalTitle" class="text-base font-bold">Private Note</h3>
-        <button id="closeNoteModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+        <button id="closeNoteModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <form id="noteForm" class="space-y-3">
         <select id="noteAudience" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
@@ -1779,7 +1802,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <h3 id="blankModalTitle" class="text-base font-bold text-[#10234b]">Incomplete Notebook Check</h3>
           <p id="blankModalSub" class="text-xs text-[#526583]">Flag this student's notebook directly — no assignment needed.</p>
         </div>
-        <button id="closeBlankCopyModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+        <button id="closeBlankCopyModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <div class="space-y-1.5">
         <label for="blankReasonInput" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Note / Subject (Optional)</label>
@@ -1802,7 +1825,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <h3 class="text-base font-bold text-[#10234b]">🔐 Teacher 4-Digit PIN</h3>
           <p id="teacherQuickPinModalSub" class="text-xs text-[#526583]">Enter your 4-digit PIN to open the Teacher tab.</p>
         </div>
-        <button id="closeTeacherQuickPinModal" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+        <button id="closeTeacherQuickPinModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <input id="teacherQuickPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
         class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
@@ -1825,7 +1848,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <h3 id="resetPinModalTitle" class="text-base font-bold text-[#10234b]">Reset Parent PIN</h3>
           <p id="resetPinModalSub" class="text-xs text-[#526583]"></p>
         </div>
-        <button id="closeResetPinModal" type="button" class="text-xs font-bold text-[#526583]">✕</button>
+        <button id="closeResetPinModal" type="button" aria-label="Close modal" class="text-xs font-bold text-[#526583]">✕</button>
       </div>
       <p class="text-xs text-[#526583] leading-relaxed bg-[#f8fbff] border border-[#d7e3f3] rounded-xl p-3">
         This clears the student's forgotten 4-digit Parent PIN and resets failed attempts so their parent can set a new PIN on next login.
@@ -1846,7 +1869,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <h3 class="text-base font-bold text-[#10234b]">Edit Assignment</h3>
           <p id="editHwSub" class="text-xs text-[#526583]"></p>
         </div>
-        <button id="closeEditHwModal" type="button" class="text-xs font-bold text-[#526583]">✕</button>
+        <button id="closeEditHwModal" type="button" aria-label="Close modal" class="text-xs font-bold text-[#526583]">✕</button>
       </div>
       <div>
         <label for="editHwSubject" class="block text-xs font-semibold text-[#526583] mb-1">Subject</label>
@@ -1876,7 +1899,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <div class="modal-3d-enter card-3d rounded-3xl p-6 max-w-sm w-full space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-rose-700">Delete Assignment?</h3>
-        <button id="closeDeleteHwModal" type="button" class="text-xs font-bold text-[#526583]">✕</button>
+        <button id="closeDeleteHwModal" type="button" aria-label="Close modal" class="text-xs font-bold text-[#526583]">✕</button>
       </div>
       <p id="deleteHwDesc" class="text-xs text-[#526583] leading-relaxed"></p>
       <div class="flex gap-2">
@@ -1894,7 +1917,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <h3 id="hwSubsTitle" class="text-base font-bold text-[#10234b] truncate">Assignment Submissions</h3>
           <p id="hwSubsSub" class="text-xs text-[#526583] mt-0.5"></p>
         </div>
-        <button id="closeHwSubsModal" type="button" class="text-xs font-bold text-[#526583] shrink-0">✕</button>
+        <button id="closeHwSubsModal" type="button" aria-label="Close modal" class="text-xs font-bold text-[#526583] shrink-0">✕</button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -1916,7 +1939,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <h3 class="text-base font-bold text-[#10234b]">📥 Import Roll-Number Roster</h3>
           <p id="bulkRosterSub" class="text-xs text-[#526583] mt-0.5">Homeroom Class</p>
         </div>
-        <button id="closeBulkRosterModal" type="button" class="text-xs font-bold text-[#526583] shrink-0">✕</button>
+        <button id="closeBulkRosterModal" type="button" aria-label="Close modal" class="text-xs font-bold text-[#526583] shrink-0">✕</button>
       </div>
       <div class="space-y-2">
         <p class="text-[11px] text-[#526583]">Paste from Excel/Sheets or CSV (one student per line: <code class="px-1 py-0.5 rounded bg-[#eaf1fb] text-[#1455e8]">Roll, Student Name</code>):</p>
