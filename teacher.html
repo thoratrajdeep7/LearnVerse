@@ -266,7 +266,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </button>
       </form>
       <div class="space-y-2 pt-1">
-        <button id="installLoginPwaBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-xs font-extrabold">
+        <button id="installLoginPwaBtn" type="button" class="btn-3d w-full py-2.5 rounded-xl bg-[#e6f6f1] hover:bg-[#d5f0e7] text-[#13745b] border border-emerald-200 text-xs font-extrabold transition-colors">
           📲 Install Learnverse Teacher App
         </button>
         <button id="demoLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] text-xs font-bold">
@@ -1005,6 +1005,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       ["login", "pin-setup", "pin-lock", "app"].forEach((s) => {
         $(`view-${s}`)?.classList.toggle("hidden", s !== name);
       });
+      if (typeof syncHomeInstallVisibility === "function") syncHomeInstallVisibility(name);
     }
 
     async function sha256Hex(str) {
@@ -1018,25 +1019,128 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
     // ==================== PWA INSTALL & SERVICE WORKER ====================
     let deferredInstallPrompt = null;
+    let pwaJustInstalled = false;
+    const TEACHER_PWA_DISMISS_KEY = "learnverse_teacher_install_popup_dismissed";
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./teacher-sw.js", { scope: "./teacher.html" }).catch(() => {});
     }
+
+    function isRunningStandalone() {
+      return pwaJustInstalled
+        || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+        || window.navigator.standalone === true;
+    }
+
+    function isTeacherHomeVisible() {
+      const loginEl = $("view-login");
+      return Boolean(loginEl && !loginEl.classList.contains("hidden"));
+    }
+
+    function getInstallFallbackMessage() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      if (isIOS) {
+        return "On iPhone/iPad Safari: tap Share (↑) at the bottom, then choose 'Add to Home Screen'.";
+      }
+      return "To install in Chrome: tap the browser menu (⋮) in the top corner and select 'Install app' or 'Add to Home screen'.";
+    }
+
+    function closePwaInstallPopup(rememberDismiss = true) {
+      $("pwaInstallPopupModal")?.classList.add("hidden");
+      if (rememberDismiss) {
+        try { sessionStorage.setItem(TEACHER_PWA_DISMISS_KEY, "1"); } catch (_) {}
+      }
+    }
+
+    function openPwaInstallPopup(showFallback = false) {
+      if (isRunningStandalone() || !isTeacherHomeVisible()) return;
+      const tip = $("pwaInstallFallbackTip");
+      if (tip) {
+        if (showFallback && !deferredInstallPrompt) {
+          tip.textContent = getInstallFallbackMessage();
+          tip.classList.remove("hidden");
+        } else {
+          tip.classList.add("hidden");
+        }
+      }
+      $("pwaInstallPopupModal")?.classList.remove("hidden");
+    }
+
+    function syncHomeInstallVisibility(screenName) {
+      const onHome = screenName ? (screenName === "login") : isTeacherHomeVisible();
+      const showOnHome = onHome && !isRunningStandalone();
+      $("installLoginPwaBtn")?.classList.toggle("hidden", !showOnHome);
+      // Install button stays strictly on the home screen only
+      $("hdrInstallBtn")?.classList.add("hidden");
+      if (!showOnHome) {
+        $("pwaInstallPopupModal")?.classList.add("hidden");
+      }
+    }
+
+    async function triggerInstall() {
+      if (!deferredInstallPrompt) {
+        openPwaInstallPopup(true);
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          pwaJustInstalled = true;
+          closePwaInstallPopup(true);
+          syncHomeInstallVisibility();
+          if (typeof showToast === "function") showToast("Installing Learnverse Teacher...");
+        } else {
+          closePwaInstallPopup(true);
+        }
+      } catch (_) {
+        openPwaInstallPopup(true);
+      }
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      $("installLoginPwaBtn")?.classList.remove("hidden");
-      $("hdrInstallBtn")?.classList.remove("hidden");
+      syncHomeInstallVisibility();
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(TEACHER_PWA_DISMISS_KEY) === "1"; } catch (_) {}
+      if (!dismissed && isTeacherHomeVisible() && !isRunningStandalone()) {
+        openPwaInstallPopup(false);
+      }
     });
-    async function triggerInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
+
+    window.addEventListener("appinstalled", () => {
+      pwaJustInstalled = true;
       deferredInstallPrompt = null;
-      $("installLoginPwaBtn")?.classList.add("hidden");
-      $("hdrInstallBtn")?.classList.add("hidden");
-    }
+      closePwaInstallPopup(true);
+      syncHomeInstallVisibility();
+      if (typeof showToast === "function") showToast("Learnverse Teacher installed!");
+    });
+
     $("installLoginPwaBtn")?.addEventListener("click", triggerInstall);
-    $("hdrInstallBtn")?.addEventListener("click", triggerInstall);
+    $("pwaInstallPopupBtn")?.addEventListener("click", triggerInstall);
+    $("pwaInstallDismissBtn")?.addEventListener("click", () => closePwaInstallPopup(true));
+    $("closePwaInstallPopup")?.addEventListener("click", () => closePwaInstallPopup(true));
+    $("pwaInstallPopupModal")?.addEventListener("click", (e) => {
+      if (e.target === $("pwaInstallPopupModal")) closePwaInstallPopup(true);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("pwaInstallPopupModal") && !$("pwaInstallPopupModal").classList.contains("hidden")) {
+        closePwaInstallPopup(true);
+      }
+    });
+
+    syncHomeInstallVisibility();
+    setTimeout(() => {
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(TEACHER_PWA_DISMISS_KEY) === "1"; } catch (_) {}
+      if (!dismissed && isTeacherHomeVisible() && !isRunningStandalone()) {
+        openPwaInstallPopup(false);
+      }
+    }, 700);
 
     // ==================== THEME ====================
     function applyTheme(mode) {
@@ -2402,7 +2506,27 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#13745b;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
           .ok{color:#13745b;font-weight:700}.warn{color:#b91c1c;font-weight:700}
           @media print{.no-print{display:none!important}body{margin:10px}}
-        </style></head><body>
+        
+    /* ==================== PWA INSTALL POPUP ==================== */
+    @keyframes lvTeachInstallPopIn {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    #pwaInstallPopupCard {
+      will-change: transform, opacity;
+      transform: translateZ(0);
+      animation: lvTeachInstallPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #pwaInstallPopupCard { animation: none; }
+    }
+    body.theme-neon #pwaInstallPopupCard,
+    html.dark #pwaInstallPopupCard {
+      background: #0d1117 !important;
+      border-color: #263248 !important;
+      color: #f1f5f9 !important;
+    }
+</style></head><body>
         <div class="top">
           <div>
             <h1>Learnverse Teacher — Class Homework &amp; Attendance Digest</h1>
@@ -2685,5 +2809,31 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     });
 
 </script>
+
+  <!-- ==================== PWA INSTALL POPUP (TEACHER HOME SCREEN ONLY) ==================== -->
+  <div id="pwaInstallPopupModal" class="fixed inset-0 z-[65] hidden flex items-end sm:items-center justify-center p-4" style="background: rgba(12, 27, 58, 0.56); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-labelledby="pwaInstallPopupTitle">
+    <div id="pwaInstallPopupCard" class="w-full max-w-sm rounded-[1.75rem] bg-white p-5 sm:p-6 space-y-4 relative" style="border: 2px solid #d7e3f3; box-shadow: 0 22px 50px rgba(12, 27, 58, 0.28), 0 6px 0 #c9d9ee;">
+      <button id="closePwaInstallPopup" type="button" aria-label="Close install prompt" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#f1f5fb] hover:bg-[#e2eaf6] text-[#526583] flex items-center justify-center text-sm font-bold transition-colors">✕</button>
+      <div class="flex items-center gap-3.5 pr-7">
+        <img src="./logo.png" alt="Learnverse Teacher" class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-[#d7e3f3] shadow-sm" />
+        <div class="min-w-0">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] text-[10px] font-extrabold uppercase tracking-wider">Faculty App</span>
+          <h3 id="pwaInstallPopupTitle" class="font-display text-lg font-extrabold text-[#10234b] leading-tight mt-0.5">Install Teacher App</h3>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-[#526583] leading-relaxed">
+        Add Learnverse Teacher to your home screen for one-tap attendance, grading, and quick 4-digit PIN unlock.
+      </p>
+      <div id="pwaInstallFallbackTip" class="hidden rounded-xl bg-[#e6f6f1] border border-emerald-200 px-3.5 py-2.5 text-xs text-[#10234b] leading-relaxed"></div>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="pwaInstallPopupBtn" type="button" class="flex-1 btn-3d py-3 px-4 rounded-xl bg-[#13745b] hover:bg-[#0f5e49] text-white font-extrabold text-sm shadow-sm">
+          📲 Install
+        </button>
+        <button id="pwaInstallDismissBtn" type="button" class="px-4 py-3 rounded-xl bg-[#f1f5fb] hover:bg-[#e2eaf6] text-[#526583] border border-[#d7e3f3] font-bold text-sm transition-colors">
+          Not now
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

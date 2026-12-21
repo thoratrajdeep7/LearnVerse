@@ -682,6 +682,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <a href="#home-features" class="px-5 py-3 rounded-xl bg-white text-[#10234b] border border-[#d7e3f3] hover:bg-[#eaf1fb] font-semibold text-sm sm:text-base transition-colors">
             Explore features
           </a>
+          <button id="homeInstallAppBtn" type="button" class="btn-3d inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-[#9fd9c7] hover:bg-[#d5f0e7] font-semibold text-sm sm:text-base transition-colors">
+            <span aria-hidden="true">📲</span> Install App
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-[#526583]">
@@ -2293,6 +2296,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       $("studentStatsPill").classList.toggle("hidden", true);
       $("studentStatsPill").classList.toggle("sm:inline-flex", viewName === "student");
 
+      if (typeof syncHomeInstallVisibility === "function") syncHomeInstallVisibility(viewName);
       if (viewName === "home") {
         $("headerSubtitle").textContent = "School Homework & Parent Ecosystem";
         $("connectionBadge").textContent = "Ready";
@@ -3712,6 +3716,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           setView(state.authenticatedRole);
           return;
         }
+        if (typeof closePwaInstallPopup === "function") closePwaInstallPopup(false);
         $("roleChooserScreen")?.classList.remove("hidden");
       });
       $("closeRoleChooserScreen")?.addEventListener("click", () => {
@@ -6105,7 +6110,44 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#1455e8;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
           .ok{color:#13745b;font-weight:700}.warn{color:#b91c1c;font-weight:700}
           @media print{.no-print{display:none!important}body{margin:10px}}
-        </style></head><body>
+        
+    /* ==================== PWA INSTALL POPUP ==================== */
+    @keyframes lvInstallPopIn {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    #pwaInstallPopupCard {
+      will-change: transform, opacity;
+      transform: translateZ(0);
+      animation: lvInstallPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #pwaInstallPopupCard { animation: none; }
+    }
+    body.theme-neon #pwaInstallPopupCard {
+      background: #0d1117 !important;
+      border-color: #263248 !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(56, 189, 248, 0.14) !important;
+    }
+    body.theme-neon #pwaInstallPopupCard h3 { color: #f8fafc !important; }
+    body.theme-neon #pwaInstallPopupCard p { color: #94a3b8 !important; }
+    body.theme-neon #pwaInstallDismissBtn {
+      background: #161d29 !important;
+      border-color: #2b3a55 !important;
+      color: #cbd5e1 !important;
+    }
+    body.theme-neon #homeInstallAppBtn {
+      background: #0f2922 !important;
+      border-color: #1f6b56 !important;
+      color: #5eead4 !important;
+    }
+    body.theme-neon #pwaInstallFallbackTip {
+      background: #161d29 !important;
+      border-color: #2b3a55 !important;
+      color: #cbd5e1 !important;
+    }
+</style></head><body>
         <div class="top">
           <div>
             <h1>Learnverse Class Homework &amp; Attendance Digest</h1>
@@ -6591,18 +6633,120 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
     // ==================== PWA INSTALL & SERVICE WORKER ====================
     let deferredInstallPrompt = null;
+    let pwaJustInstalled = false;
+    const PWA_DISMISS_KEY = "learnverse_install_popup_dismissed";
+
+    function isRunningStandalone() {
+      return pwaJustInstalled
+        || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+        || window.navigator.standalone === true;
+    }
+
+    function getInstallFallbackMessage() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      if (isIOS) {
+        return "On iPhone/iPad Safari: tap Share (↑) at the bottom, then choose 'Add to Home Screen'.";
+      }
+      return "To install in Chrome: tap the browser menu (⋮) in the top corner and select 'Install app' or 'Add to Home screen'.";
+    }
+
+    function closePwaInstallPopup(rememberDismiss = true) {
+      $("pwaInstallPopupModal")?.classList.add("hidden");
+      if (rememberDismiss) {
+        try { sessionStorage.setItem(PWA_DISMISS_KEY, "1"); } catch (_) {}
+      }
+    }
+
+    function openPwaInstallPopup(showFallback = false) {
+      if (isRunningStandalone() || state.view !== "home") return;
+      const roleChooser = $("roleChooserScreen");
+      if (roleChooser && !roleChooser.classList.contains("hidden")) return;
+      const tip = $("pwaInstallFallbackTip");
+      if (tip) {
+        if (showFallback && !deferredInstallPrompt) {
+          tip.textContent = getInstallFallbackMessage();
+          tip.classList.remove("hidden");
+        } else {
+          tip.classList.add("hidden");
+        }
+      }
+      $("pwaInstallPopupModal")?.classList.remove("hidden");
+    }
+
+    function syncHomeInstallVisibility(viewName = state.view) {
+      const showOnHome = (viewName === "home") && !isRunningStandalone();
+      $("homeInstallAppBtn")?.classList.toggle("hidden", !showOnHome);
+      $("installPwaBtn")?.classList.toggle("hidden", !showOnHome);
+      if (!showOnHome) {
+        $("pwaInstallPopupModal")?.classList.add("hidden");
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        openPwaInstallPopup(true);
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          pwaJustInstalled = true;
+          closePwaInstallPopup(true);
+          syncHomeInstallVisibility(state.view);
+          if (typeof showToast === "function") showToast("Installing Learnverse App...");
+        } else {
+          closePwaInstallPopup(true);
+        }
+      } catch (_) {
+        openPwaInstallPopup(true);
+      }
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      $("installPwaBtn")?.classList.remove("hidden");
+      syncHomeInstallVisibility(state.view);
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(PWA_DISMISS_KEY) === "1"; } catch (_) {}
+      if (!dismissed && state.view === "home" && !isRunningStandalone()) {
+        openPwaInstallPopup(false);
+      }
     });
-    $("installPwaBtn")?.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+
+    window.addEventListener("appinstalled", () => {
+      pwaJustInstalled = true;
       deferredInstallPrompt = null;
-      $("installPwaBtn")?.classList.add("hidden");
+      closePwaInstallPopup(true);
+      syncHomeInstallVisibility(state.view);
+      if (typeof showToast === "function") showToast("Learnverse App installed!");
     });
+
+    $("installPwaBtn")?.addEventListener("click", triggerPwaInstall);
+    $("homeInstallAppBtn")?.addEventListener("click", triggerPwaInstall);
+    $("pwaInstallPopupBtn")?.addEventListener("click", triggerPwaInstall);
+    $("pwaInstallDismissBtn")?.addEventListener("click", () => closePwaInstallPopup(true));
+    $("closePwaInstallPopup")?.addEventListener("click", () => closePwaInstallPopup(true));
+    $("pwaInstallPopupModal")?.addEventListener("click", (e) => {
+      if (e.target === $("pwaInstallPopupModal")) closePwaInstallPopup(true);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("pwaInstallPopupModal") && !$("pwaInstallPopupModal").classList.contains("hidden")) {
+        closePwaInstallPopup(true);
+      }
+    });
+
+    syncHomeInstallVisibility(state.view);
+    setTimeout(() => {
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(PWA_DISMISS_KEY) === "1"; } catch (_) {}
+      if (!dismissed && state.view === "home" && !isRunningStandalone()) {
+        openPwaInstallPopup(false);
+      }
+    }, 700);
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -6905,5 +7049,31 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
     updateStudentSettingsSummary();
 
 </script>
+
+  <!-- ==================== PWA INSTALL POPUP (HOME SCREEN ONLY) ==================== -->
+  <div id="pwaInstallPopupModal" class="fixed inset-0 z-[65] hidden flex items-end sm:items-center justify-center p-4 no-print" style="background: rgba(12, 27, 58, 0.56); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);" role="dialog" aria-modal="true" aria-labelledby="pwaInstallPopupTitle">
+    <div id="pwaInstallPopupCard" class="w-full max-w-sm rounded-[1.75rem] bg-white p-5 sm:p-6 space-y-4 relative" style="border: 2px solid #d7e3f3; box-shadow: 0 22px 50px rgba(12, 27, 58, 0.28), 0 6px 0 #c9d9ee;">
+      <button id="closePwaInstallPopup" type="button" aria-label="Close install prompt" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#f1f5fb] hover:bg-[#e2eaf6] text-[#526583] flex items-center justify-center text-sm font-bold transition-colors">✕</button>
+      <div class="flex items-center gap-3.5 pr-7">
+        <img src="logo.png" alt="Learnverse" class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-[#d7e3f3] shadow-sm" />
+        <div class="min-w-0">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] text-[10px] font-extrabold uppercase tracking-wider">Web App</span>
+          <h3 id="pwaInstallPopupTitle" class="font-display text-lg font-extrabold text-[#10234b] leading-tight mt-0.5">Install Learnverse App</h3>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-[#526583] leading-relaxed">
+        Add Learnverse to your home screen for one-tap launch, smoother animations, and quick homework &amp; attendance checks.
+      </p>
+      <div id="pwaInstallFallbackTip" class="hidden rounded-xl bg-[#f4f8ff] border border-[#bfd4f8] px-3.5 py-2.5 text-xs text-[#10234b] leading-relaxed"></div>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button id="pwaInstallPopupBtn" type="button" class="flex-1 btn-3d py-3 px-4 rounded-xl bg-[#1455e8] hover:bg-[#0f45c7] text-white font-extrabold text-sm shadow-sm">
+          📲 Install
+        </button>
+        <button id="pwaInstallDismissBtn" type="button" class="px-4 py-3 rounded-xl bg-[#f1f5fb] hover:bg-[#e2eaf6] text-[#526583] border border-[#d7e3f3] font-bold text-sm transition-colors">
+          Not now
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
