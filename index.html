@@ -1899,8 +1899,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <button id="closeParentIncompleteAlert" type="button" aria-label="Close alert" class="w-8 h-8 rounded-full bg-[#eef3fb] hover:bg-[#dce8fa] text-[#10234b] font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
       <div id="parentIncompleteAlertBody" class="space-y-2 text-xs text-[#10234b] max-h-56 overflow-y-auto"></div>
-      <button id="parentIncompleteAlertOkBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">
-        Got It, I Will Check
+      <button id="parentIncompleteAlertOkBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-[#13745b] hover:bg-[#0f5c48] text-white font-extrabold text-sm">
+        ✓ Got it, I will check
       </button>
     </div>
   </div>
@@ -1915,10 +1915,18 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </div>
         <button id="closeBlankCopyModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
-      <div class="space-y-1.5">
-        <label for="blankReasonInput" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Note / Subject (Optional)</label>
-        <input id="blankReasonInput" type="text" maxlength="160" placeholder="e.g., Science CW notebook incomplete" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold" />
-        <p class="text-[11px] text-[#526583]">Leave blank to send a general Incomplete Notebook alert straight to the Parent tab.</p>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="blankReasonInput" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Write a Note for Parents (Optional)</label>
+          <span id="blankReasonCount" class="text-[10px] font-bold text-[#526583]">0/280</span>
+        </div>
+        <textarea id="blankReasonInput" rows="3" maxlength="280" placeholder="Write a short note for the parent, e.g., Science CW notebook is incomplete. Please check and sign." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold resize-none focus:outline-none focus:ring-2 focus:ring-[#1455e8]"></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1455e8] text-[10px] font-bold transition" data-note="Notebook incomplete">Notebook incomplete</button>
+          <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1455e8] text-[10px] font-bold transition" data-note="Please check &amp; sign">Please check &amp; sign</button>
+          <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1455e8] text-[10px] font-bold transition" data-note="Complete by tomorrow">Complete by tomorrow</button>
+        </div>
+        <p class="text-[11px] text-[#526583]">Sends straight to the Parent tab with a <strong>"Got it, I will check"</strong> button so teachers see confirmation.</p>
       </div>
       <p id="blankModalStatus" class="text-xs font-semibold text-[#526583] min-h-[1.25rem]"></p>
       <div class="flex flex-wrap gap-2">
@@ -4136,48 +4144,110 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         if ($("pinInput").value.length < 4) { $("pinInput").value += k.dataset.key; syncPinDots(); }
       }));
       $("pinClear").addEventListener("click", () => { $("pinInput").value = ""; $("pinError").textContent = ""; syncPinDots(); });
-            async function acknowledgeParentItem(itemType, itemId) {
+            async function acknowledgeParentItem(itemType, itemId, opts = {}) {
         const payload = state.parentHistoryPayload;
-        if (!payload) return;
+        if (!payload) return { ok: false, error: "Parent view is locked." };
         let ackAt = new Date().toISOString();
-        if (state.liveMode && sb && state.lastUnlockedPin) {
+        const isSynthetic = /^(demo-|local-gen-|hw-|gen-note-flag-)/.test(String(itemId));
+        if (state.liveMode && sb && state.lastUnlockedPin && !isSynthetic) {
           const { data, error } = await sb.rpc("acknowledge_parent_item_rpc", {
             p_item_type: itemType,
             p_item_id: itemId,
             p_pin: state.lastUnlockedPin
           });
           if (error || !data?.acknowledged) {
-            showToast(data?.error || error?.message || "Could not acknowledge right now.");
-            return;
+            const msg = data?.error || error?.message || "Could not send acknowledgment right now.";
+            if (!opts.silent) showToast(msg);
+            return { ok: false, error: msg };
           }
           if (data.acknowledged_at) ackAt = data.acknowledged_at;
         }
         const list = itemType === "blank_flag" ? (payload.blank_flags || []) : (payload.notes || []);
         const target = list.find((x) => String(x.id) === String(itemId));
         if (target) target.parent_acknowledged_at = ackAt;
-        renderUnlockedParentLists(payload);
-        showToast("Acknowledged ✓");
+        const localList = (state.generalBlankFlags && state.generalBlankFlags[state.profile?.id]) || [];
+        const localTarget = localList.find((x) => String(x.id) === String(itemId));
+        if (localTarget) localTarget.parent_acknowledged_at = ackAt;
+        if (!opts.skipRender) {
+          renderUnlockedParentLists(payload);
+          showToast("Got it — Sent to teacher ✓");
+        }
+        return { ok: true, acknowledged_at: ackAt };
       }
 
       function showParentIncompletePopup(flagsList) {
         const modal = $("parentIncompleteAlertModal");
         const body = $("parentIncompleteAlertBody");
-        if (!modal || !body || !flagsList || !flagsList.length) return;
-        body.innerHTML = flagsList.map((f) => {
-          const title = escapeHtml(f.assignment?.title || f.title || "Homework Assignment");
+        if (!modal || !body) return;
+        if (!flagsList || !flagsList.length) {
+          state.activePopupFlags = [];
+          modal.classList.add("hidden");
+          return;
+        }
+        const wasHidden = modal.classList.contains("hidden");
+        state.activePopupFlags = flagsList;
+        body.innerHTML = flagsList.map((f, idx) => {
+          const fid = f.id || `demo-flag-${idx}`;
+          const ackType = f._ackType || "blank_flag";
+          const title = escapeHtml(f.assignment?.title || f.title || "Incomplete Notebook");
           const dt = f.flagged_at ? `Flagged ${formatDisplayDate(f.flagged_at)}` : "Marked Incomplete by Teacher";
-          return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+          return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex flex-col gap-2">
             <div>
               <p class="font-bold text-rose-800">🚩 ${title}</p>
               <p class="text-[11px] text-rose-700 mt-0.5">${dt} · Please complete the notebook work.</p>
             </div>
+            <div class="flex justify-end">
+              <button type="button" data-ack-type="${escapeHtml(ackType)}" data-ack-id="${escapeHtml(fid)}" class="ack-popup-item-btn px-3 py-1.5 rounded-lg bg-[#13745b] hover:bg-[#0f5c48] text-white text-[11px] font-bold">✓ Got it, I will check</button>
+            </div>
           </div>`;
         }).join("");
+        body.querySelectorAll(".ack-popup-item-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            const orig = btn.textContent;
+            btn.textContent = "Sending...";
+            const res = await acknowledgeParentItem(btn.dataset.ackType, btn.dataset.ackId);
+            if (!res.ok) {
+              btn.disabled = false;
+              btn.textContent = orig;
+            }
+          });
+        });
         modal.classList.remove("hidden");
-        if (typeof eagleCheer === "function") eagleCheer("Gentle reminder: a notebook is marked incomplete. Finish it cleanly and bounce back!", { durationMs: 5600, soundKind: "alert", speak: true });
+        if (wasHidden && typeof eagleCheer === "function") {
+          eagleCheer("Gentle reminder: a notebook is marked incomplete. Finish it cleanly and bounce back!", { durationMs: 5600, soundKind: "alert", speak: true });
+        }
       }
       $("closeParentIncompleteAlert")?.addEventListener("click", () => $("parentIncompleteAlertModal")?.classList.add("hidden"));
-      $("parentIncompleteAlertOkBtn")?.addEventListener("click", () => $("parentIncompleteAlertModal")?.classList.add("hidden"));
+      $("parentIncompleteAlertOkBtn")?.addEventListener("click", async () => {
+        const btn = $("parentIncompleteAlertOkBtn");
+        const pending = (state.activePopupFlags || []).filter((f) => !f.parent_acknowledged_at);
+        if (!pending.length) {
+          $("parentIncompleteAlertModal")?.classList.add("hidden");
+          return;
+        }
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Sending to teacher...";
+        let anyFailed = false;
+        let firstErr = "";
+        for (const f of pending) {
+          const res = await acknowledgeParentItem(f._ackType || "blank_flag", f.id, { silent: true, skipRender: true });
+          if (!res.ok) {
+            anyFailed = true;
+            if (!firstErr) firstErr = res.error || "Could not send acknowledgment.";
+          }
+        }
+        btn.disabled = false;
+        btn.textContent = orig;
+        if (state.parentHistoryPayload) renderUnlockedParentLists(state.parentHistoryPayload);
+        if (anyFailed) {
+          showToast(firstErr);
+        } else {
+          $("parentIncompleteAlertModal")?.classList.add("hidden");
+          showToast("Got it — Sent to teacher ✓");
+        }
+      });
       $("parentIncompleteAlertModal")?.addEventListener("click", (e) => {
         if (e.target === $("parentIncompleteAlertModal")) $("parentIncompleteAlertModal").classList.add("hidden");
       });
@@ -4214,8 +4284,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               if (!f.id) f.id = fid;
               const ackType = f._ackType || "blank_flag";
               const ackHtml = f.parent_acknowledged_at
-                ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${formatDisplayDate(f.parent_acknowledged_at)})</span>`
-                : `<button type="button" data-ack-type="${ackType}" data-ack-id="${fid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
+                ? `<span class="text-[10px] font-bold text-[#13745b] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">✓ Got it — Sent to teacher (${formatDisplayDate(f.parent_acknowledged_at)})</span>`
+                : `<button type="button" data-ack-type="${escapeHtml(ackType)}" data-ack-id="${escapeHtml(fid)}" class="ack-parent-item-btn px-2.5 py-1 rounded-lg bg-[#13745b] hover:bg-[#0f5c48] text-white text-[10px] font-bold">✓ Got it, I will check</button>`;
               const dtStr = f.flagged_at ? ` · ${formatDisplayDate(f.flagged_at)}` : "";
               return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -4229,6 +4299,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         const unackedFlags = allFlags.filter((f) => !f.parent_acknowledged_at);
         if (unackedFlags.length) {
           showParentIncompletePopup(unackedFlags);
+        } else {
+          state.activePopupFlags = [];
+          $("parentIncompleteAlertModal")?.classList.add("hidden");
         }
 
         $("parentNotesList").innerHTML = regularNotes.length
@@ -4237,7 +4310,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               if (!n.id) n.id = nid;
               const ackHtml = n.parent_acknowledged_at
                 ? `<span class="text-[10px] font-bold text-[#13745b]">✓ Acknowledged (${formatDisplayDate(n.parent_acknowledged_at)})</span>`
-                : `<button type="button" data-ack-type="note" data-ack-id="${nid}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
+                : `<button type="button" data-ack-type="note" data-ack-id="${escapeHtml(nid)}" class="ack-parent-item-btn px-2 py-0.5 rounded-lg bg-[#1455e8] text-white text-[10px] font-bold">✓ Acknowledge</button>`;
               return `<div class="p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
                 <div><span class="text-[#1455e8] font-semibold">${escapeHtml(n.teacher?.full_name || "Teacher")}:</span> ${escapeHtml(n.note_text)}</div>
                 ${ackHtml}
@@ -4904,6 +4977,18 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
       $("closeBlankCopyModal")?.addEventListener("click", () => $("blankCopyModal").classList.add("hidden"));
       $("confirmBlankFlagBtn")?.addEventListener("click", () => applyBlankFlag(true));
+    $("blankReasonInput")?.addEventListener("input", () => {
+      if ($("blankReasonCount")) $("blankReasonCount").textContent = `${$("blankReasonInput").value.length}/280`;
+    });
+    document.querySelectorAll(".blank-note-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ta = $("blankReasonInput");
+        if (!ta) return;
+        ta.value = chip.dataset.note || "";
+        ta.focus();
+        if ($("blankReasonCount")) $("blankReasonCount").textContent = `${ta.value.length}/280`;
+      });
+    });
       $("undoBlankFlagBtn")?.addEventListener("click", () => applyBlankFlag(false));
       // Neon Black Mode Theme Toggle + Persistence
       function applyTheme(mode) {

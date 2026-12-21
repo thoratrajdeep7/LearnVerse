@@ -754,10 +754,18 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </div>
         <button id="closeBlankCopyModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
-      <div class="space-y-1.5">
-        <label for="blankReasonInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583]">Note / Subject (Optional)</label>
-        <input id="blankReasonInput" type="text" maxlength="160" placeholder="e.g., Maths CW notebook incomplete" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
-        <p class="text-[11px] text-[#526583]">No assignment needed — sends straight to the Parent tab alert popup.</p>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="blankReasonInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583]">Write a Note for Parents (Optional)</label>
+          <span id="blankReasonCount" class="text-[10px] font-bold text-[#526583]">0/280</span>
+        </div>
+        <textarea id="blankReasonInput" rows="3" maxlength="280" placeholder="Write a short note for the parent, e.g., Maths CW notebook is incomplete from chapter 4. Please check and sign." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold text-[#10234b] resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#13745b] text-[10px] font-bold transition" data-note="Notebook incomplete">Notebook incomplete</button>
+          <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#13745b] text-[10px] font-bold transition" data-note="Please check &amp; sign">Please check &amp; sign</button>
+          <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#13745b] text-[10px] font-bold transition" data-note="Complete by tomorrow">Complete by tomorrow</button>
+        </div>
+        <p class="text-[11px] text-[#526583]">Sends straight to the Parent tab with a <strong>"Got it, I will check"</strong> button. You'll see confirmation on the Students tab once they tap it.</p>
       </div>
       <p id="blankModalStatus" class="text-xs font-semibold text-[#526583] min-h-[1.25rem]"></p>
       <div class="flex gap-2">
@@ -1126,11 +1134,24 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     async function fetchTeacherFlagsAndSubs() {
       if (!state.liveMode || !sb) return;
       const ids = state.assignments.map((a) => a.id).filter(Boolean);
-      const subP = ids.length
-        ? sb.from("submissions").select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at").in("assignment_id", ids)
-        : Promise.resolve({ data: [] });
-      const noteP = sb.from("private_notes").select("id, student_id, note_text, created_at").eq("audience", "parent").ilike("note_text", `${INCOMPLETE_PREFIX}%`).order("created_at", { ascending: false });
-      const [{ data: subData }, { data: flagNotes }] = await Promise.all([subP, noteP]);
+      const fetchSubs = async () => {
+        if (!ids.length) return { data: [] };
+        let res = await sb.from("submissions").select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at, parent_acknowledged_at").in("assignment_id", ids);
+        if (res.error && /parent_acknowledged_at|column/i.test(res.error.message || "")) {
+          res = await sb.from("submissions").select("assignment_id, student_id, marked_done, mcq_score, blank_copy_flagged, flagged_at").in("assignment_id", ids);
+        }
+        if (res.error) console.warn("fetchSubs warning:", res.error.message);
+        return res;
+      };
+      const fetchFlagNotes = async () => {
+        let res = await sb.from("private_notes").select("id, student_id, note_text, created_at, parent_acknowledged_at").eq("audience", "parent").ilike("note_text", `${INCOMPLETE_PREFIX}%`).order("created_at", { ascending: false });
+        if (res.error && /parent_acknowledged_at|column/i.test(res.error.message || "")) {
+          res = await sb.from("private_notes").select("id, student_id, note_text, created_at").eq("audience", "parent").ilike("note_text", `${INCOMPLETE_PREFIX}%`).order("created_at", { ascending: false });
+        }
+        if (res.error) console.warn("fetchFlagNotes warning:", res.error.message);
+        return res;
+      };
+      const [{ data: subData }, { data: flagNotes }] = await Promise.all([fetchSubs(), fetchFlagNotes()]);
       if (subData) state.submissions = subData;
       const gMap = {};
       (flagNotes || []).forEach((n) => {
@@ -1141,6 +1162,25 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       const flaggedSet = new Set(state.submissions.filter((s) => s.blank_copy_flagged).map((s) => s.student_id));
       Object.keys(gMap).forEach((sid) => { if (gMap[sid].length) flaggedSet.add(sid); });
       state.students.forEach((st) => { st.blank_flagged = flaggedSet.has(st.id); });
+    }
+
+    function getStudentFlagAckInfo(studentId) {
+      const gFlags = state.generalFlags[studentId] || [];
+      const subFlags = state.submissions.filter((x) => String(x.student_id) === String(studentId) && x.blank_copy_flagged);
+      const allFlagItems = [
+        ...gFlags.map((n) => ({ at: n.created_at || "", ackAt: n.parent_acknowledged_at || null, note: stripIncompletePrefix(n.note_text) })),
+        ...subFlags.map((x) => ({ at: x.flagged_at || "", ackAt: x.parent_acknowledged_at || null, note: "" }))
+      ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      if (!allFlagItems.length) return { flagged: false, ackAt: null, note: "", unackedCount: 0 };
+      const unackedCount = allFlagItems.filter((i) => !i.ackAt).length;
+      const latest = allFlagItems[0];
+      const latestNote = (allFlagItems.find((i) => i.note && i.note.trim()) || {}).note || "";
+      return {
+        flagged: true,
+        ackAt: unackedCount === 0 ? latest.ackAt : null,
+        unackedCount,
+        note: latestNote.replace(/\s*[—-]\s*Incomplete Notebook marked by teacher\. Please check your child's notebook\.?$/i, "").trim()
+      };
     }
 
     function enterApp() {
@@ -1816,15 +1856,27 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         box.innerHTML = `<div class="card-3d rounded-2xl p-4 text-xs text-[#526583]">No students match this filter.</div>`;
         return;
       }
-      box.innerHTML = filtered.map((s) => `
-        <div class="card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${s.blank_flagged ? "border-2 border-rose-400 bg-rose-50/75" : ""}">
+      box.innerHTML = filtered.map((s) => {
+        const flagInfo = s.blank_flagged ? getStudentFlagAckInfo(s.id) : { flagged: false, ackAt: null, note: "" };
+        const ackBadge = !s.blank_flagged
+          ? ""
+          : flagInfo.ackAt
+            ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#13745b] border border-emerald-300">✓ Parent acknowledged (${formatDisplayDate(flagInfo.ackAt)})</span>`
+            : `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">⏳ Waiting for parent${flagInfo.unackedCount > 1 ? ` (${flagInfo.unackedCount})` : ""}</span>`;
+        const noteLine = (s.blank_flagged && flagInfo.note && !/^Incomplete Notebook marked by teacher/i.test(flagInfo.note))
+          ? `<p class="text-[11px] font-semibold text-rose-700 mt-1">📝 Note to parent: ${escapeHtml(flagInfo.note)}</p>`
+          : "";
+        return `
+        <div class="card-3d rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${s.blank_flagged ? (flagInfo.ackAt ? "border-2 border-emerald-400 bg-emerald-50/45" : "border-2 border-rose-400 bg-rose-50/75") : ""}">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${s.roll_number}</span>
               <h3 class="text-sm font-bold text-[#10234b]">${escapeHtml(s.full_name)}</h3>
               ${s.blank_flagged ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">🚩 Incomplete Notebook Marked</span>` : ""}
+              ${ackBadge}
             </div>
             <p class="text-xs text-[#526583] mt-1">${escapeHtml(s.class_name)} • 🔥 ${s.streak_count || 0}d • ⚡ ${s.xp || 0} XP</p>
+            ${noteLine}
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-id="${escapeHtml(s.id)}" class="flag-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600 ring-2 ring-rose-300" : "bg-rose-600"} text-white text-xs font-bold">${s.blank_flagged ? "🚩 Marked Incomplete (Manage)" : "🚩 Incomplete Notebook"}</button>
@@ -1832,7 +1884,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             <button type="button" data-id="${escapeHtml(s.id)}" class="pin-reset-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
       box.querySelectorAll(".flag-btn").forEach((b) => b.addEventListener("click", () => openBlankModal(b.dataset.id)));
       box.querySelectorAll(".note-btn").forEach((b) => b.addEventListener("click", () => openNoteModal(b.dataset.id)));
       box.querySelectorAll(".pin-reset-btn").forEach((b) => b.addEventListener("click", () => openResetPinModal(b.dataset.id)));
@@ -1851,15 +1904,22 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       $("blankModalTitle").textContent = `Incomplete Notebook: ${s.full_name}`;
       $("blankModalSub").textContent = `${s.class_name} • Roll #${s.roll_number}`;
       $("blankReasonInput").value = "";
+      if ($("blankReasonCount")) $("blankReasonCount").textContent = "0/280";
       const updateStatus = () => {
         const gf = state.generalFlags[s.id] || [];
+        const info = getStudentFlagAckInfo(s.id);
         const el = $("blankModalStatus");
         if (s.blank_flagged || gf.length) {
-          el.className = "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
-          el.textContent = gf[0] ? `🚩 Currently flagged: ${stripIncompletePrefix(gf[0].note_text)}` : "🚩 Currently flagged. Tap Undo Flag to clear.";
+          const ackLine = info.ackAt
+            ? ` · ✓ Parent acknowledged (${formatDisplayDate(info.ackAt)})`
+            : ` · ⏳ Waiting for parent ("Got it, I will check")`;
+          el.className = info.ackAt
+            ? "text-xs font-semibold text-[#13745b] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"
+            : "text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2";
+          el.textContent = (gf[0] ? `🚩 Currently flagged: ${stripIncompletePrefix(gf[0].note_text)}` : "🚩 Currently flagged.") + ackLine;
         } else {
           el.className = "text-xs font-semibold text-[#526583]";
-          el.textContent = "Not flagged yet. Tap Flag Incomplete to notify the Parent tab immediately.";
+          el.textContent = "Not flagged yet. Write an optional note and tap Flag Incomplete to notify the Parent tab.";
         }
       };
       updateStatus();
@@ -1913,7 +1973,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           await fetchTeacherFlagsAndSubs();
         } else {
           if (shouldFlag) {
-            state.generalFlags[s.id] = [{ id: `df-${Date.now()}`, note_text: noteText, created_at: new Date().toISOString() }, ...(state.generalFlags[s.id] || [])];
+            state.generalFlags[s.id] = [{ id: `df-${Date.now()}`, note_text: noteText, created_at: new Date().toISOString(), parent_acknowledged_at: null }, ...(state.generalFlags[s.id] || [])];
           } else {
             state.generalFlags[s.id] = [];
           }
@@ -1932,6 +1992,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         statusEl.textContent = shouldFlag
           ? `✅ Flagged! Incomplete Notebook alert sent to ${s.full_name}'s Parent tab.`
           : `✅ Cleared Incomplete Notebook flag for ${s.full_name}.`;
+        if (shouldFlag && $("blankReasonInput")) { $("blankReasonInput").value = ""; if ($("blankReasonCount")) $("blankReasonCount").textContent = "0/280"; }
         renderStudents();
         renderAnalytics();
         showToast(shouldFlag ? `🚩 Flagged ${s.full_name}!` : `✓ Cleared flag for ${s.full_name}.`);
@@ -1943,6 +2004,20 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     }
     $("confirmBlankFlagBtn").addEventListener("click", () => applyBlankFlag(true));
     $("undoBlankFlagBtn").addEventListener("click", () => applyBlankFlag(false));
+    if ($("blankReasonInput")) {
+      $("blankReasonInput").addEventListener("input", () => {
+        if ($("blankReasonCount")) $("blankReasonCount").textContent = `${$("blankReasonInput").value.length}/280`;
+      });
+    }
+    document.querySelectorAll(".blank-note-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ta = $("blankReasonInput");
+        if (!ta) return;
+        ta.value = chip.dataset.note || "";
+        ta.focus();
+        if ($("blankReasonCount")) $("blankReasonCount").textContent = `${ta.value.length}/280`;
+      });
+    });
 
     // ==================== PRIVATE NOTES WITH READ RECEIPTS ====================
     async function openNoteModal(id) {
