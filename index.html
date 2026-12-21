@@ -1084,9 +1084,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Submit Parent ID</button>
         </form>
         <form id="parentSetupForm" class="hidden space-y-3 text-left">
-          <input id="setupPin1" type="password" inputmode="numeric" maxlength="4" required placeholder="Create 4-digit PIN"
+          <input id="setupPin1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required placeholder="Create 4-digit PIN"
             class="w-full text-center tracking-[0.4em] text-lg font-extrabold bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] rounded-xl py-2" />
-          <input id="setupPin2" type="password" inputmode="numeric" maxlength="4" required placeholder="Confirm 4-digit PIN"
+          <input id="setupPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required placeholder="Confirm 4-digit PIN"
             class="w-full text-center tracking-[0.4em] text-lg font-extrabold bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] rounded-xl py-2" />
           <p id="setupPinError" class="text-xs text-rose-600 min-h-[1rem]"></p>
           <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Create 4-Digit Parent PIN</button>
@@ -1103,7 +1103,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#1455e8] bg-transparent transition-all"></span>
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#1455e8] bg-transparent transition-all"></span>
         </div>
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"
           class="w-36 mx-auto block text-center tracking-[0.6em] text-xl font-extrabold bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] rounded-xl py-2" />
         <p id="pinError" class="text-xs text-rose-600 min-h-[1rem]"></p>
         <div class="grid grid-cols-3 gap-2 max-w-[220px] mx-auto">
@@ -1318,9 +1318,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <div class="flex items-center justify-between gap-2">
           <h3 id="sCalMonthLabel" class="font-display text-sm sm:text-base font-bold text-[#10234b]">Month</h3>
           <div class="flex items-center gap-1.5">
-            <button id="sCalPrevBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold hover:border-[#1455e8] border border-[#d7e3f3]">←</button>
+            <button id="sCalPrevBtn" type="button" aria-label="Previous month" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold hover:border-[#1455e8] border border-[#d7e3f3]">←</button>
             <button id="sCalTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-[#1455e8] text-xs font-bold border border-[#d7e3f3] hover:bg-[#eaf1fb]">Today</button>
-            <button id="sCalNextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold hover:border-[#1455e8] border border-[#d7e3f3]">→</button>
+            <button id="sCalNextBtn" type="button" aria-label="Next month" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold hover:border-[#1455e8] border border-[#d7e3f3]">→</button>
           </div>
         </div>
         <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#526583] uppercase">
@@ -1631,9 +1631,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <div class="flex items-center justify-between gap-2">
           <h3 id="tCalMonthLabel" class="font-display text-sm sm:text-base font-bold text-[#10234b]">Month</h3>
           <div class="flex items-center gap-1.5">
-            <button id="tCalPrevBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold border border-[#d7e3f3]">←</button>
+            <button id="tCalPrevBtn" type="button" aria-label="Previous month" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold border border-[#d7e3f3]">←</button>
             <button id="tCalTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-[#1455e8] text-xs font-bold border border-[#d7e3f3] hover:bg-[#eaf1fb]">Today</button>
-            <button id="tCalNextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold border border-[#d7e3f3]">→</button>
+            <button id="tCalNextBtn" type="button" aria-label="Next month" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-bold border border-[#d7e3f3]">→</button>
           </div>
         </div>
         <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#526583] uppercase">
@@ -1843,9 +1843,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <input id="modalParentId" type="text" placeholder="Parent ID (e.g., parent0001)"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="modalParentPin1" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"
+          <input id="modalParentPin1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-digit PIN"
             class="w-full text-center tracking-[0.35em] text-base font-extrabold bg-[#f8fbff] border border-[#d7e3f3] rounded-xl py-2" />
-          <input id="modalParentPin2" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm"
+          <input id="modalParentPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Confirm"
             class="w-full text-center tracking-[0.35em] text-base font-extrabold bg-[#f8fbff] border border-[#d7e3f3] rounded-xl py-2" />
         </div>
         <p id="modalParentErr" class="text-xs text-rose-600 min-h-[1rem]"></p>
@@ -2805,7 +2805,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               <td class="py-2 text-right whitespace-nowrap">
                 <button type="button" data-id="${h.id}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] hover:opacity-90 mr-1">📋 Roster</button>
                 <button type="button" data-id="${h.id}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] hover:bg-[#dce8fb] mr-1">✏️ Edit</button>
-                <button type="button" data-id="${h.id}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100">🗑️</button>
+                <button type="button" data-id="${escapeHtml(h.id)}" aria-label="Delete homework" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100">🗑️</button>
               </td>
             </tr>`;
           }).join("")

@@ -540,9 +540,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               <div class="flex items-center justify-between gap-2">
                 <h2 id="calMonthLabel" class="font-display text-base font-extrabold text-[#10234b]">Month</h2>
                 <div class="flex gap-1.5">
-                  <button id="calPrevBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-xs font-bold border border-[#d7e3f3]">←</button>
+                  <button id="calPrevBtn" type="button" aria-label="Previous month" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-xs font-bold border border-[#d7e3f3]">←</button>
                   <button id="calTodayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-[#1455e8] text-xs font-bold border border-[#d7e3f3]">Today</button>
-                  <button id="calNextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-xs font-bold border border-[#d7e3f3]">→</button>
+                  <button id="calNextBtn" type="button" aria-label="Next month" class="px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-xs font-bold border border-[#d7e3f3]">→</button>
                 </div>
               </div>
               <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#526583] uppercase">
@@ -706,8 +706,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             <div class="card-3d rounded-3xl p-5 space-y-3">
               <h3 class="text-sm font-extrabold text-[#10234b]">🔐 Change 4-Digit Security PIN</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input id="changePinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
-                <input id="changePinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
+                <input id="changePinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
+                <input id="changePinConfirm" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Confirm PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
               </div>
               <p id="changePinMsg" class="text-xs font-semibold text-[#526583] min-h-[1rem]"></p>
               <button id="changePinSaveBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#46358d] text-white text-xs font-extrabold">Update 4-Digit PIN</button>
@@ -1657,8 +1657,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <td class="py-2 text-right whitespace-nowrap">
             <button type="button" data-id="${escapeHtml(h.id)}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] mr-1">📋 Roster</button>
             <button type="button" data-id="${escapeHtml(h.id)}" title="Copy to form" class="copy-hw-btn px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px] mr-1">📋 Copy</button>
-            <button type="button" data-id="${escapeHtml(h.id)}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] mr-1">✏️</button>
-            <button type="button" data-id="${escapeHtml(h.id)}" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">🗑️</button>
+            <button type="button" data-id="${escapeHtml(h.id)}" aria-label="Edit homework" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] mr-1">✏️</button>
+            <button type="button" data-id="${escapeHtml(h.id)}" aria-label="Delete homework" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">🗑️</button>
           </td>
         </tr>`;
       }).join("");
