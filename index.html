@@ -534,10 +534,17 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      animation: lvEagleBob 3.2s ease-in-out infinite;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      will-change: transform;
+      transform: translateZ(0);
+      contain: layout style;
+      animation: lvEagleBob 3.6s ease-in-out infinite;
+      transition: transform 0.14s ease-out;
       position: relative;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #eagleMascotBtn, #eagleMascotBtn .lv-tassel { animation: none !important; }
     }
     #eagleMascotBtn:hover {
       transform: scale(1.07);
@@ -563,7 +570,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       font-weight: 700;
       box-shadow: 0 10px 24px rgba(16, 35, 75, 0.16);
       position: relative;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      will-change: transform, opacity;
+      transform: translateZ(0);
+      transition: opacity 0.18s ease-out, transform 0.18s ease-out;
     }
     #eagleSpeechBubble.eagle-bubble-hide {
       opacity: 0;
@@ -1701,7 +1710,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <div class="modal-3d-enter card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Student Sign In</h3>
-        <button id="closeStudentAuth" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+        <button id="closeStudentAuth" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <p class="text-xs text-[#526583]">Sign in with your assigned Student ID and Password. You stay signed in on this device until you tap Sign Out.</p>
       <form id="studentAuthForm" class="space-y-3">
@@ -1733,7 +1742,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <div class="modal-3d-enter card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Teacher Sign In</h3>
-        <button id="closeTeacherAuth" type="button" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
+        <button id="closeTeacherAuth" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <p class="text-xs text-[#526583]">Sign in with your assigned Teacher ID and Password. You stay signed in on this device until you tap Sign Out.</p>
       <form id="teacherAuthForm" class="space-y-3">
@@ -2539,11 +2548,6 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       hw.incomplete_notebook = false;
       hw.submitted_at = new Date().toISOString();
       hw.mcq_score = score;
-      if (hw._isNewStreakDay) {
-        triggerStreakCelebration(state.profile.streak_count || 1, state.profile.xp || 0);
-      } else {
-        showToast(`Great work! +${50 + (score * 10)} XP earned (Streak stays at ${state.profile.streak_count || 1} day — already counted today)`);
-      }
       $("streakCount").textContent = state.profile.streak_count ?? 0;
       $("xpCount").textContent = state.profile.xp ?? 0;
       renderStudentHomework();
@@ -2551,14 +2555,28 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       renderStudentAnalytics();
       if (typeof renderDateStreakTab === "function") renderDateStreakTab("student");
 
+      const earnedThisTask = 50 + (score * 10);
       const remaining = state.assignments.filter((a) => !a.done).length;
-      $("congratsTitle").textContent = remaining === 0 ? "Congratulations!" : "Great job!";
-      $("congratsMessage").textContent = remaining === 0
-        ? "You did today's tasks!"
-        : `Task completed! ${remaining} more task(s) left for today.`;
-      $("congratsStreak").textContent = state.profile.streak_count ?? 0;
-      $("congratsXp").textContent = state.profile.xp ?? 0;
-      $("congratsModal").classList.remove("hidden");
+      const openCongratsCleanly = () => {
+        $("congratsTitle").textContent = remaining === 0 ? "Congratulations!" : "Great job!";
+        $("congratsMessage").textContent = remaining === 0
+          ? "You finished all of today's tasks! Soar high!"
+          : `Task completed (+${earnedThisTask} XP)! ${remaining} more task${remaining === 1 ? "" : "s"} left today.`;
+        $("congratsStreak").textContent = state.profile.streak_count ?? 0;
+        $("congratsXp").textContent = state.profile.xp ?? 0;
+        $("congratsModal").classList.remove("hidden");
+      };
+
+      if (hw._isNewStreakDay) {
+        // Show streak celebration cleanly FIRST, then reveal congrats modal on close (zero overlap!)
+        triggerStreakCelebration(state.profile.streak_count || 1, state.profile.xp || 0, earnedThisTask, openCongratsCleanly);
+      } else {
+        openCongratsCleanly();
+        showToast(`Great work! +${earnedThisTask} XP earned (Streak stays at ${state.profile.streak_count || 1} day — already counted today)`);
+        if (typeof eagleCheer === "function") {
+          eagleCheer(`Nice! Plus ${earnedThisTask} XP earned!`, { durationMs: 3600, soundKind: "tap", speak: true, showBubble: false });
+        }
+      }
     }
 
     function safeHttpUrl(raw) {
@@ -5459,7 +5477,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             `⏳ Pending (${tSnap.pendingStudents.length}):\n${pendingNames}`;
         }
 
-        // 3. Blank copy & low-XP alerts
+        // 3. Incomplete Notebook & low-XP alerts
         if (low.includes("blank") || low.includes("flag") || low.includes("alert") || low.includes("low")) {
           const flagged = tSnap.flaggedStudents.length
             ? tSnap.flaggedStudents.map((s) => `• Roll #${s.roll_number} ${s.full_name} (🚩 Flagged)`).join("\n")
@@ -6383,20 +6401,33 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
     // ==================== DUOLINGO-STYLE STREAK FIRE CELEBRATION ====================
     let streakCelebrateTimer = null;
-    function triggerStreakCelebration(streakVal, xpVal) {
-      const ov = $("streakCelebrateOverlay");
-      if (!ov) return;
-      if ($("streakCelebrateNum")) $("streakCelebrateNum").textContent = `${streakVal} Day Streak!`;
-      if ($("streakCelebrateSub")) $("streakCelebrateSub").textContent = `+50 XP earned (Total: ${xpVal} XP) · Tap to continue`;
-      ov.classList.remove("hidden");
-      if (typeof eagleCheer === "function") eagleCheer(`Amazing! ${streakVal}-day streak! Keep soaring high!`, { durationMs: 5600, soundKind: "celebrate", speak: true });
-      clearTimeout(streakCelebrateTimer);
-      streakCelebrateTimer = setTimeout(() => ov.classList.add("hidden"), 2800);
-    }
-    $("streakCelebrateOverlay")?.addEventListener("click", () => {
+    let streakCelebrateAfterClose = null;
+    function closeStreakCelebration() {
       clearTimeout(streakCelebrateTimer);
       $("streakCelebrateOverlay")?.classList.add("hidden");
-    });
+      const cb = streakCelebrateAfterClose;
+      streakCelebrateAfterClose = null;
+      if (typeof cb === "function") cb();
+    }
+    function triggerStreakCelebration(streakVal, xpVal, earnedXp = 50, onAfterClose = null) {
+      const ov = $("streakCelebrateOverlay");
+      if (!ov) {
+        if (typeof onAfterClose === "function") onAfterClose();
+        return;
+      }
+      streakCelebrateAfterClose = onAfterClose;
+      if ($("streakCelebrateNum")) $("streakCelebrateNum").textContent = `${streakVal} Day Streak!`;
+      if ($("streakCelebrateSub")) $("streakCelebrateSub").textContent = `+${earnedXp} XP earned (Total: ${xpVal} XP) · Tap to continue`;
+      // Hide Aero speech bubble while full-screen celebration is up so nothing overlaps
+      $("eagleSpeechBubble")?.classList.add("eagle-bubble-hide");
+      ov.classList.remove("hidden");
+      if (typeof eagleCheer === "function") {
+        eagleCheer(`Amazing! ${streakVal}-day streak! Keep soaring high!`, { durationMs: 4200, soundKind: "celebrate", speak: true, showBubble: false });
+      }
+      clearTimeout(streakCelebrateTimer);
+      streakCelebrateTimer = setTimeout(closeStreakCelebration, 3200);
+    }
+    $("streakCelebrateOverlay")?.addEventListener("click", closeStreakCelebration);
 
     // ==================== GRADUATION-CAP EAGLE MASCOT ("AERO") WITH VOICE & SOUND ====================
     let eagleBubbleTimer = null;
@@ -6448,16 +6479,20 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         const clean = String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim();
         if (!clean) return;
         window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(clean);
-        utt.lang = "en-IN";
-        utt.rate = 1.02;
-        utt.pitch = 1.08;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const preferred = voices.find((v) => /en-IN/i.test(v.lang))
-          || voices.find((v) => /en-(GB|US)/i.test(v.lang))
-          || voices.find((v) => /^en/i.test(v.lang));
-        if (preferred) utt.voice = preferred;
-        window.speechSynthesis.speak(utt);
+        setTimeout(() => {
+          try {
+            const utt = new SpeechSynthesisUtterance(clean);
+            utt.lang = "en-IN";
+            utt.rate = 1.02;
+            utt.pitch = 1.08;
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const preferred = voices.find((v) => /en-IN/i.test(v.lang))
+              || voices.find((v) => /en-(GB|US)/i.test(v.lang))
+              || voices.find((v) => /^en/i.test(v.lang));
+            if (preferred) utt.voice = preferred;
+            window.speechSynthesis.speak(utt);
+          } catch (_) {}
+        }, 60);
       } catch (_) {}
     }
     function getEagleCheers() {
@@ -6505,7 +6540,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       return lines;
     }
     function eagleCheer(customMessage, options = {}) {
-      const { durationMs = 4800, soundKind = "tap", speak = true } = (typeof options === "number" ? { durationMs: options } : options);
+      const { durationMs = 4800, soundKind = "tap", speak = true, showBubble = true } = (typeof options === "number" ? { durationMs: options } : options);
       const btn = $("eagleMascotBtn");
       const bubble = $("eagleSpeechBubble");
       const textEl = $("eagleSpeechText");
@@ -6518,14 +6553,16 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       }
       eagleLastLine = msg;
       textEl.textContent = msg;
+      // Avoid synchronous offsetWidth reflow — use requestAnimationFrame for 60fps mobile smoothness
       btn.classList.remove("cheering");
-      void btn.offsetWidth;
-      btn.classList.add("cheering");
-      bubble.classList.remove("eagle-bubble-hide");
+      requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.add("cheering")));
+      if (showBubble) {
+        bubble.classList.remove("eagle-bubble-hide");
+        clearTimeout(eagleBubbleTimer);
+        eagleBubbleTimer = setTimeout(() => bubble.classList.add("eagle-bubble-hide"), durationMs);
+      }
       playEagleChime(soundKind);
       if (speak) speakEagleLine(msg);
-      clearTimeout(eagleBubbleTimer);
-      eagleBubbleTimer = setTimeout(() => bubble.classList.add("eagle-bubble-hide"), durationMs);
     }
     updateEagleSoundIcon();
     $("eagleMascotBtn")?.addEventListener("click", () => eagleCheer(null, { soundKind: "tap", speak: true }));
