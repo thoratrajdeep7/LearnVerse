@@ -495,6 +495,108 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   transition: none !important;
 }
 
+
+    /* === Learnverse Eagle Mascot (Graduation Cap Cheer Companion) === */
+    @keyframes lvEagleBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1.5deg); }
+    }
+    @keyframes lvEagleCheer {
+      0% { transform: scale(1) translateY(0) rotate(0deg); }
+      20% { transform: scale(1.16) translateY(-10px) rotate(-8deg); }
+      40% { transform: scale(1.12) translateY(-6px) rotate(8deg); }
+      65% { transform: scale(1.1) translateY(-9px) rotate(-5deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes lvTasselSwing {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(8deg); }
+    }
+    #eagleMascotWrap {
+      position: fixed;
+      bottom: 18px;
+      left: 16px;
+      z-index: 44;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    #eagleMascotWrap > * { pointer-events: auto; }
+    #eagleMascotBtn {
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: linear-gradient(155deg, #ffffff 0%, #eaf1fb 100%);
+      border: 2px solid #1455e8;
+      box-shadow: 0 10px 24px rgba(16, 35, 75, 0.22), 0 4px 0 rgba(20, 85, 232, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: lvEagleBob 3.2s ease-in-out infinite;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      padding: 0;
+    }
+    #eagleMascotBtn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 14px 28px rgba(20, 85, 232, 0.28), 0 4px 0 rgba(20, 85, 232, 0.35);
+    }
+    #eagleMascotBtn:active { transform: scale(0.95); }
+    #eagleMascotBtn.cheering {
+      animation: lvEagleCheer 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+    }
+    #eagleMascotBtn .lv-tassel {
+      transform-origin: 47px 18px;
+      animation: lvTasselSwing 2.6s ease-in-out infinite;
+    }
+    #eagleSpeechBubble {
+      max-width: 215px;
+      background: #ffffff;
+      color: #10234b;
+      border: 1.5px solid #1455e8;
+      border-radius: 16px 16px 16px 4px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(16, 35, 75, 0.16);
+      position: relative;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #eagleSpeechBubble.eagle-bubble-hide {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+      pointer-events: none;
+    }
+    body.theme-neon-black #eagleMascotBtn {
+      background: linear-gradient(155deg, #111827 0%, #0b1220 100%);
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.28), 0 4px 0 rgba(56, 189, 248, 0.35);
+    }
+    body.theme-neon-black #eagleSpeechBubble {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #38bdf8;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 640px) {
+      #eagleMascotWrap {
+        bottom: 74px;
+        left: 10px;
+      }
+      #eagleMascotBtn {
+        width: 50px;
+        height: 50px;
+      }
+      #eagleSpeechBubble {
+        max-width: 185px;
+        font-size: 11px;
+        padding: 7px 10px;
+      }
+    }
+
 </style>
 </head>
 <body class="pb-24 md:pb-16">
@@ -4027,6 +4129,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </div>`;
         }).join("");
         modal.classList.remove("hidden");
+        if (typeof eagleCheer === "function") eagleCheer("Gentle reminder: a notebook is marked incomplete. Finish it cleanly and bounce back!", { durationMs: 5600, soundKind: "alert", speak: true });
       }
       $("closeParentIncompleteAlert")?.addEventListener("click", () => $("parentIncompleteAlertModal")?.classList.add("hidden"));
       $("parentIncompleteAlertOkBtn")?.addEventListener("click", () => $("parentIncompleteAlertModal")?.classList.add("hidden"));
@@ -6286,6 +6389,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       if ($("streakCelebrateNum")) $("streakCelebrateNum").textContent = `${streakVal} Day Streak!`;
       if ($("streakCelebrateSub")) $("streakCelebrateSub").textContent = `+50 XP earned (Total: ${xpVal} XP) · Tap to continue`;
       ov.classList.remove("hidden");
+      if (typeof eagleCheer === "function") eagleCheer(`Amazing! ${streakVal}-day streak! Keep soaring high!`, { durationMs: 5600, soundKind: "celebrate", speak: true });
       clearTimeout(streakCelebrateTimer);
       streakCelebrateTimer = setTimeout(() => ov.classList.add("hidden"), 2800);
     }
@@ -6293,6 +6397,160 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       clearTimeout(streakCelebrateTimer);
       $("streakCelebrateOverlay")?.classList.add("hidden");
     });
+
+    // ==================== GRADUATION-CAP EAGLE MASCOT ("AERO") WITH VOICE & SOUND ====================
+    let eagleBubbleTimer = null;
+    let eagleLastLine = "";
+    let eagleAudioCtx = null;
+
+    function isEagleSoundOn() {
+      const saved = safeStorage.getItem("learnverse_eagle_sound_on");
+      return saved === null ? true : saved === "1";
+    }
+    function updateEagleSoundIcon() {
+      const btn = $("eagleSoundToggle");
+      if (!btn) return;
+      const on = isEagleSoundOn();
+      btn.textContent = on ? "🔊" : "🔇";
+      btn.title = on ? "Sound ON — tap to mute Aero" : "Sound OFF — tap to unmute Aero";
+    }
+    function playEagleChime(kind = "tap") {
+      if (!isEagleSoundOn()) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!eagleAudioCtx) eagleAudioCtx = new AC();
+        if (eagleAudioCtx.state === "suspended") eagleAudioCtx.resume().catch(() => {});
+        const now = eagleAudioCtx.currentTime;
+        const seq = kind === "celebrate"
+          ? [[523.25, 0, 0.12], [659.25, 0.1, 0.12], [783.99, 0.2, 0.14], [1046.5, 0.32, 0.26]]
+          : kind === "alert"
+            ? [[440, 0, 0.14], [392, 0.16, 0.18]]
+            : [[587.33, 0, 0.08], [880, 0.08, 0.12]];
+        seq.forEach(([freq, offset, dur]) => {
+          const osc = eagleAudioCtx.createOscillator();
+          const gain = eagleAudioCtx.createGain();
+          osc.type = kind === "celebrate" ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(kind === "celebrate" ? 0.12 : 0.08, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+          osc.connect(gain);
+          gain.connect(eagleAudioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.03);
+        });
+      } catch (_) {}
+    }
+    function speakEagleLine(text) {
+      if (!isEagleSoundOn() || !("speechSynthesis" in window)) return;
+      try {
+        const clean = String(text || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim();
+        if (!clean) return;
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(clean);
+        utt.lang = "en-IN";
+        utt.rate = 1.02;
+        utt.pitch = 1.08;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const preferred = voices.find((v) => /en-IN/i.test(v.lang))
+          || voices.find((v) => /en-(GB|US)/i.test(v.lang))
+          || voices.find((v) => /^en/i.test(v.lang));
+        if (preferred) utt.voice = preferred;
+        window.speechSynthesis.speak(utt);
+      } catch (_) {}
+    }
+    function getEagleCheers() {
+      const hourIST = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date()));
+      const isTeacher = state.view === "teacher";
+      if (isTeacher) {
+        return [
+          "Thank you for guiding your class today! Every check-in matters.",
+          "Quick tip: flag incomplete notebooks early so parents can help tonight.",
+          "Your class is soaring with clear homework and daily feedback!",
+          "Take a breath—your effort shapes confident learners every single day."
+        ];
+      }
+      const streak = Number(state.profile?.streak_count || 0);
+      const total = Array.isArray(state.assignments) ? state.assignments.length : 0;
+      const pending = Array.isArray(state.assignments) ? state.assignments.filter((a) => !a.done).length : 0;
+      const flagged = Array.isArray(state.assignments) ? state.assignments.filter((a) => a.incomplete_notebook).length : 0;
+
+      const lines = [];
+      if (hourIST < 12) lines.push("Good morning, scholar! Ready to soar through today's homework?");
+      else if (hourIST < 17) lines.push("Good afternoon! Knock out one task now and enjoy your evening.");
+      else lines.push("Evening check-in! Finish your notebook neatly before you log off.");
+
+      if (flagged > 0) {
+        lines.push(`Heads up! ${flagged} notebook${flagged === 1 ? " is" : "s are"} marked incomplete. Finish it cleanly and bounce back!`);
+      }
+      if (streak >= 30) lines.push(`${streak}-day legend streak! You are unstoppable.`);
+      else if (streak >= 7) lines.push(`${streak}-day streak! A full week of consistency—so proud of you!`);
+      else if (streak >= 3) lines.push(`${streak} days strong! Momentum is on your side—keep flying!`);
+      else if (streak >= 1) lines.push(`${streak}-day streak started! Lock it in every day to fly higher.`);
+
+      if (total > 0 && pending === 0) {
+        lines.push("All homework done today! You earned your wings—great job!");
+      } else if (pending > 0) {
+        lines.push(`Only ${pending} task${pending === 1 ? "" : "s"} left today. One step at a time—you have got this!`);
+      }
+
+      lines.push(
+        "Write neatly in your physical notebook, then ace the quick MCQ check!",
+        "Small daily discipline beats last-minute exam stress every time.",
+        "Every XP point you earn brings you closer to your graduation goals.",
+        "Stuck on a question? Ask Learny anytime, then solve it yourself.",
+        "Champions show up even on busy days. Keep your streak alive!"
+      );
+      return lines;
+    }
+    function eagleCheer(customMessage, options = {}) {
+      const { durationMs = 4800, soundKind = "tap", speak = true } = (typeof options === "number" ? { durationMs: options } : options);
+      const btn = $("eagleMascotBtn");
+      const bubble = $("eagleSpeechBubble");
+      const textEl = $("eagleSpeechText");
+      if (!btn || !bubble || !textEl) return;
+      let msg = customMessage;
+      if (!msg) {
+        const list = getEagleCheers();
+        const pool = list.length > 1 ? list.filter((l) => l !== eagleLastLine) : list;
+        msg = pool[Math.floor(Math.random() * pool.length)];
+      }
+      eagleLastLine = msg;
+      textEl.textContent = msg;
+      btn.classList.remove("cheering");
+      void btn.offsetWidth;
+      btn.classList.add("cheering");
+      bubble.classList.remove("eagle-bubble-hide");
+      playEagleChime(soundKind);
+      if (speak) speakEagleLine(msg);
+      clearTimeout(eagleBubbleTimer);
+      eagleBubbleTimer = setTimeout(() => bubble.classList.add("eagle-bubble-hide"), durationMs);
+    }
+    updateEagleSoundIcon();
+    $("eagleMascotBtn")?.addEventListener("click", () => eagleCheer(null, { soundKind: "tap", speak: true }));
+    $("eagleSoundToggle")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const next = !isEagleSoundOn();
+      safeStorage.setItem("learnverse_eagle_sound_on", next ? "1" : "0");
+      if (!next && "speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      updateEagleSoundIcon();
+      if (next) eagleCheer("Voice is back on! Ready to cheer you up.", { soundKind: "tap", speak: true, durationMs: 3200 });
+    });
+    $("eagleBubbleClose")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearTimeout(eagleBubbleTimer);
+      $("eagleSpeechBubble")?.classList.add("eagle-bubble-hide");
+    });
+    // Gentle silent welcome bubble after load (browser autoplay rules allow voice on first user tap)
+    setTimeout(() => {
+      if ($("eagleMascotWrap") && !$("eagleMascotWrap").classList.contains("hidden")) {
+        eagleCheer("Hey scholar! Tap me anytime for a voice cheer.", { durationMs: 4600, speak: false });
+      }
+    }, 1800);
+
 
     // ==================== PWA INSTALL & SERVICE WORKER ====================
     let deferredInstallPrompt = null;
@@ -6418,6 +6676,57 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       </button>
     </div>
   </div>
+  
+  <!-- Graduation-Cap Eagle Mascot ("Aero") Cheer Companion -->
+  <div id="eagleMascotWrap" class="no-print" aria-live="polite">
+    <button id="eagleMascotBtn" type="button" aria-label="Tap Aero the Scholar Eagle for a cheer" title="Tap Aero the Scholar Eagle!">
+      <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+        <!-- Shoulders / Scholar Collar -->
+        <path d="M14 58 C14 45, 50 45, 50 58 Z" fill="#10234b"/>
+        <path d="M25 48 L32 56 L39 48 Z" fill="#ffffff"/>
+        <path d="M29 48 L32 57 L35 48 Z" fill="#1455e8"/>
+        <!-- Eagle Head (Crisp White) -->
+        <ellipse cx="32" cy="36" rx="16" ry="15" fill="#ffffff" stroke="#10234b" stroke-width="2"/>
+        <!-- Feathered Cheeks -->
+        <path d="M17 37 Q13 38 15 42 Q18 42 19 40" fill="#ffffff" stroke="#10234b" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M47 37 Q51 38 49 42 Q46 42 45 40" fill="#ffffff" stroke="#10234b" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Confident Happy Brows -->
+        <path d="M22 30 Q26 27 29 30" fill="none" stroke="#10234b" stroke-width="2" stroke-linecap="round"/>
+        <path d="M35 30 Q38 27 42 30" fill="none" stroke="#10234b" stroke-width="2" stroke-linecap="round"/>
+        <!-- Cheerful Eyes -->
+        <circle cx="25.5" cy="34.5" r="2.7" fill="#10234b"/>
+        <circle cx="38.5" cy="34.5" r="2.7" fill="#10234b"/>
+        <circle cx="26.4" cy="33.5" r="0.95" fill="#ffffff"/>
+        <circle cx="39.4" cy="33.5" r="0.95" fill="#ffffff"/>
+        <!-- Warm Rosy Cheeks -->
+        <ellipse cx="21" cy="39.5" rx="2.6" ry="1.5" fill="#fca5a5" opacity="0.65"/>
+        <ellipse cx="43" cy="39.5" rx="2.6" ry="1.5" fill="#fca5a5" opacity="0.65"/>
+        <!-- Golden Eagle Beak -->
+        <path d="M27.5 38.5 Q32 36.2 36.5 38.5 Q34.5 45.5 32 46.8 Q29.5 45.5 27.5 38.5 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M28.5 39.2 Q32 41.2 35.5 39.2" fill="none" stroke="#b45309" stroke-width="1.1" stroke-linecap="round"/>
+        <!-- Iconic Black Graduation Cap (Mortarboard) -->
+        <path d="M18 22 L46 22 L44 27 Q32 30 20 27 Z" fill="#111827" stroke="#030712" stroke-width="1"/>
+        <polygon points="32,8 55,17 32,25 9,17" fill="#1f2937" stroke="#030712" stroke-width="1.3" stroke-linejoin="round"/>
+        <!-- Cap Button -->
+        <circle cx="32" cy="17" r="2" fill="#f59e0b"/>
+        <!-- Swinging Golden Tassel -->
+        <g class="lv-tassel">
+          <path d="M32 17 L47 18 L48 31" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M45.5 31 L50.5 31 L51.5 36 L44.5 36 Z" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+        </g>
+      </svg>
+    </button>
+    <div id="eagleSpeechBubble" class="eagle-bubble-hide" role="status">
+      <div class="flex items-start justify-between gap-2">
+        <span id="eagleSpeechText">You've got this! Tap me for a boost anytime.</span>
+        <div class="flex items-center gap-1.5 shrink-0 mt-0.5">
+          <button id="eagleSoundToggle" type="button" aria-label="Toggle Aero voice and sound" title="Mute or unmute Aero's voice" class="text-[12px] opacity-80 hover:opacity-100 leading-none cursor-pointer">🔊</button>
+          <button id="eagleBubbleClose" type="button" aria-label="Hide Aero cheer message" class="text-[10px] opacity-60 hover:opacity-100 leading-none cursor-pointer">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Duolingo-Style Streak Fire Celebration Overlay -->
   <div id="streakCelebrateOverlay" class="hidden fixed inset-0 z-[70] bg-[#0b1020]/70 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
     <div class="lv-flame-enter max-w-xs w-full rounded-3xl bg-white p-7 text-center shadow-2xl border-b-4 border-orange-500 space-y-3 relative overflow-hidden">
