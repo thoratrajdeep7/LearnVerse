@@ -3932,15 +3932,42 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       });
 
       async function handleFullSignOut() {
-        if (state.liveMode && sb) await sb.auth.signOut();
+        try {
+          if (sb && sb.auth) {
+            await Promise.race([
+              sb.auth.signOut({ scope: "local" }).catch(() => {}),
+              new Promise((r) => setTimeout(r, 1500))
+            ]);
+          }
+        } catch (_) {}
         state.liveMode = false;
         state.authenticatedRole = null;
+        state.student = null;
+        state.teacher = null;
+        state.parentUnlocked = false;
+        safeStorage.removeItem("learnverse_sb_auth_v1");
         safeStorage.removeItem("learnverse_demo_role");
         safeStorage.removeItem("learnverse_last_role");
+        try {
+          localStorage.removeItem("learnverse_sb_auth_v1");
+          localStorage.removeItem("learnverse_demo_role");
+          localStorage.removeItem("learnverse_last_role");
+        } catch (_) {}
+        try {
+          if (typeof lockParentDashboard === "function") lockParentDashboard();
+        } catch (_) {}
+        ["studentAuthModal", "teacherAuthModal", "roleChooserScreen", "parentIncompleteAlertModal", "congratsModal"].forEach((id) => {
+          $(id)?.classList.add("hidden");
+        });
         if ($("getStartedBtn")) $("getStartedBtn").textContent = "Get Started →";
+        if ($("stuLoginPass")) $("stuLoginPass").value = "";
+        if ($("tchLoginPass")) $("tchLoginPass").value = "";
         setView("home");
+        if (typeof showToast === "function") showToast("Signed out.");
       }
-      $("teacherSettingsSignOutBtn").addEventListener("click", handleFullSignOut);
+      window.handleFullSignOut = handleFullSignOut;
+      $("teacherSettingsSignOutBtn")?.addEventListener("click", handleFullSignOut);
+      $("settingsSignOutStudentBtn")?.addEventListener("click", handleFullSignOut);
       $("goToStudentsBtn").addEventListener("click", () => setView("student"));
 
       const TEACHER_QUICKSTART_STEPS = [
@@ -7045,7 +7072,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
     document.getElementById("settingsOpenParentPinBtn")?.addEventListener("click", () => {
       document.querySelector('[data-stab="parent"]')?.click();
     });
-    document.getElementById("settingsSignOutStudentBtn")?.addEventListener("click", handleFullSignOut);
+    // settingsSignOutStudentBtn is bound inside DOMContentLoaded via handleFullSignOut
     updateStudentSettingsSummary();
 
 </script>

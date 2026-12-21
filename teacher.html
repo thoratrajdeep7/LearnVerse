@@ -1409,10 +1409,20 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     });
     $("settingsLockNowBtn").addEventListener("click", () => $("hdrLockBtn").click());
     async function handleTeacherSignOut() {
-      if (sb && state.liveMode) await sb.auth.signOut().catch(() => {});
+      try {
+        if (sb && sb.auth) {
+          await Promise.race([
+            sb.auth.signOut({ scope: "local" }).catch(() => {}),
+            new Promise((r) => setTimeout(r, 1500))
+          ]);
+        }
+      } catch (_) {}
       safeDel(TEACHER_PIN_KEY);
+      safeDel("learnverse_teacher_sb_auth_v1");
       state.liveMode = false;
       state.teacher = null;
+      if ($("loginTeacherPass")) $("loginTeacherPass").value = "";
+      if ($("loginError")) $("loginError").textContent = "";
       showScreen("login");
       showToast("Signed out.");
     }
