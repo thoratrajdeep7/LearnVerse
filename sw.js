@@ -1,5 +1,5 @@
 // Learnverse Service Worker (PWA Shell Cache + Live Network-First for Supabase)
-const CACHE_NAME = "learnverse-pwa-v1";
+const CACHE_NAME = "learnverse-pwa-v2";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png"];
 
 self.addEventListener("install", (event) => {
@@ -12,7 +12,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("learnverse-pwa-") && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = req.url || "";
   // Never cache live Supabase API calls
-  if (url.includes("supabase.co")) return;
+  if (url.includes("supabase.co") || url.includes("teacher")) return;
   event.respondWith(
     fetch(req)
       .then((res) => {
