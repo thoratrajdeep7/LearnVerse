@@ -1,5 +1,5 @@
 // Learnverse Service Worker (PWA Shell Cache + Live Network-First for Supabase)
-const CACHE_NAME = "learnverse-pwa-v2";
+const CACHE_NAME = "learnverse-pwa-v3";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png"];
 
 self.addEventListener("install", (event) => {

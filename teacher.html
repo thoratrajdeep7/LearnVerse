@@ -650,96 +650,87 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
           </section>
 
           <!-- TAB 6: SETTINGS -->
-          <!-- TAB: EDUFEED CURATOR (Task 69) -->
+          <!-- TAB: EDUFEED AUTO-CURATOR (Simplified) -->
           <section id="tab-edufeed" class="hidden space-y-4">
             <div class="card-3d rounded-3xl p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-lg font-extrabold text-[#10234b]">🎬 EduFeed Curator &amp; Pinning</h2>
-                  <p class="text-xs font-semibold text-[#526583]">Publish strictly educational, Grades 1–10 safe micro-videos, concept cards, and news briefs.</p>
+                  <h2 class="text-lg font-extrabold text-[#10234b]">🎬 Auto EduFeed Publisher</h2>
+                  <p class="text-xs font-semibold text-[#526583]">Just pick a class and topic — Learnverse builds the safe feed for you to preview before publishing.</p>
                 </div>
-                <button id="efRefreshListBtn" type="button" aria-label="Refresh EduFeed items" class="btn-3d px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-[#13745b] text-xs font-extrabold">↻ Refresh</button>
+                <button id="efRefreshListBtn" type="button" aria-label="Refresh published EduFeed items" class="btn-3d px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-[#13745b] text-xs font-extrabold">↻ Refresh</button>
               </div>
 
-              <form id="efCuratorForm" class="space-y-3 text-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <label class="flex flex-col gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Content Type</span>
-                    <select id="efContentType" aria-label="EduFeed content type" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]">
-                      <option value="concept_card">💡 Concept Card</option>
-                      <option value="video_short">🎬 Video Short (YouTube)</option>
-                      <option value="edu_news">📰 Edu News Brief</option>
-                    </select>
-                  </label>
-                  <label class="flex flex-col gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Subject</span>
-                    <select id="efSubject" aria-label="EduFeed subject" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]">
-                      <option value="Mathematics">Mathematics</option>
-                      <option value="Science">Science</option>
-                      <option value="Physics">Physics</option>
-                      <option value="Chemistry">Chemistry</option>
-                      <option value="Biology">Biology</option>
-                      <option value="English">English</option>
-                      <option value="Social Studies">Social Studies</option>
-                      <option value="Computer Science">Computer Science</option>
-                      <option value="General Knowledge">General Knowledge</option>
-                      <option value="Study Skills">Study Skills</option>
-                    </select>
-                  </label>
-                  <label class="flex flex-col gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Target Class (optional)</span>
-                    <input id="efTargetClass" type="text" maxlength="40" placeholder="e.g. Grade 8-A" aria-label="Target class for pinning" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
-                  </label>
-                </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label class="flex flex-col gap-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">1. Select Class</span>
+                  <select id="efClassSelect" aria-label="Select class for EduFeed" class="px-3 py-2.5 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]">
+                    <option value="Grade 6|6|6">Grade 6</option>
+                    <option value="Grade 7|7|7">Grade 7</option>
+                    <option value="Grade 8-A|8|8" selected>Grade 8-A (Lilac)</option>
+                    <option value="Grade 8-B|8|8">Grade 8-B (Pansy)</option>
+                    <option value="Grade 8-C|8|8">Grade 8-C (Tulip)</option>
+                    <option value="Grade 8-D|8|8">Grade 8-D (Zinnia)</option>
+                    <option value="Grade 9|9|9">Grade 9</option>
+                    <option value="Grade 10|10|10">Grade 10</option>
+                  </select>
+                </label>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label class="flex flex-col gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Title (3–140 chars)</span>
-                    <input id="efTitle" type="text" maxlength="140" required placeholder="e.g. Balance Method for Linear Equations" aria-label="EduFeed item title" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
-                  </label>
-                  <div class="grid grid-cols-2 gap-2">
-                    <label class="flex flex-col gap-1">
-                      <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Min Grade</span>
-                      <input id="efMinGrade" type="number" min="1" max="10" value="6" inputmode="numeric" aria-label="Minimum grade" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]" />
-                    </label>
-                    <label class="flex flex-col gap-1">
-                      <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Max Grade</span>
-                      <input id="efMaxGrade" type="number" min="1" max="10" value="10" inputmode="numeric" aria-label="Maximum grade" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]" />
-                    </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">2. Select Topic</span>
+                  <select id="efTopicSelect" aria-label="Select topic for EduFeed" class="px-3 py-2.5 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]">
+                    <option value="Mathematics|linear">Mathematics — Linear Equations &amp; Algebra</option>
+                    <option value="Mathematics|geometry">Mathematics — Triangles &amp; Pythagoras</option>
+                    <option value="Physics|force">Physics — Force, Pressure &amp; Motion</option>
+                    <option value="Chemistry|acids">Chemistry — Acids, Bases &amp; pH Scale</option>
+                    <option value="Biology|cells">Biology — Cell Organelles &amp; Life</option>
+                    <option value="Science|plants">Science — Photosynthesis &amp; Energy</option>
+                    <option value="English|grammar">English — Active/Passive Voice &amp; Grammar</option>
+                    <option value="Social Studies|civics">Social Studies — Democracy &amp; Constitution</option>
+                    <option value="Computer Science|binary">Computer Science — Binary &amp; Logic</option>
+                    <option value="General Knowledge|space">General Knowledge — Space &amp; ISRO Science</option>
+                    <option value="Study Skills|recall">Study Skills — Active Recall &amp; Exam Focus</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs items-end">
+                <div class="space-y-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583] block">3. How many videos / cards?</span>
+                  <div id="efCountBtnGroup" class="flex items-center gap-2" role="group" aria-label="Number of EduFeed items">
+                    <button type="button" data-ef-count="3" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#13745b] bg-[#e6f6f1] text-[#13745b] font-extrabold">3</button>
+                    <button type="button" data-ef-count="5" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold">5</button>
+                    <button type="button" data-ef-count="10" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold">10</button>
                   </div>
                 </div>
 
                 <label class="flex flex-col gap-1">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Summary (10–1200 chars)</span>
-                  <textarea id="efSummary" rows="3" maxlength="1200" required placeholder="Clear, student-friendly explanation..." aria-label="EduFeed item summary" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-medium text-[#10234b]"></textarea>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">4. Optional YouTube URL (or leave blank)</span>
+                  <input id="efYoutubeInput" type="text" maxlength="160" placeholder="https://youtube.com/shorts/... or 11-char ID" aria-label="Optional YouTube URL or ID" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
                 </label>
+              </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label class="flex flex-col gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">YouTube Video ID or URL (optional)</span>
-                    <input id="efYoutubeInput" type="text" maxlength="160" placeholder="11-char ID or youtube.com/shorts/..." aria-label="YouTube video ID or URL" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
-                  </label>
-                  <label class="flex flex-col gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Verified HTTPS Source Link (optional)</span>
-                    <input id="efExternalUrl" type="url" maxlength="300" placeholder="https://ncert.nic.in/..." aria-label="Verified HTTPS source URL" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
-                  </label>
-                </div>
-
-                <label class="flex flex-col gap-1">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Key Takeaways (one per line, optional)</span>
-                  <textarea id="efTakeaways" rows="2" maxlength="800" placeholder="Line 1 takeaway&#10;Line 2 takeaway" aria-label="Key takeaways" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-medium text-[#10234b]"></textarea>
-                </label>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input id="efPinnedChk" type="checkbox" checked aria-label="Pin as Teacher Pick" class="w-4 h-4 accent-[#13745b]" />
-                    <span class="font-bold text-[#10234b]">📌 Pin as Teacher Pick</span>
-                  </label>
-                  <button id="efPublishBtn" type="submit" class="btn-3d px-4 py-2 rounded-xl bg-[#13745b] text-white text-xs font-extrabold">Publish to EduFeed</button>
-                </div>
-              </form>
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button id="efPreviewBtn" type="button" class="btn-3d px-4 py-2.5 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold">🔍 Preview Feed</button>
+              </div>
             </div>
 
+            <!-- STEP 2: TEACHER PREVIEW BEFORE PUBLISH -->
+            <div id="efPreviewWrap" class="hidden card-3d rounded-3xl p-5 space-y-3 border-2 border-[#1455e8]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-[#1455e8]">👀 Preview Before Publishing</h3>
+                  <p id="efPreviewMeta" class="text-[11px] font-semibold text-[#526583]">Review the auto-generated cards below, remove any you don't want, then click Publish.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="efClearPreviewBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 text-[#526583] text-xs font-bold">Clear</button>
+                  <button id="efPublishPreviewBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#13745b] text-white text-xs font-extrabold">🚀 Publish Feed</button>
+                </div>
+              </div>
+              <div id="efPreviewList" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <!-- PUBLISHED ITEMS LIST -->
             <div class="card-3d rounded-3xl p-5 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-extrabold text-[#10234b]">Published EduFeed Items</h3>
@@ -3003,13 +2994,32 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     });
 
 
-    // ==================== EDUFEED CURATOR & PINNING PANEL (Task 69) ====================
+    // ==================== EDUFEED AUTO-CURATOR (PREVIEW -> PUBLISH) ====================
     const EF_BLOCKED_KEYWORDS = [
       "gaming", "prank", "roast", "vlog", "meme", "gossip",
       "trailer", "reaction", "unboxing", "gambling"
     ];
     const EF_YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
     let efTeacherItems = [];
+    let efPreviewDrafts = [];
+    let efSelectedCount = 3;
+
+    const EF_AUTO_LIBRARY = [
+      { subject: "Mathematics", key: "linear", title: "Balance Method for Linear Equations", summary: "Treat every equation like a weighing scale: apply the same operation to both sides to isolate x cleanly.", takeaways: ["Undo + / − before × / ÷.", "Substitute back to verify LHS = RHS.", "Flip inequality sign when dividing by a negative."], quiz: { question: "If 3x - 5 = 16, what is x?", options: ["5", "7", "9", "11"], correct_index: 1 } },
+      { subject: "Mathematics", key: "linear", title: "Word Problems Into Equations in 3 Steps", summary: "Underline the unknown, assign it x, and translate words like 'more than' (+), 'less than' (−), and 'times' (×) into a clean equation.", takeaways: ["Define what x stands for first.", "Check if units match on both sides.", "Re-read the question to confirm what is asked."], quiz: { question: "Twice a number plus 4 equals 14. Equation?", options: ["2x - 4 = 14", "2x + 4 = 14", "x + 6 = 14", "2(x+4) = 14"], correct_index: 1 } },
+      { subject: "Mathematics", key: "geometry", title: "Spot Pythagorean Triples Instantly", summary: "In any right-angled triangle, a² + b² = c². Knowing triples like (3, 4, 5) and (5, 12, 13) speeds up exam calculations.", takeaways: ["Hypotenuse (c) is always opposite 90°.", "Multiples like (6, 8, 10) also work.", "Use c² = a² + b² to check right angles."], quiz: { question: "Legs are 6 cm and 8 cm. Hypotenuse?", options: ["9 cm", "10 cm", "12 cm", "14 cm"], correct_index: 1 } },
+      { subject: "Physics", key: "force", title: "Why School Bags Have Wide Straps", summary: "Pressure equals Force divided by Area (P = F / A). Wide straps spread weight over more area, reducing shoulder pressure.", takeaways: ["Smaller area = higher pressure.", "SI unit of pressure is Pascal (N/m²).", "Sharp knives minimize contact area."], quiz: { question: "If area doubles at constant force, pressure:", options: ["Doubles", "Halves", "4x", "Zero"], correct_index: 1 } },
+      { subject: "Physics", key: "force", title: "Newton's Third Law in Everyday Life", summary: "For every action, there is an equal and opposite reaction acting on two different bodies simultaneously.", takeaways: ["Action & reaction act on different objects.", "Walking pushes ground backward; ground pushes you forward.", "Rockets expel gas downward to lift upward."], quiz: { question: "Action and reaction forces are:", options: ["Equal & same direction", "Equal & opposite", "Unequal", "Only in space"], correct_index: 1 } },
+      { subject: "Chemistry", key: "acids", title: "Reading the pH Scale in 30 Seconds", summary: "The pH scale runs from 0 to 14. Pure water is neutral 7, acids sit below 7, and bases sit above 7.", takeaways: ["pH < 7 acidic, = 7 neutral, > 7 basic.", "1-step pH drop = 10× stronger acidity.", "Blue litmus turns red in acid."], quiz: { question: "Which pH is neutral?", options: ["2", "5", "7", "11"], correct_index: 2 } },
+      { subject: "Biology", key: "cells", title: "Cell Organelles as a Mini City", summary: "Nucleus is city hall (DNA), mitochondria are power plants (ATP), and the cell membrane acts as security.", takeaways: ["Plant cells add cell wall & chloroplasts.", "Ribosomes build proteins.", "Vacuoles store water and nutrients."], quiz: { question: "Which organelle makes ATP energy?", options: ["Nucleus", "Mitochondria", "Ribosome", "Wall"], correct_index: 1 } },
+      { subject: "Science", key: "plants", title: "Photosynthesis in One Balanced Formula", summary: "Green leaves convert CO₂ and water into glucose and oxygen using sunlight trapped by chlorophyll: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.", takeaways: ["Sunlight gives energy; chlorophyll traps it.", "Stomata regulate CO₂ and O₂.", "Extra glucose stores as starch."], quiz: { question: "Gas released in photosynthesis?", options: ["Nitrogen", "CO₂", "Oxygen", "Hydrogen"], correct_index: 2 } },
+      { subject: "English", key: "grammar", title: "Active vs. Passive Voice Made Simple", summary: "In active voice, the subject does the action ('Riya solved it'). In passive voice, the object receives it ('It was solved by Riya').", takeaways: ["Use active voice for clear essays.", "Use passive when the action matters most.", "Keep tense consistent when converting."], quiz: { question: "Which is active voice?", options: ["Cake was baked by Arjun.", "Arjun baked the cake.", "Ball was kicked.", "Door was opened."], correct_index: 1 } },
+      { subject: "Social Studies", key: "civics", title: "Three Branches of Democratic Government", summary: "Legislature makes laws, Executive enforces them, and Judiciary interprets them to maintain checks and balances.", takeaways: ["Balances protect fundamental rights.", "Judiciary stays independent.", "Local bodies bring power closer to citizens."], quiz: { question: "Which branch makes laws?", options: ["Executive", "Legislature", "Judiciary", "Police"], correct_index: 1 } },
+      { subject: "Computer Science", key: "binary", title: "How Computers Count in Binary (0 and 1)", summary: "Computers store data as OFF (0) or ON (1) switches. Place values double right-to-left: 1, 2, 4, 8, 16.", takeaways: ["1010 in binary = 8 + 2 = 10.", "8 bits = 1 byte.", "Text, images & audio encode into bits."], quiz: { question: "Binary 101 equals:", options: ["3", "4", "5", "6"], correct_index: 2 } },
+      { subject: "General Knowledge", key: "space", title: "Why Rockets Launch Eastward Near Equator", summary: "Earth spins fastest west-to-east at the equator, giving eastward rockets a free ~1,670 km/h speed boost.", takeaways: ["Saves huge amounts of rocket fuel.", "Coastal sites keep stages over ocean.", "More payload capacity for satellites."], quiz: { question: "Most orbital rockets launch:", options: ["North", "South", "East", "Down"], correct_index: 2 } },
+      { subject: "Study Skills", key: "recall", title: "Active Recall Beats Re-Reading", summary: "Closing your notebook and quizzing yourself builds stronger memory than highlighting the same page three times.", takeaways: ["Write 3 quick questions after each chapter.", "Review after 1, 3, and 7 days.", "Explain concepts aloud simply."], quiz: { question: "Best long-term memory habit?", options: ["Highlighting everything", "Self-testing from memory", "Copying verbatim", "Cramming late"], correct_index: 1 } },
+      { subject: "Study Skills", key: "recall", title: "The 25-5 Study Sprint Rule", summary: "Focus deeply for 25 minutes on one topic, then rest your eyes away from screens for 5 minutes.", takeaways: ["Mute notifications during sprints.", "Stretch and drink water on breaks.", "Write your next starting line before resting."], quiz: { question: "Best 5-min break after studying?", options: ["Short videos", "Stretch & water", "New exam", "Skip sleep"], correct_index: 1 } }
+    ];
 
     function extractEduFeedYouTubeId(raw) {
       const s = String(raw || "").trim();
@@ -3034,7 +3044,148 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
     function isEduFeedSafeTextTeacher(title, summary) {
       const hay = `${title || ""} ${summary || ""}`.toLowerCase();
-      return !EF_BLOCKED_KEYWORDS.some((kw) => new RegExp(`\\b${kw}\\b`, "i").test(hay));
+      return !EF_BLOCKED_KEYWORDS.some((kw) => new RegExp(`\b${kw}\b`, "i").test(hay));
+    }
+
+    function buildAutoPreviewFeed() {
+      const [className, minGStr, maxGStr] = String($("efClassSelect")?.value || "Grade 8-A|8|8").split("|");
+      const [subject, topicKey] = String($("efTopicSelect")?.value || "Mathematics|linear").split("|");
+      const minGrade = Number(minGStr) || 6;
+      const maxGrade = Number(maxGStr) || 10;
+      const rawYt = ($("efYoutubeInput")?.value || "").trim();
+
+      let ytId = null;
+      if (rawYt) {
+        ytId = extractEduFeedYouTubeId(rawYt);
+        if (!ytId) {
+          showToast("Invalid YouTube URL or 11-char ID.");
+          return;
+        }
+      }
+
+      const drafts = [];
+      if (ytId) {
+        drafts.push({
+          content_type: "video_short",
+          title: `${subject}: Quick Video Lesson (${className})`,
+          summary: `Teacher-selected safe YouTube short on ${subject} for ${className}. Watch and jot down 2 key points in your notebook.`,
+          subject,
+          min_grade: minGrade,
+          max_grade: maxGrade,
+          target_class_name: className,
+          youtube_video_id: ytId,
+          key_takeaways: ["Watch once without pausing, then note formulas/terms.", "Summarize the core idea in one sentence."],
+          quick_quiz_json: null,
+          is_teacher_pinned: true
+        });
+      }
+
+      const exact = EF_AUTO_LIBRARY.filter((x) => x.subject === subject && x.key === topicKey);
+      const sameSubj = EF_AUTO_LIBRARY.filter((x) => x.subject === subject && x.key !== topicKey);
+      const complementary = EF_AUTO_LIBRARY.filter((x) => x.subject !== subject);
+      const orderedPool = [...exact, ...sameSubj, ...complementary];
+
+      for (const item of orderedPool) {
+        if (drafts.length >= efSelectedCount) break;
+        drafts.push({
+          content_type: item.subject === "General Knowledge" ? "edu_news" : "concept_card",
+          title: item.title,
+          summary: item.summary,
+          subject: item.subject,
+          min_grade: minGrade,
+          max_grade: maxGrade,
+          target_class_name: className,
+          youtube_video_id: null,
+          key_takeaways: item.takeaways || [],
+          quick_quiz_json: item.quiz || null,
+          is_teacher_pinned: true
+        });
+      }
+
+      efPreviewDrafts = drafts.filter((d) => isEduFeedSafeTextTeacher(d.title, d.summary));
+      renderTeacherEduFeedPreview();
+    }
+
+    function renderTeacherEduFeedPreview() {
+      const wrap = $("efPreviewWrap");
+      const list = $("efPreviewList");
+      const meta = $("efPreviewMeta");
+      if (!wrap || !list) return;
+      if (!efPreviewDrafts.length) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      const targetClass = efPreviewDrafts[0]?.target_class_name || "Class";
+      if (meta) meta.textContent = `${efPreviewDrafts.length} safe card(s) ready for ${targetClass}. Remove any card you don't want, then click Publish Feed.`;
+
+      list.innerHTML = efPreviewDrafts.map((d, idx) => {
+        const tag = d.content_type === "video_short" ? "🎬 YouTube Short" : (d.content_type === "edu_news" ? "📰 Edu News" : "💡 Concept Card");
+        return `
+          <div class="rounded-2xl border border-[#bfd4f8] bg-[#f8fbff] p-3 flex items-start justify-between gap-2">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] text-[10px] font-extrabold">${escapeHtml(d.subject)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[10px] font-bold">${tag}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">📌 ${escapeHtml(d.target_class_name || "")}</span>
+              </div>
+              <p class="font-extrabold text-[#10234b]">${escapeHtml(d.title)}</p>
+              <p class="text-[11px] text-[#334155]">${escapeHtml(d.summary)}</p>
+            </div>
+            <button type="button" class="ef-preview-rm px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold shrink-0" data-rm-idx="${idx}" aria-label="Remove preview card ${escapeHtml(d.title)}">✕</button>
+          </div>`;
+      }).join("");
+
+      list.querySelectorAll(".ef-preview-rm").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          efPreviewDrafts.splice(Number(btn.dataset.rmIdx), 1);
+          renderTeacherEduFeedPreview();
+        });
+      });
+    }
+
+    async function publishPreviewEduFeed() {
+      if (!state.teacher?.is_verified_teacher) {
+        showToast("Only verified teachers can publish to EduFeed.");
+        return;
+      }
+      if (!efPreviewDrafts.length) {
+        showToast("Preview a feed first before publishing.");
+        return;
+      }
+      const btn = $("efPublishPreviewBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Publishing..."; }
+      try {
+        const rows = efPreviewDrafts.map((d) => ({
+          school_name: state.teacher?.school_name || null,
+          created_by_teacher_id: state.teacher?.id || null,
+          content_type: d.content_type,
+          title: d.title,
+          summary: d.summary,
+          subject: d.subject,
+          min_grade: d.min_grade,
+          max_grade: d.max_grade,
+          target_class_name: d.target_class_name,
+          youtube_video_id: d.youtube_video_id,
+          key_takeaways: d.key_takeaways,
+          quick_quiz_json: d.quick_quiz_json,
+          is_teacher_pinned: true,
+          is_approved: true
+        }));
+        const { error } = await sb.from("edufeed_items").insert(rows);
+        if (error) {
+          showToast(`Publish failed: ${error.message}`);
+          return;
+        }
+        const count = rows.length;
+        efPreviewDrafts = [];
+        renderTeacherEduFeedPreview();
+        if ($("efYoutubeInput")) $("efYoutubeInput").value = "";
+        showToast(`🚀 Published ${count} safe card(s) to EduFeed!`);
+        loadTeacherEduFeed();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🚀 Publish Feed"; }
+      }
     }
 
     async function loadTeacherEduFeed() {
@@ -3058,14 +3209,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         }
         const compMap = {};
         if (!intsRes.error && Array.isArray(intsRes.data)) {
-          for (const row of intsRes.data) {
-            compMap[row.item_id] = (compMap[row.item_id] || 0) + 1;
-          }
+          for (const row of intsRes.data) compMap[row.item_id] = (compMap[row.item_id] || 0) + 1;
         }
         efTeacherItems = itemsRes.data || [];
         if (badge) badge.textContent = `${efTeacherItems.length} item${efTeacherItems.length === 1 ? "" : "s"}`;
         if (!efTeacherItems.length) {
-          listEl.innerHTML = `<p class="text-xs text-[#526583] font-semibold">No items published yet. Use the form above to add your first safe micro-lesson!</p>`;
+          listEl.innerHTML = `<p class="text-xs text-[#526583] font-semibold">No items published yet. Pick a class + topic above and click Preview Feed!</p>`;
           return;
         }
         listEl.innerHTML = efTeacherItems.map((it) => {
@@ -3115,85 +3264,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       }
     }
 
-    $("efRefreshListBtn")?.addEventListener("click", loadTeacherEduFeed);
-    $("efCuratorForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.teacher?.is_verified_teacher) {
-        showToast("Only verified teachers can publish to EduFeed.");
-        return;
-      }
-      const contentType = $("efContentType")?.value || "concept_card";
-      const subject = $("efSubject")?.value || "Mathematics";
-      const targetClass = ($("efTargetClass")?.value || "").trim() || null;
-      const title = ($("efTitle")?.value || "").trim();
-      const summary = ($("efSummary")?.value || "").trim();
-      const minGrade = Number($("efMinGrade")?.value || 6);
-      const maxGrade = Number($("efMaxGrade")?.value || 10);
-      const rawYt = ($("efYoutubeInput")?.value || "").trim();
-      const extUrl = ($("efExternalUrl")?.value || "").trim() || null;
-      const takeawaysRaw = ($("efTakeaways")?.value || "").trim();
-      const isPinned = Boolean($("efPinnedChk")?.checked);
-
-      if (title.length < 3 || summary.length < 10) {
-        showToast("Enter a title (3+ chars) and summary (10+ chars).");
-        return;
-      }
-      if (!isEduFeedSafeTextTeacher(title, summary)) {
-        showToast("Blocked: contains non-educational keyword.");
-        return;
-      }
-      if (!Number.isFinite(minGrade) || !Number.isFinite(maxGrade) || minGrade < 1 || maxGrade > 10 || maxGrade < minGrade) {
-        showToast("Grade range must be between 1 and 10 (max >= min).");
-        return;
-      }
-      let ytId = null;
-      if (rawYt) {
-        const extracted = extractEduFeedYouTubeId(rawYt);
-        if (!extracted) {
-          showToast("Invalid YouTube ID or URL (must resolve to 11-char ID).");
-          return;
-        }
-        ytId = extracted;
-      }
-      if (extUrl && !/^https:\/\//i.test(extUrl)) {
-        showToast("External source URL must start with https://");
-        return;
-      }
-      const keyTakeaways = takeawaysRaw ? takeawaysRaw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 4) : [];
-      const btn = $("efPublishBtn");
-      if (btn) btn.disabled = true;
-      try {
-        const { error } = await sb.from("edufeed_items").insert({
-          school_name: state.teacher?.school_name || null,
-          created_by_teacher_id: state.teacher?.id || null,
-          content_type: contentType,
-          title,
-          summary,
-          subject,
-          min_grade: minGrade,
-          max_grade: maxGrade,
-          target_class_name: targetClass,
-          youtube_video_id: ytId,
-          external_url: extUrl,
-          key_takeaways: keyTakeaways,
-          is_teacher_pinned: isPinned,
-          is_approved: true
+    document.querySelectorAll(".ef-count-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        efSelectedCount = Number(btn.dataset.efCount) || 3;
+        document.querySelectorAll(".ef-count-btn").forEach((b) => {
+          const active = Number(b.dataset.efCount) === efSelectedCount;
+          b.className = active
+            ? "ef-count-btn flex-1 py-2 rounded-xl border border-[#13745b] bg-[#e6f6f1] text-[#13745b] font-extrabold"
+            : "ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold";
         });
-        if (error) {
-          showToast(`Publish failed: ${error.message}`);
-          return;
-        }
-        $("efCuratorForm")?.reset();
-        if ($("efMinGrade")) $("efMinGrade").value = "6";
-        if ($("efMaxGrade")) $("efMaxGrade").value = "10";
-        if ($("efPinnedChk")) $("efPinnedChk").checked = true;
-        showToast("Published safely to EduFeed!");
-        loadTeacherEduFeed();
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+      });
     });
-    // ==================== END EDUFEED CURATOR ====================
+    $("efPreviewBtn")?.addEventListener("click", buildAutoPreviewFeed);
+    $("efClearPreviewBtn")?.addEventListener("click", () => { efPreviewDrafts = []; renderTeacherEduFeedPreview(); });
+    $("efPublishPreviewBtn")?.addEventListener("click", publishPreviewEduFeed);
+    $("efRefreshListBtn")?.addEventListener("click", loadTeacherEduFeed);
+    // ==================== END EDUFEED AUTO-CURATOR ====================
 
 </script>
 </body>
