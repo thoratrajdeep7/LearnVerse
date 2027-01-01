@@ -526,7 +526,174 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   transition: none !important;
 }
 
-</style>
+
+    /* EduFeed Vertical Swipe-Card & YouTube Shorts Styles (Neat Readability + Dark Mode) */
+    .edufeed-snap-wrap {
+      scroll-snap-type: y proximity;
+      overflow-y: auto;
+      max-height: calc(100dvh - 15.5rem);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding-bottom: 1rem;
+    }
+    @media (min-width: 768px) {
+      .edufeed-snap-wrap {
+        max-height: calc(100dvh - 11.5rem);
+      }
+    }
+    .edufeed-card {
+      scroll-snap-align: start;
+      background: #ffffff;
+      color: #0f172a;
+      line-height: 1.55;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .edufeed-title {
+      font-size: 1.08rem;
+      line-height: 1.38;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    @media (min-width: 640px) {
+      .edufeed-title { font-size: 1.18rem; }
+    }
+    .edufeed-summary {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .edufeed-takeaway-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+    .edufeed-takeaway-box li {
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #1e3a8a;
+    }
+    .edufeed-short-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .edufeed-short-frame {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 9 / 16;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      background: #0b1220;
+      border: 2px solid #93c5fd;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      position: relative;
+    }
+    .edufeed-video-poster {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 58%, #0c4a6e 100%);
+      color: #f8fafc;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .edufeed-video-poster:hover .edufeed-play-circle {
+      transform: scale(1.07);
+      background: #dc2626;
+    }
+    .edufeed-play-circle {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 9999px;
+      background: #ef4444;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.45);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .edufeed-quiz-details {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+    .edufeed-quiz-opt {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    .edufeed-filter-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .edufeed-filter-btn[aria-pressed="true"] {
+      background: #1455e8;
+      border-color: #1455e8;
+      color: #ffffff;
+    }
+    /* High-contrast Dark Mode (neon-black) */
+    body.theme-neon-black .edufeed-card {
+      background: #0f172a;
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #f1f5f9;
+    }
+    body.theme-neon-black .edufeed-title { color: #f8fafc; }
+    body.theme-neon-black .edufeed-summary { color: #e2e8f0; }
+    body.theme-neon-black .edufeed-takeaway-box {
+      background: rgba(30, 58, 138, 0.28);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: #dbeafe;
+    }
+    body.theme-neon-black .edufeed-takeaway-box li { color: #e0f2fe; }
+    body.theme-neon-black .edufeed-quiz-details {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.theme-neon-black .edufeed-quiz-details summary,
+    body.theme-neon-black .edufeed-quiz-details p { color: #f1f5f9; }
+    body.theme-neon-black .edufeed-quiz-opt {
+      background: #0f172a;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+    body.theme-neon-black .edufeed-short-frame {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    body.theme-neon-black .edufeed-filter-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.theme-neon-black .edufeed-filter-btn[aria-pressed="true"] {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    body.theme-neon-black .edufeed-card-footer {
+      border-color: #334155;
+    }
+  </style>
 </head>
 <body class="pb-24 md:pb-16">
   <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:px-3 focus:py-2 focus:rounded-xl focus:bg-[#1455e8] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg">Skip to main content</a>
@@ -1002,8 +1169,15 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <div class="flex flex-wrap items-center gap-2">
           <span id="eduFeedProgressPill" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#13745b] text-[11px] font-extrabold">0/10 today · +0/10 XP</span>
           <span id="eduFeedModeBadge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-extrabold">Video + Cards</span>
+          <span id="eduFeedSourceBadge" class="px-2.5 py-1 rounded-full bg-slate-100 border border-[#d7e3f3] text-[#526583] text-[10px] font-bold">Offline Deck</span>
           <button id="eduFeedRefreshBtn" type="button" aria-label="Refresh EduFeed" class="btn-3d px-2.5 py-1 rounded-xl bg-white border border-[#d7e3f3] text-[#1455e8] text-[11px] font-extrabold">↻ Refresh</button>
         </div>
+      </div>
+
+      <div id="eduFeedFilterBar" class="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter EduFeed format">
+        <button type="button" class="edufeed-filter-btn" data-ef-filter="all" aria-pressed="true">✨ All (Shorts + Cards)</button>
+        <button type="button" class="edufeed-filter-btn" data-ef-filter="shorts" aria-pressed="false">▶️ YouTube Shorts</button>
+        <button type="button" class="edufeed-filter-btn" data-ef-filter="cards" aria-pressed="false">📖 Written Cards</button>
       </div>
 
       <div id="eduFeedDisabledBanner" class="hidden card-3d rounded-3xl p-6 text-center space-y-2 border border-amber-200 bg-amber-50">
@@ -5882,42 +6056,6 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#1455e8;color:#fff;font-weight:700;cursor:pointer}
             .ok{color:#13745b;font-size:12px}.warn{color:#b45309;font-size:12px}
             @media print{.no-print{display:none!important}body{margin:10px}}
-        
-    /* EduFeed Vertical Swipe-Card Styles (Task 68) */
-    .edufeed-snap-wrap {
-      scroll-snap-type: y mandatory;
-      overflow-y: auto;
-      max-height: calc(100dvh - 13.5rem);
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-    }
-    @media (min-width: 768px) {
-      .edufeed-snap-wrap {
-        max-height: calc(100dvh - 10.5rem);
-      }
-    }
-    .edufeed-card {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-    body.theme-neon-black .edufeed-card {
-      background: #0d1117;
-      border-color: rgba(56, 189, 248, 0.25);
-    }
-    body.theme-neon-black .edufeed-quiz-opt {
-      background: #161b22;
-      border-color: #30363d;
-      color: #e6edf3;
-    }
-    body.theme-neon-black .edufeed-takeaway-box {
-      background: rgba(20, 85, 232, 0.14);
-      border-color: rgba(96, 165, 250, 0.35);
-      color: #dbeafe;
-    }
-    body.theme-neon-black .edufeed-video-poster {
-      background: linear-gradient(135deg, #0b1220 0%, #111827 100%);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
   </style></head><body>
           <div class="top">
             <div>
@@ -7057,6 +7195,84 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
     const EDUFEED_SEED_DECK = [
       {
+        id: "seed-yt-phy-01",
+        content_type: "video_short",
+        subject: "Physics",
+        chapter_tags: ["speed", "velocity", "acceleration", "motion"],
+        min_grade: 8, max_grade: 10,
+        title: "Speed, Velocity & Acceleration Explained",
+        summary: "A quick YouTube Short explaining how speed, velocity, and acceleration differ with SI units and everyday examples for Class 8–10 physics.",
+        key_takeaways: ["Speed has only magnitude (m/s); velocity adds direction.", "Acceleration measures how fast velocity changes (m/s²).", "Constant speed in a circle still means changing velocity."],
+        quick_quiz_json: { question: "Which quantity includes both speed and direction?", options: ["Distance", "Speed", "Velocity", "Mass"], correct_index: 2 },
+        youtube_video_id: "eEspSrv5fVA",
+        duration_seconds: 55, is_teacher_pinned: true, is_approved: true, created_at: "2027-01-01T10:30:00+05:30"
+      },
+      {
+        id: "seed-yt-math-01",
+        content_type: "video_short",
+        subject: "Mathematics",
+        chapter_tags: ["triangle", "angles", "algebra", "geometry"],
+        min_grade: 6, max_grade: 10,
+        title: "Triangle Angles: Solve for X Trick",
+        summary: "Watch this short geometry lesson to see how interior angles of a triangle always sum to 180° so you can solve for x in seconds.",
+        key_takeaways: ["Every triangle's 3 interior angles add up to 180°.", "Set up a simple linear equation to find any missing angle.", "Always double-check by adding all 3 angles back together."],
+        quick_quiz_json: { question: "If two angles of a triangle are 50° and 65°, the third angle is:", options: ["55°", "65°", "70°", "75°"], correct_index: 1 },
+        youtube_video_id: "tlVaNQpL4JY",
+        duration_seconds: 50, is_teacher_pinned: true, is_approved: true, created_at: "2027-01-01T10:00:00+05:30"
+      },
+      {
+        id: "seed-yt-bio-01",
+        content_type: "video_short",
+        subject: "Biology",
+        chapter_tags: ["photosynthesis", "plants", "biology", "science"],
+        min_grade: 6, max_grade: 10,
+        title: "What Is Photosynthesis? (Short Visual)",
+        summary: "A fast visual YouTube Short showing how plants convert sunlight, water, and carbon dioxide into food energy and release oxygen.",
+        key_takeaways: ["Light energy turns into chemical energy inside chloroplasts.", "Leaves take in CO₂ and release O₂ during daylight.", "Forms the base of nearly every food chain on Earth."],
+        quick_quiz_json: { question: "Where in a plant cell does photosynthesis happen?", options: ["Nucleus", "Chloroplast", "Ribosome", "Vacuole"], correct_index: 1 },
+        youtube_video_id: "UhL9HPjWPmY",
+        duration_seconds: 55, is_teacher_pinned: false, is_approved: true, created_at: "2027-01-01T09:30:00+05:30"
+      },
+      {
+        id: "seed-yt-math-02",
+        content_type: "video_short",
+        subject: "Mathematics",
+        chapter_tags: ["geometry", "angles", "patterns", "cbse"],
+        min_grade: 6, max_grade: 10,
+        title: "The Mystery of 9 in Geometric Shapes",
+        summary: "Discover why the sum of angles in polygons and circles connects back to the number 9 using simple visual logic instead of rote memorization.",
+        key_takeaways: ["Interior angles of a polygon follow (n - 2) × 180°.", "Full rotation around any circle equals 360° (3 + 6 = 9).", "Understanding patterns makes geometry formulas effortless to recall."],
+        quick_quiz_json: { question: "What is the sum of interior angles of a hexagon (6 sides)?", options: ["360°", "540°", "720°", "900°"], correct_index: 2 },
+        youtube_video_id: "Iui5qWjWnt4",
+        duration_seconds: 58, is_teacher_pinned: false, is_approved: true, created_at: "2027-01-01T09:00:00+05:30"
+      },
+      {
+        id: "seed-yt-phy-02",
+        content_type: "video_short",
+        subject: "Physics",
+        chapter_tags: ["physics", "matter", "energy", "gravity"],
+        min_grade: 6, max_grade: 10,
+        title: "What Is Physics? (Big Picture Short)",
+        summary: "A crisp YouTube Short introducing how physics connects matter, energy, motion, light, electricity, and gravity in daily life.",
+        key_takeaways: ["Physics explains how matter and energy interact.", "Gravity, light, sound, and electricity are all core branches.", "Used in everything from smartphones to satellites."],
+        quick_quiz_json: { question: "Which of these is NOT typically studied as a branch of physics?", options: ["Optics (Light)", "Electricity", "Acoustics (Sound)", "Spelling Rules"], correct_index: 3 },
+        youtube_video_id: "U3NfBOLW8Is",
+        duration_seconds: 50, is_teacher_pinned: false, is_approved: true, created_at: "2027-01-01T08:30:00+05:30"
+      },
+      {
+        id: "seed-yt-gk-01",
+        content_type: "video_short",
+        subject: "General Knowledge",
+        chapter_tags: ["planets", "space", "solar system", "astronomy"],
+        min_grade: 1, max_grade: 7,
+        title: "Learn All 8 Planets in Order!",
+        summary: "A quick animated YouTube Short reviewing Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune in order from the Sun.",
+        key_takeaways: ["Inner rocky planets: Mercury, Venus, Earth, Mars.", "Outer giant planets: Jupiter, Saturn, Uranus, Neptune.", "Memory trick: My Very Educated Mother Just Served Us Nachos."],
+        quick_quiz_json: { question: "Which planet is the largest in our solar system?", options: ["Mars", "Earth", "Jupiter", "Saturn"], correct_index: 2 },
+        youtube_video_id: "ypv0EL10u_A",
+        duration_seconds: 48, is_teacher_pinned: false, is_approved: true, created_at: "2027-01-01T08:00:00+05:30"
+      },
+      {
         id: "seed-math-01",
         content_type: "concept_card",
         subject: "Mathematics",
@@ -7259,16 +7475,23 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           sb.from("edufeed_interactions").select("item_id,action,watch_seconds,quiz_correct,created_at").eq("student_id", state.profile.id).order("created_at", { ascending: false }).limit(200),
           sb.from("edufeed_preferences").select("feed_enabled,daily_card_limit,content_mode").eq("student_id", state.profile.id).maybeSingle()
         ]);
-        if (!itemsRes.error && Array.isArray(itemsRes.data) && itemsRes.data.length) {
-          eduFeedRemoteItems = itemsRes.data;
+        if (itemsRes.error) {
+          window.__eduFeedLastSyncError = itemsRes.error.message || "Sync unavailable";
+          console.warn("EduFeed items load warning:", itemsRes.error);
+        } else {
+          window.__eduFeedLastSyncError = "";
+          if (Array.isArray(itemsRes.data)) eduFeedRemoteItems = itemsRes.data;
         }
         if (!intsRes.error && Array.isArray(intsRes.data)) {
           eduFeedRemoteInteractions = intsRes.data;
+        } else if (intsRes.error) {
+          console.warn("EduFeed interactions load warning:", intsRes.error);
         }
         if (!prefsRes.error && prefsRes.data) {
           saveEduFeedLocalPrefs(prefsRes.data);
         }
       } catch (err) {
+        window.__eduFeedLastSyncError = err?.message || "Offline mode";
         console.warn("EduFeed remote load fallback:", err);
       }
     }
@@ -7332,45 +7555,56 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       }
     }
 
+    let eduFeedActiveFilter = "all";
+
     function renderEduFeedCardHtml(item, idx, total, savedIds, doneTodayIds) {
       const esc = (v) => (typeof escapeHtml === "function" ? escapeHtml(String(v ?? "")) : String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
       const isSaved = savedIds.has(item.id);
       const isDone = doneTodayIds.has(item.id);
-      const typeLabel = item.content_type === "video_short" ? "🎬 Short Video" : (item.content_type === "edu_news" ? "📰 Edu News" : "💡 Concept Card");
-      const embedUrl = item.content_type === "video_short" ? getEduFeedEmbedUrl(item.youtube_video_id) : "";
+      const isShort = item.content_type === "video_short";
+      const typeLabel = isShort ? "▶️ YouTube Short" : (item.content_type === "edu_news" ? "📰 Edu News" : "💡 Written Card");
+      const cleanYtId = isShort && isValidEduFeedYouTubeId(item.youtube_video_id) ? String(item.youtube_video_id).trim() : "";
+      const embedUrl = cleanYtId ? `${getEduFeedEmbedUrl(cleanYtId)}&autoplay=1` : "";
+      const shortWatchUrl = cleanYtId ? `https://www.youtube.com/shorts/${cleanYtId}` : "";
       const extUrl = item.external_url && isEduFeedHttpsUrl(item.external_url) ? safeHttpUrl(item.external_url) : "";
       const takeaways = Array.isArray(item.key_takeaways) ? item.key_takeaways.slice(0, 4) : [];
       const quiz = item.quick_quiz_json && Array.isArray(item.quick_quiz_json.options) && item.quick_quiz_json.options.length === 4 ? item.quick_quiz_json : null;
 
       return `
-        <article class="edufeed-card card-3d rounded-3xl p-4 sm:p-5 space-y-3 border border-[#d7e3f3]" data-ef-idx="${idx}" data-ef-id="${esc(item.id)}">
+        <article class="edufeed-card card-3d rounded-3xl p-4 sm:p-6 space-y-4 border border-[#d7e3f3]" data-ef-idx="${idx}" data-ef-id="${esc(item.id)}" data-ef-type="${esc(item.content_type)}">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] text-[10px] font-extrabold">${esc(item.subject)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] text-[10px] font-bold">Grades ${Number(item.min_grade)}–${Number(item.max_grade)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[10px] font-bold">${typeLabel}</span>
-              ${item.is_teacher_pinned ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">📌 Teacher Pick</span>` : ""}
+              <span class="px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold">${esc(item.subject)}</span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-[#334155] text-[11px] font-bold">Grades ${Number(item.min_grade)}–${Number(item.max_grade)}</span>
+              <span class="px-2.5 py-1 rounded-full ${isShort ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-indigo-50 text-indigo-800 border border-indigo-200"} text-[11px] font-extrabold">${typeLabel}</span>
+              ${item.is_teacher_pinned ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">📌 Teacher Pick</span>` : ""}
             </div>
-            <span class="text-[10px] font-bold text-[#526583]">${idx + 1} / ${total} · ~${Number(item.duration_seconds || 60)}s</span>
+            <span class="text-[11px] font-bold text-[#475569]">${idx + 1} / ${total} · ~${Number(item.duration_seconds || 60)}s</span>
           </div>
 
-          <h3 class="text-base sm:text-lg font-extrabold text-[#10234b] leading-snug">${esc(item.title)}</h3>
-          <p class="text-xs sm:text-sm text-[#334155] leading-relaxed">${esc(item.summary)}</p>
+          <div class="space-y-2">
+            <h3 class="edufeed-title">${esc(item.title)}</h3>
+            <p class="edufeed-summary">${esc(item.summary)}</p>
+          </div>
 
           ${embedUrl ? `
-            <div class="edufeed-video-slot rounded-2xl overflow-hidden border border-[#bfd4f8]" data-embed-url="${esc(embedUrl)}">
-              <button type="button" class="edufeed-play-btn edufeed-video-poster w-full py-10 px-4 flex flex-col items-center justify-center gap-2 text-center bg-gradient-to-br from-[#0f172a] to-[#1e3a8a] text-white" aria-label="Load educational video for ${esc(item.title)}">
-                <span class="text-3xl">▶️</span>
-                <span class="text-xs font-extrabold">Tap to Load Safe Video</span>
-                <span class="text-[10px] text-blue-200">youtube-nocookie.com · Saves mobile data</span>
-              </button>
+            <div class="edufeed-short-wrap">
+              <div class="edufeed-short-frame edufeed-video-slot" data-embed-url="${esc(embedUrl)}">
+                <button type="button" class="edufeed-play-btn edufeed-video-poster" aria-label="Play YouTube Short: ${esc(item.title)}">
+                  <span class="px-2.5 py-1 rounded-full bg-red-600/90 text-white text-[10px] font-extrabold uppercase tracking-wider">YouTube Short · 9:16</span>
+                  <span class="edufeed-play-circle" aria-hidden="true">▶</span>
+                  <span class="text-sm font-extrabold leading-snug max-w-[220px]">${esc(item.title)}</span>
+                  <span class="text-[11px] text-blue-100 font-semibold">Tap to play · Safe no-cookie embed</span>
+                </button>
+              </div>
+              ${shortWatchUrl ? `<a href="${esc(shortWatchUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#1455e8] hover:underline">↗ Open on YouTube Shorts if blocked</a>` : ""}
             </div>
           ` : ""}
 
           ${takeaways.length ? `
-            <div class="edufeed-takeaway-box rounded-2xl p-3 bg-blue-50 border border-blue-100 space-y-1">
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1455e8]">Key Takeaways</p>
-              <ul class="list-disc pl-4 space-y-0.5 text-xs text-[#1e3a8a] font-medium">
+            <div class="edufeed-takeaway-box rounded-2xl p-4 space-y-2">
+              <p class="text-[11px] font-extrabold uppercase tracking-wider">Key Takeaways</p>
+              <ul class="list-disc pl-5 space-y-1.5 font-medium">
                 ${takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}
               </ul>
             </div>
@@ -7381,27 +7615,27 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           ` : ""}
 
           ${quiz ? `
-            <details class="rounded-2xl border border-[#d7e3f3] bg-slate-50/70 p-3">
-              <summary class="text-xs font-extrabold text-[#10234b] cursor-pointer">⚡ Quick 1-Question Self-Check</summary>
-              <div class="mt-2 space-y-2">
-                <p class="text-xs font-bold text-[#10234b]">${esc(quiz.question)}</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <details class="edufeed-quiz-details rounded-2xl p-3.5">
+              <summary class="text-xs sm:text-sm font-extrabold cursor-pointer">⚡ Quick 1-Question Self-Check</summary>
+              <div class="mt-3 space-y-2.5">
+                <p class="text-xs sm:text-sm font-bold leading-snug">${esc(quiz.question)}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   ${quiz.options.map((opt, oi) => `
-                    <button type="button" class="edufeed-quiz-opt text-left px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white text-xs font-semibold text-[#10234b] hover:border-[#1455e8]" data-ef-id="${esc(item.id)}" data-opt="${oi}" data-correct="${Number(quiz.correct_index)}">${esc(opt)}</button>
+                    <button type="button" class="edufeed-quiz-opt text-left px-3.5 py-2.5 rounded-xl font-semibold hover:border-[#1455e8]" data-ef-id="${esc(item.id)}" data-opt="${oi}" data-correct="${Number(quiz.correct_index)}">${esc(opt)}</button>
                   `).join("")}
                 </div>
-                <p class="edufeed-quiz-fb hidden text-[11px] font-extrabold"></p>
+                <p class="edufeed-quiz-fb hidden text-xs font-extrabold"></p>
               </div>
             </details>
           ` : ""}
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e2e8f0]">
+          <div class="edufeed-card-footer flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e2e8f0]">
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" class="edufeed-save-btn btn-3d px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${isSaved ? "bg-indigo-100 text-indigo-800 border border-indigo-200" : "bg-white border border-[#d7e3f3] text-[#526583]"}" data-ef-id="${esc(item.id)}" aria-pressed="${isSaved}">${isSaved ? "🔖 Saved" : "🔖 Save"}</button>
-              <button type="button" class="edufeed-done-btn btn-3d px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${isDone ? "bg-emerald-100 text-[#13745b] border border-emerald-200" : "bg-[#13745b] text-white"}" data-ef-id="${esc(item.id)}" ${isDone ? "disabled" : ""}>${isDone ? "✓ Done today" : "✓ Done (+2 XP)"}</button>
-              <button type="button" class="edufeed-nah-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200" data-ef-id="${esc(item.id)}">👎 Not helpful</button>
+              <button type="button" class="edufeed-save-btn btn-3d px-3 py-1.5 rounded-xl text-xs font-extrabold ${isSaved ? "bg-indigo-100 text-indigo-800 border border-indigo-200" : "bg-white border border-[#d7e3f3] text-[#334155]"}" data-ef-id="${esc(item.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Unsave" : "Save"} card ${esc(item.title)}">${isSaved ? "🔖 Saved" : "🔖 Save"}</button>
+              <button type="button" class="edufeed-done-btn btn-3d px-3 py-1.5 rounded-xl text-xs font-extrabold ${isDone ? "bg-emerald-100 text-[#13745b] border border-emerald-200" : "bg-[#13745b] text-white"}" data-ef-id="${esc(item.id)}" aria-label="${isDone ? "Completed today" : "Mark done"}: ${esc(item.title)}" ${isDone ? "disabled" : ""}>${isDone ? "✓ Done today" : "✓ Done (+2 XP)"}</button>
+              <button type="button" class="edufeed-nah-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200" data-ef-id="${esc(item.id)}" aria-label="Mark not helpful: ${esc(item.title)}">👎 Skip</button>
             </div>
-            <button type="button" class="edufeed-next-btn px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold" data-next-idx="${idx + 1}">Next ↓</button>
+            <button type="button" class="edufeed-next-btn px-3.5 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-xs font-extrabold" data-next-idx="${idx + 1}" aria-label="Scroll to next EduFeed card">Next ↓</button>
           </div>
         </article>
       `;
@@ -7415,7 +7649,10 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       if (!deck) return;
 
       const prefs = getEduFeedActivePrefs();
-      if (modeBadge) modeBadge.textContent = prefs.content_mode === "cards_only" ? "Reading Cards Only" : "Video + Cards";
+      if (modeBadge) modeBadge.textContent = prefs.content_mode === "cards_only" ? "Written Cards Only" : "Shorts + Cards";
+      const shortsFilterBtn = document.querySelector('.edufeed-filter-btn[data-ef-filter="shorts"]');
+      if (shortsFilterBtn) shortsFilterBtn.classList.toggle("hidden", prefs.content_mode === "cards_only");
+      if (prefs.content_mode === "cards_only" && eduFeedActiveFilter === "shorts") eduFeedActiveFilter = "cards";
 
       if (!prefs.feed_enabled) {
         deck.classList.add("hidden");
@@ -7431,8 +7668,42 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       const earnedXp = getEduFeedTodayXpEarned(interactions, ctx.todayIST);
       if (progressPill) progressPill.textContent = `${doneTodayCount}/${prefs.daily_card_limit} today · +${earnedXp}/${EDUFEED_DAILY_XP_CAP} XP`;
 
-      const pool = (Array.isArray(eduFeedRemoteItems) && eduFeedRemoteItems.length) ? eduFeedRemoteItems : EDUFEED_SEED_DECK;
-      const ranked = rankEduFeedItems(pool, ctx, prefs.daily_card_limit);
+      const remoteList = Array.isArray(eduFeedRemoteItems) ? eduFeedRemoteItems : [];
+      const seenPoolTitles = new Set(remoteList.map((r) => String(r?.title || "").trim().toLowerCase()).filter(Boolean));
+      const seedExtras = EDUFEED_SEED_DECK.filter((s) => !seenPoolTitles.has(String(s?.title || "").trim().toLowerCase()));
+      const pool = remoteList.length ? [...remoteList, ...seedExtras] : EDUFEED_SEED_DECK;
+      const sourceBadge = $("eduFeedSourceBadge");
+      if (sourceBadge) {
+        if (window.__eduFeedLastSyncError) {
+          sourceBadge.textContent = "Offline Fallback";
+          sourceBadge.title = String(window.__eduFeedLastSyncError);
+        } else if (remoteList.length) {
+          sourceBadge.textContent = `Live (${remoteList.length}) + Deck`;
+          sourceBadge.title = "Showing teacher-published items plus offline concept cards.";
+        } else {
+          sourceBadge.textContent = "Shorts + Cards Ready";
+          sourceBadge.title = "Built-in Grades 6-10 offline concept cards.";
+        }
+      }
+      const filteredPool = pool.filter((it) => {
+        if (!it) return false;
+        if (prefs.content_mode === "cards_only" && it.content_type === "video_short") return false;
+        if (eduFeedActiveFilter === "shorts") return it.content_type === "video_short";
+        if (eduFeedActiveFilter === "cards") return it.content_type !== "video_short";
+        return true;
+      });
+      const ranked = rankEduFeedItems(filteredPool, ctx, prefs.daily_card_limit);
+      if (eduFeedActiveFilter === "all" && prefs.content_mode !== "cards_only") {
+        const shortsList = ranked.items.filter((x) => x.content_type === "video_short");
+        const cardsList = ranked.items.filter((x) => x.content_type !== "video_short");
+        const interleaved = [];
+        const maxLen = Math.max(shortsList.length, cardsList.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (i < shortsList.length) interleaved.push(shortsList[i]);
+          if (i < cardsList.length) interleaved.push(cardsList[i]);
+        }
+        ranked.items = interleaved;
+      }
       const byId = new Map(ranked.items.map((it) => [it.id, it]));
 
       const savedIds = new Set();
@@ -7445,7 +7716,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       }
 
       if (!ranked.items.length) {
-        deck.innerHTML = `<div class="card-3d rounded-3xl p-6 text-center text-xs font-semibold text-[#526583]">No matching safe cards right now. Tap Refresh or ask your teacher to pin lessons for your grade.</div>`;
+        deck.innerHTML = `<div class="card-3d rounded-3xl p-6 text-center text-xs font-semibold text-[#526583]">No matching safe Shorts or cards right now. Switch filter to All or tap Refresh.</div>`;
         return;
       }
 
@@ -7468,7 +7739,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           if (!slot || !url.startsWith("https://www.youtube-nocookie.com/embed/")) return;
           const ifr = document.createElement("iframe");
           ifr.src = url;
-          ifr.className = "w-full aspect-video border-0";
+          ifr.className = "w-full h-full border-0";
           ifr.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
           ifr.allowFullscreen = true;
           ifr.loading = "lazy";
@@ -7586,6 +7857,15 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       if (typeof showToast === "function") showToast("EduFeed Parent Controls saved!");
     }
 
+    document.querySelectorAll(".edufeed-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        eduFeedActiveFilter = btn.dataset.efFilter || "all";
+        document.querySelectorAll(".edufeed-filter-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === btn));
+        });
+        renderEduFeed();
+      });
+    });
     $("eduFeedRefreshBtn")?.addEventListener("click", async () => {
       await loadEduFeedRemoteData();
       renderEduFeed();

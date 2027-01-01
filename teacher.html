@@ -698,15 +698,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
                 <div class="space-y-1">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583] block">3. How many videos / cards?</span>
                   <div id="efCountBtnGroup" class="flex items-center gap-2" role="group" aria-label="Number of EduFeed items">
-                    <button type="button" data-ef-count="3" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#13745b] bg-[#e6f6f1] text-[#13745b] font-extrabold">3</button>
-                    <button type="button" data-ef-count="5" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold">5</button>
-                    <button type="button" data-ef-count="10" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold">10</button>
+                    <button type="button" data-ef-count="3" aria-pressed="true" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#13745b] bg-[#e6f6f1] text-[#13745b] font-extrabold">3</button>
+                    <button type="button" data-ef-count="5" aria-pressed="false" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold">5</button>
+                    <button type="button" data-ef-count="10" aria-pressed="false" class="ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold">10</button>
                   </div>
                 </div>
 
                 <label class="flex flex-col gap-1">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">4. Optional YouTube URL (or leave blank)</span>
-                  <input id="efYoutubeInput" type="text" maxlength="160" placeholder="https://youtube.com/shorts/... or 11-char ID" aria-label="Optional YouTube URL or ID" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">4. Optional YouTube Shorts URL (Shorts only)</span>
+                  <input id="efYoutubeInput" type="text" maxlength="160" placeholder="https://www.youtube.com/shorts/... (Shorts only)" aria-label="Optional YouTube URL or ID" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
                 </label>
               </div>
 
@@ -3028,14 +3028,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       try {
         const u = new URL(s);
         const host = u.hostname.replace(/^www\./, "").toLowerCase();
-        if (host === "youtu.be") {
-          const seg = u.pathname.split("/").filter(Boolean)[0] || "";
-          return EF_YT_ID_RE.test(seg) ? seg : null;
-        }
         if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
-          const v = u.searchParams.get("v");
-          if (v && EF_YT_ID_RE.test(v)) return v;
-          const m = u.pathname.match(/\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})/);
+          const m = u.pathname.match(/\/shorts\/([A-Za-z0-9_-]{11})/);
           if (m) return m[1];
         }
       } catch (_) {}
@@ -3044,7 +3038,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
     function isEduFeedSafeTextTeacher(title, summary) {
       const hay = `${title || ""} ${summary || ""}`.toLowerCase();
-      return !EF_BLOCKED_KEYWORDS.some((kw) => new RegExp(`\b${kw}\b`, "i").test(hay));
+      return !EF_BLOCKED_KEYWORDS.some((kw) => new RegExp(`\\b${kw}\\b`, "i").test(hay));
     }
 
     function buildAutoPreviewFeed() {
@@ -3058,7 +3052,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
       if (rawYt) {
         ytId = extractEduFeedYouTubeId(rawYt);
         if (!ytId) {
-          showToast("Invalid YouTube URL or 11-char ID.");
+          showToast("Please paste an educational YouTube Shorts link (youtube.com/shorts/...).");
           return;
         }
       }
@@ -3153,10 +3147,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         showToast("Preview a feed first before publishing.");
         return;
       }
+      if (typeof sb === "undefined" || !sb) {
+        showToast("Database unavailable — reconnect and try again.");
+        return;
+      }
+      const safeDrafts = efPreviewDrafts.filter((d) => isEduFeedSafeTextTeacher(d.title, d.summary));
+      if (!safeDrafts.length) {
+        showToast("No safe educational cards left to publish.");
+        return;
+      }
       const btn = $("efPublishPreviewBtn");
       if (btn) { btn.disabled = true; btn.textContent = "Publishing..."; }
       try {
-        const rows = efPreviewDrafts.map((d) => ({
+        const rows = safeDrafts.map((d) => ({
           school_name: state.teacher?.school_name || null,
           created_by_teacher_id: state.teacher?.id || null,
           content_type: d.content_type,
@@ -3269,6 +3272,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         efSelectedCount = Number(btn.dataset.efCount) || 3;
         document.querySelectorAll(".ef-count-btn").forEach((b) => {
           const active = Number(b.dataset.efCount) === efSelectedCount;
+          b.setAttribute("aria-pressed", active ? "true" : "false");
           b.className = active
             ? "ef-count-btn flex-1 py-2 rounded-xl border border-[#13745b] bg-[#e6f6f1] text-[#13745b] font-extrabold"
             : "ef-count-btn flex-1 py-2 rounded-xl border border-[#d7e3f3] bg-white text-[#526583] font-bold";
