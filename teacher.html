@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#13745b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -11,6 +15,7 @@
   <link rel="icon" href="./teacher-logo.png" type="image/png" />
   <link rel="apple-touch-icon" href="./teacher-logo.png" />
   <title>Learnverse Teacher — Verified Faculty Portal</title>
+  <meta name="description" content="Learnverse Teacher-Only PWA for verified faculty to post homework, manage class rosters, flag incomplete notebooks, take attendance, and message parents." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -97,8 +102,24 @@
     body.theme-neon-black .bg-rose-100 { background-color: rgba(225, 29, 72, 0.2) !important; }
     body.theme-neon-black .text-rose-700,
     body.theme-neon-black .text-rose-800 { color: #fda4af !important; }
+    body.theme-neon-black .text-amber-700,
     body.theme-neon-black .text-amber-800 { color: #fcd34d !important; }
+    body.theme-neon-black .text-emerald-800 { color: #6ee7b7 !important; }
     body.theme-neon-black .text-\[\#13745b\] { color: #6ee7b7 !important; }
+    body.theme-neon-black .bg-indigo-50 {
+      background-color: rgba(99, 102, 241, 0.18) !important;
+      border-color: rgba(129, 140, 248, 0.42) !important;
+    }
+    body.theme-neon-black .hover\:bg-indigo-100:hover {
+      background-color: rgba(99, 102, 241, 0.28) !important;
+    }
+    body.theme-neon-black .text-indigo-800 { color: #c7d2fe !important; }
+    body.theme-neon-black .bg-slate-100,
+    body.theme-neon-black .bg-slate-200 {
+      background-color: rgba(148, 163, 184, 0.18) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(148, 163, 184, 0.3) !important;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
@@ -231,20 +252,33 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   animation: none !important;
   transition: none !important;
 }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--lv-teal);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 </style>
 </head>
 <body class="min-h-screen pb-24 md:pb-10">
+  <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:px-3 focus:py-2 focus:rounded-xl focus:bg-[#13745b] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg">Skip to main content</a>
   <div id="lvOfflineBanner" role="status" aria-live="polite" class="hidden no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center transition-all"></div>
 
   <!-- ==================== GLOBAL TOAST ==================== -->
-  <div id="lvToast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-[#10234b] text-white text-xs font-bold shadow-xl border border-white/15 max-w-[92vw] text-center"></div>
+  <div id="lvToast" role="status" aria-live="polite" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-[#10234b] text-white text-xs font-bold shadow-xl border border-white/15 max-w-[92vw] text-center"></div>
 
   <!-- ==================== SCREEN 1: TEACHER SIGN-IN (FIRST TIME / SWITCH ACCOUNT) ==================== -->
   <section id="view-login" class="min-h-screen flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-[2rem] p-6 sm:p-8 w-full max-w-md space-y-5">
       <div class="flex items-center gap-3">
-        <img src="./teacher-logo.png" alt="Learnverse Teacher" class="w-[72px] h-12 rounded-xl object-cover border border-emerald-300/80 shadow-sm shrink-0" />
+        <img decoding="async" src="./teacher-logo.png" alt="Learnverse Teacher" class="w-[72px] h-12 rounded-xl object-cover border border-emerald-300/80 shadow-sm shrink-0" />
         <div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] text-[10px] font-extrabold uppercase tracking-wider">Faculty Only App</span>
           <h1 class="font-display text-xl font-extrabold text-[#10234b] mt-0.5">Learnverse Teacher</h1>
@@ -256,13 +290,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <form id="teacherLoginForm" class="space-y-3">
         <div>
           <label for="loginTeacherId" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Teacher ID</label>
-          <input id="loginTeacherId" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., teacher01"
+          <input id="loginTeacherId" maxlength="100" aria-label="Teacher ID" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., teacher01"
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
         </div>
         <div>
           <label for="loginTeacherPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
           <div class="relative">
-            <input id="loginTeacherPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+            <input id="loginTeacherPass" aria-label="Teacher password" type="password" required autocomplete="current-password" placeholder="Enter your password"
               class="w-full px-3.5 pr-16 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
             <button type="button" data-pwd-toggle="loginTeacherPass" aria-label="Show password" aria-pressed="false"
               class="pwd-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold border border-[#d7e3f3]">Show</button>
@@ -298,12 +332,12 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <form id="pinSetupForm" class="space-y-3">
         <div>
           <label for="pinSetupFirst" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Create 4-Digit PIN</label>
-          <input id="pinSetupFirst" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" autocomplete="off"
+          <input id="pinSetupFirst" aria-label="New 4-digit Teacher PIN" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" autocomplete="off"
             class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
         </div>
         <div>
           <label for="pinSetupConfirm" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Confirm 4-Digit PIN</label>
-          <input id="pinSetupConfirm" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" autocomplete="off"
+          <input id="pinSetupConfirm" aria-label="Confirm 4-digit Teacher PIN" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" autocomplete="off"
             class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
         </div>
         <p id="pinSetupError" class="text-xs font-semibold text-rose-600 min-h-[1rem] text-center"></p>
@@ -318,13 +352,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   <section id="view-pin-lock" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-[2rem] p-6 sm:p-8 w-full max-w-sm space-y-5">
       <div class="text-center space-y-1.5">
-        <img src="./teacher-logo.png" alt="Learnverse Teacher" class="mx-auto w-24 h-16 rounded-2xl object-cover border border-emerald-300/80 shadow-sm" />
+        <img decoding="async" src="./teacher-logo.png" alt="Learnverse Teacher" class="mx-auto w-24 h-16 rounded-2xl object-cover border border-emerald-300/80 shadow-sm" />
         <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#13745b]">Verified Faculty Lock</p>
         <h2 id="pinLockTeacherName" class="font-display text-lg font-extrabold text-[#10234b]">Welcome Back</h2>
         <p class="text-xs text-[#526583]">Enter your 4-digit security PIN to open your classes.</p>
       </div>
       <div class="space-y-3">
-        <input id="pinUnlockInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+        <input id="pinUnlockInput" aria-label="Enter 4-digit Teacher PIN" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
           class="w-full text-center tracking-[0.7em] text-3xl font-extrabold px-4 py-3.5 rounded-2xl bg-[#f8fbff] border-2 border-[#d7e3f3] text-[#10234b] focus:border-[#13745b] focus:outline-none" />
         <p id="pinUnlockError" class="text-xs font-semibold text-rose-600 min-h-[1.1rem] text-center"></p>
         <button id="pinUnlockSubmitBtn" type="button" class="w-full btn-3d py-3 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
@@ -342,7 +376,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#d7e3f3]">
       <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./teacher-logo.png" alt="Learnverse Teacher" class="w-[54px] h-9 rounded-xl object-cover border border-emerald-300/80 shadow-sm shrink-0" />
+          <img decoding="async" src="./teacher-logo.png" alt="Learnverse Teacher" class="w-[54px] h-9 rounded-xl object-cover border border-emerald-300/80 shadow-sm shrink-0" />
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <p id="hdrTeacherName" class="text-sm font-extrabold text-[#10234b] truncate">Teacher</p>
@@ -360,12 +394,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
+    <main id="mainContent" tabindex="-1" class="max-w-6xl mx-auto px-3 sm:px-5 pt-5">
       <div class="flex flex-col md:flex-row gap-5 items-start">
         <!-- Desktop Sidebar -->
         <aside class="no-print hidden md:block w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 sticky top-20">
           <p class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#13745b]">Teacher Portal</p>
           <button type="button" data-tab="homework" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#e6f6f1] text-[#13745b] text-left"><span>📝</span><span>Homework</span></button>
+          <button type="button" data-tab="edufeed" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>🎬</span><span>EduFeed</span></button>
           <button type="button" data-tab="students" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>🎓</span><span>Students</span></button>
           <button type="button" data-tab="attendance" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>📋</span><span>Attendance</span></button>
           <button type="button" data-tab="dates" class="ttab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-[#526583] hover:text-[#10234b] text-left"><span>📅</span><span>Dates</span></button>
@@ -389,7 +424,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label for="hwSubject" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Subject</label>
-                    <select id="hwSubject" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold">
+                    <select id="hwSubject" aria-label="Homework subject" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold">
                       <option value="Mathematics">Mathematics</option>
                       <option value="Science">Science</option>
                       <option value="English">English</option>
@@ -401,11 +436,11 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                   </div>
                   <div>
                     <label for="hwDueDate" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Due Date (IST)</label>
-                    <input id="hwDueDate" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
+                    <input id="hwDueDate" aria-label="Homework due date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
                   </div>
                   <div>
                     <label for="hwTitle" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Title</label>
-                    <input id="hwTitle" type="text" required placeholder="e.g., Ch 2 Ex 2.1 Q1–Q5" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
+                    <input id="hwTitle" maxlength="160" aria-label="Homework title" type="text" required placeholder="e.g., Ch 2 Ex 2.1 Q1–Q5" class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
                   </div>
                 </div>
 
@@ -419,16 +454,16 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                     </div>
                   </div>
                   <div class="flex flex-wrap gap-2">
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Lilac" checked /> Lilac (A)</label>
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Pansy" /> Pansy (B)</label>
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Tulip" /> Tulip (C)</label>
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Zinnia" /> Zinnia (D)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Lilac" aria-label="Post homework to Lilac (A) division" checked /> Lilac (A)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Pansy" aria-label="Post homework to Pansy (B) division" /> Pansy (B)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Tulip" aria-label="Post homework to Tulip (C) division" /> Tulip (C)</label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold cursor-pointer"><input type="checkbox" class="hw-div-chk accent-[#1455e8]" value="Zinnia" aria-label="Post homework to Zinnia (D) division" /> Zinnia (D)</label>
                   </div>
                 </div>
 
                 <div>
                   <label for="hwTasks" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Notebook Instructions</label>
-                  <textarea id="hwTasks" rows="2" placeholder="Write neatly in your notebook..." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm"></textarea>
+                  <textarea id="hwTasks" aria-label="Homework instructions" rows="2" maxlength="4000" placeholder="Write neatly in your notebook..." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm"></textarea>
                 </div>
 
                 <!-- Inline MCQ Builder -->
@@ -454,20 +489,20 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="font-display text-base font-extrabold text-[#10234b]">Posted Homework History</h3>
                 <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-                  <input id="hwHistorySearch" type="search" placeholder="Search class, subject, title..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold text-[#10234b]" />
+                  <input id="hwHistorySearch" maxlength="120" type="search" autocomplete="off" spellcheck="false" aria-label="Search posted homework" placeholder="Search class, subject, title..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold text-[#10234b]" />
                   <button id="refreshAllBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-xs font-bold">🔄 Refresh</button>
                 </div>
               </div>
               <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table aria-label="Posted homework history" class="w-full text-left text-xs">
                   <thead>
                     <tr class="text-[10px] uppercase tracking-wider text-[#526583] border-b border-[#d7e3f3]">
-                      <th class="py-2 pr-3">Class</th>
-                      <th class="py-2 pr-3">Subject</th>
-                      <th class="py-2 pr-3">Title</th>
-                      <th class="py-2 pr-3">Due</th>
-                      <th class="py-2 pr-3">Progress</th>
-                      <th class="py-2 text-right">Actions</th>
+                      <th class="py-2 pr-3" scope="col">Class</th>
+                      <th class="py-2 pr-3" scope="col">Subject</th>
+                      <th class="py-2 pr-3" scope="col">Title</th>
+                      <th class="py-2 pr-3" scope="col">Due</th>
+                      <th class="py-2 pr-3" scope="col">Progress</th>
+                      <th class="py-2 text-right" scope="col">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="hwHistoryBody" class="divide-y divide-[#eaf1fb]"></tbody>
@@ -487,21 +522,21 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                 <span id="studentsCountBadge" class="px-2.5 py-1 rounded-full bg-[#eaf1fb] text-[#1455e8] text-xs font-extrabold">0 Students</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <select id="scGradeSelect" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold"></select>
-                <select id="scClassSelect" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold">
+                <select id="scGradeSelect" aria-label="Filter students by grade" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold"></select>
+                <select id="scClassSelect" aria-label="Filter students by class" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold">
                   <option value="">All Divisions</option>
                   <option value="Lilac">Lilac (A)</option>
                   <option value="Pansy">Pansy (B)</option>
                   <option value="Tulip">Tulip (C)</option>
                   <option value="Zinnia">Zinnia (D)</option>
                 </select>
-                <input id="studentSearchInput" type="search" placeholder="Search name or Roll #..." class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+                <input id="studentSearchInput" maxlength="120" type="search" autocomplete="off" spellcheck="false" aria-label="Search student name or roll number" placeholder="Search name or Roll #..." class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
               </div>
               <div class="flex flex-wrap gap-2 pt-1" role="group" aria-label="Quick student filters">
-                <button id="scFilterAll" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#1455e8] text-white border border-[#1455e8]">All (0)</button>
-                <button id="scFilterFlagged" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-rose-700 border border-rose-200">🚩 Flagged (0)</button>
-                <button id="scFilterWaiting" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-amber-800 border border-amber-300">⏳ Awaiting Parent (0)</button>
-                <button id="scFilterLowXp" type="button" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-amber-800 border border-amber-200">⚡ Low XP &lt;100 (0)</button>
+                <button id="scFilterAll" type="button" aria-pressed="true" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#1455e8] text-white border border-[#1455e8]">All (0)</button>
+                <button id="scFilterFlagged" type="button" aria-pressed="false" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-rose-700 border border-rose-200">🚩 Flagged (0)</button>
+                <button id="scFilterWaiting" type="button" aria-pressed="false" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-amber-800 border border-amber-300">⏳ Awaiting Parent (0)</button>
+                <button id="scFilterLowXp" type="button" aria-pressed="false" class="sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-amber-800 border border-amber-200">⚡ Low XP &lt;100 (0)</button>
                 <span id="scAckSummaryBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-[#13745b] border border-emerald-200"></span>
               </div>
             </div>
@@ -517,7 +552,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                   <h2 class="font-display text-lg font-extrabold text-[#10234b]">Daily Attendance &amp; CSV Export</h2>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <input id="attDateInput" type="date" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold" />
+                  <input id="attDateInput" type="date" aria-label="Attendance date" class="px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold" />
                   <button id="attSelectAllBtn" type="button" class="px-3 py-2 rounded-xl bg-[#e6f6f1] text-[#13745b] border border-emerald-200 text-xs font-extrabold">✓ All Present</button>
                   <button id="attImportRosterBtn" type="button" class="px-3 py-2 rounded-xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-xs font-extrabold">📥 Import Roster</button>
                   <button id="attExportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-white text-[#10234b] border border-[#d7e3f3] text-xs font-extrabold">⬇ Export CSV</button>
@@ -525,13 +560,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               </div>
               <div id="attMarkedDatesStrip" class="flex flex-wrap gap-1.5 text-[11px]"></div>
               <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table aria-label="Class attendance register" class="w-full text-left text-xs">
                   <thead>
                     <tr class="text-[10px] uppercase tracking-wider text-[#526583] border-b border-[#d7e3f3]">
-                      <th class="py-2 pr-3">Roll #</th>
-                      <th class="py-2 pr-3">Student</th>
-                      <th class="py-2 pr-3">Rate</th>
-                      <th class="py-2 text-right">Status</th>
+                      <th class="py-2 pr-3" scope="col">Roll #</th>
+                      <th class="py-2 pr-3" scope="col">Student</th>
+                      <th class="py-2 pr-3" scope="col">Rate</th>
+                      <th class="py-2 text-right" scope="col">Status</th>
                     </tr>
                   </thead>
                   <tbody id="attTableBody" class="divide-y divide-[#eaf1fb]"></tbody>
@@ -615,6 +650,105 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </section>
 
           <!-- TAB 6: SETTINGS -->
+          <!-- TAB: EDUFEED CURATOR (Task 69) -->
+          <section id="tab-edufeed" class="hidden space-y-4">
+            <div class="card-3d rounded-3xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-extrabold text-[#10234b]">🎬 EduFeed Curator &amp; Pinning</h2>
+                  <p class="text-xs font-semibold text-[#526583]">Publish strictly educational, Grades 1–10 safe micro-videos, concept cards, and news briefs.</p>
+                </div>
+                <button id="efRefreshListBtn" type="button" aria-label="Refresh EduFeed items" class="btn-3d px-3 py-1.5 rounded-xl bg-white border border-[#d7e3f3] text-[#13745b] text-xs font-extrabold">↻ Refresh</button>
+              </div>
+
+              <form id="efCuratorForm" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <label class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Content Type</span>
+                    <select id="efContentType" aria-label="EduFeed content type" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]">
+                      <option value="concept_card">💡 Concept Card</option>
+                      <option value="video_short">🎬 Video Short (YouTube)</option>
+                      <option value="edu_news">📰 Edu News Brief</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Subject</span>
+                    <select id="efSubject" aria-label="EduFeed subject" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]">
+                      <option value="Mathematics">Mathematics</option>
+                      <option value="Science">Science</option>
+                      <option value="Physics">Physics</option>
+                      <option value="Chemistry">Chemistry</option>
+                      <option value="Biology">Biology</option>
+                      <option value="English">English</option>
+                      <option value="Social Studies">Social Studies</option>
+                      <option value="Computer Science">Computer Science</option>
+                      <option value="General Knowledge">General Knowledge</option>
+                      <option value="Study Skills">Study Skills</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Target Class (optional)</span>
+                    <input id="efTargetClass" type="text" maxlength="40" placeholder="e.g. Grade 8-A" aria-label="Target class for pinning" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Title (3–140 chars)</span>
+                    <input id="efTitle" type="text" maxlength="140" required placeholder="e.g. Balance Method for Linear Equations" aria-label="EduFeed item title" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
+                  </label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <label class="flex flex-col gap-1">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Min Grade</span>
+                      <input id="efMinGrade" type="number" min="1" max="10" value="6" inputmode="numeric" aria-label="Minimum grade" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]" />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Max Grade</span>
+                      <input id="efMaxGrade" type="number" min="1" max="10" value="10" inputmode="numeric" aria-label="Maximum grade" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-bold text-[#10234b]" />
+                    </label>
+                  </div>
+                </div>
+
+                <label class="flex flex-col gap-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Summary (10–1200 chars)</span>
+                  <textarea id="efSummary" rows="3" maxlength="1200" required placeholder="Clear, student-friendly explanation..." aria-label="EduFeed item summary" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-medium text-[#10234b]"></textarea>
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">YouTube Video ID or URL (optional)</span>
+                    <input id="efYoutubeInput" type="text" maxlength="160" placeholder="11-char ID or youtube.com/shorts/..." aria-label="YouTube video ID or URL" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Verified HTTPS Source Link (optional)</span>
+                    <input id="efExternalUrl" type="url" maxlength="300" placeholder="https://ncert.nic.in/..." aria-label="Verified HTTPS source URL" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-semibold text-[#10234b]" />
+                  </label>
+                </div>
+
+                <label class="flex flex-col gap-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Key Takeaways (one per line, optional)</span>
+                  <textarea id="efTakeaways" rows="2" maxlength="800" placeholder="Line 1 takeaway&#10;Line 2 takeaway" aria-label="Key takeaways" class="px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white font-medium text-[#10234b]"></textarea>
+                </label>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="efPinnedChk" type="checkbox" checked aria-label="Pin as Teacher Pick" class="w-4 h-4 accent-[#13745b]" />
+                    <span class="font-bold text-[#10234b]">📌 Pin as Teacher Pick</span>
+                  </label>
+                  <button id="efPublishBtn" type="submit" class="btn-3d px-4 py-2 rounded-xl bg-[#13745b] text-white text-xs font-extrabold">Publish to EduFeed</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card-3d rounded-3xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-[#10234b]">Published EduFeed Items</h3>
+                <span id="efCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#e6f6f1] text-[#13745b] text-[10px] font-extrabold">0 items</span>
+              </div>
+              <div id="efCuratorList" class="space-y-2.5 text-xs"></div>
+            </div>
+          </section>
+
           <section id="tab-settings" class="hidden space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="font-display text-lg font-extrabold text-[#10234b]">Settings &amp; Account</h2>
@@ -697,11 +831,11 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               <form id="tchEditProfileForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
                   <label for="tchEditNameInput" class="block text-[11px] font-bold uppercase text-[#526583] mb-1">Display Name</label>
-                  <input id="tchEditNameInput" type="text" placeholder="Teacher Name" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
+                  <input id="tchEditNameInput" maxlength="100" aria-label="Teacher full name" type="text" placeholder="Teacher Name" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
                 </div>
                 <div>
                   <label for="tchEditHomeroomInput" class="block text-[11px] font-bold uppercase text-[#526583] mb-1">Homeroom Class</label>
-                  <input id="tchEditHomeroomInput" type="text" placeholder="e.g., Grade 8-A" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
+                  <input id="tchEditHomeroomInput" maxlength="40" aria-label="Assigned homeroom class" type="text" placeholder="e.g., Grade 8-A" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-semibold" />
                 </div>
                 <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
                   <button type="submit" class="btn-3d px-4 py-2 rounded-xl bg-[#13745b] text-white text-xs font-extrabold">Save Profile</button>
@@ -716,8 +850,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             <div class="card-3d rounded-3xl p-5 space-y-3">
               <h3 class="text-sm font-extrabold text-[#10234b]">🔐 Change 4-Digit Security PIN</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input id="changePinNew" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
-                <input id="changePinConfirm" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
+                <input id="changePinNew" type="password" aria-label="New 4-digit Teacher PIN" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
+                <input id="changePinConfirm" type="password" aria-label="Confirm 4-digit Teacher PIN" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="Confirm PIN" class="px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-sm font-bold tracking-[0.35em]" />
               </div>
               <p id="changePinMsg" class="text-xs font-semibold text-[#526583] min-h-[1rem]"></p>
               <button id="changePinSaveBtn" type="button" class="btn-3d px-4 py-2 rounded-xl bg-[#46358d] text-white text-xs font-extrabold">Update 4-Digit PIN</button>
@@ -743,8 +877,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </main>
 
     <!-- Mobile Bottom Dock -->
-    <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-6 gap-0.5">
+    <nav aria-label="Teacher mobile navigation" class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-7 gap-0.5">
       <button type="button" data-tab="homework" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#13745b] bg-[#e6f6f1]"><span class="text-base">📝</span><span>HW</span></button>
+      <button type="button" data-tab="edufeed" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">🎬</span><span>Feed</span></button>
       <button type="button" data-tab="students" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🎓</span><span>Students</span></button>
       <button type="button" data-tab="attendance" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📋</span><span>Attend</span></button>
       <button type="button" data-tab="dates" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📅</span><span>Dates</span></button>
@@ -755,7 +890,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
   <!-- ==================== MODALS ==================== -->
   <!-- Direct Incomplete Notebook Flag Modal (No Assignment Required) -->
-  <div id="blankCopyModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="blankCopyModal" role="dialog" aria-modal="true" aria-label="Incomplete Notebook" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -769,7 +904,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <label for="blankReasonInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583]">Write a Note for Parents (Optional)</label>
           <span id="blankReasonCount" class="text-[10px] font-bold text-[#526583]">0/280</span>
         </div>
-        <textarea id="blankReasonInput" rows="3" maxlength="280" placeholder="Write a short note for the parent, e.g., Maths CW notebook is incomplete from chapter 4. Please check and sign." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold text-[#10234b] resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+        <textarea id="blankReasonInput" aria-label="Incomplete Notebook reason" rows="3" maxlength="280" placeholder="Write a short note for the parent, e.g., Maths CW notebook is incomplete from chapter 4. Please check and sign." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold text-[#10234b] resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#13745b] text-[10px] font-bold transition" data-note="Notebook incomplete">Notebook incomplete</button>
           <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#13745b] text-[10px] font-bold transition" data-note="Please check &amp; sign">Please check &amp; sign</button>
@@ -786,14 +921,14 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Private Teacher Notes Modal -->
-  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="noteModal" role="dialog" aria-modal="true" aria-label="Private Note" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="noteModalTitle" class="text-base font-extrabold text-[#10234b]">Private Note</h3>
         <button id="closeNoteModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <form id="noteForm" class="space-y-2.5">
-        <select id="noteAudience" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold">
+        <select id="noteAudience" aria-label="Note recipient audience" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-bold">
           <option value="parent">🔒 Private to Parent (PIN-protected)</option>
           <option value="student">💬 Direct to Student</option>
         </select>
@@ -804,7 +939,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold hover:bg-amber-100" data-msg="You were absent today. Please catch up on class notes and today's homework.">📝 Absent catch-up</button>
           <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold hover:bg-indigo-100" data-audience="parent" data-msg="Please review your child's recent homework and notebook progress at home.">🤝 Parent follow-up</button>
         </div>
-        <textarea id="noteText" rows="3" required placeholder="Write a note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
+        <textarea id="noteText" rows="3" maxlength="2000" aria-label="Note message" required placeholder="Write a note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
         <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Send Private Note</button>
       </form>
       <div class="space-y-2 pt-2 border-t border-[#d7e3f3]">
@@ -815,7 +950,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Reset Parent PIN Modal -->
-  <div id="resetPinModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="resetPinModal" role="dialog" aria-modal="true" aria-label="Reset Parent PIN" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -831,7 +966,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Homework Submissions Roster Modal -->
-  <div id="hwSubmissionsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="hwSubmissionsModal" role="dialog" aria-modal="true" aria-label="Assignment Roster" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-lg space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -846,24 +981,24 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Edit Homework Modal -->
-  <div id="editHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editHwModal" role="dialog" aria-modal="true" aria-label="Edit Assignment" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-[#10234b]">Edit Assignment</h3>
         <button id="closeEditHwModal" type="button" aria-label="Close modal" class="text-[#526583] text-sm">✕</button>
       </div>
       <form id="editHwForm" class="space-y-2.5">
-        <input id="editHwSubject" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
-        <input id="editHwTitle" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
-        <input id="editHwDueDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
-        <textarea id="editHwTasks" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
+        <input id="editHwSubject" maxlength="80" type="text" aria-label="Homework subject" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <input id="editHwTitle" maxlength="160" type="text" aria-label="Homework title" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <input id="editHwDueDate" type="date" aria-label="Homework due date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-semibold" />
+        <textarea id="editHwTasks" rows="3" maxlength="4000" placeholder="Notebook instructions..." aria-label="Homework instructions" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs"></textarea>
         <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Save Changes</button>
       </form>
     </div>
   </div>
 
   <!-- Delete Homework Modal -->
-  <div id="deleteHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="deleteHwModal" role="dialog" aria-modal="true" aria-label="Delete Assignment" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-[#10234b]">Delete Assignment?</h3>
@@ -878,15 +1013,15 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Bulk Roster Import Modal -->
-  <div id="bulkRosterModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="bulkRosterModal" role="dialog" aria-modal="true" aria-label="Bulk Roll-Number Import" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-md space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-[#10234b]">📥 Bulk Roll-Number Import</h3>
         <button id="closeBulkRosterModal" type="button" aria-label="Close modal" class="text-[#526583] text-sm">✕</button>
       </div>
       <p class="text-xs text-[#526583]">Paste <code>Roll, Full Name</code> (one per line) or upload a CSV/TXT file.</p>
-      <input id="bulkRosterFile" type="file" accept=".csv,.txt" class="text-xs" />
-      <textarea id="bulkRosterInput" rows="5" placeholder="1, Rajdeep Thorat&#10;2, Parv Oswal" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-mono"></textarea>
+      <input id="bulkRosterFile" type="file" aria-label="Upload roster CSV or text file" accept=".csv,.txt" class="text-xs" />
+      <textarea id="bulkRosterInput" rows="5" maxlength="10000" aria-label="Paste student roll numbers and names" placeholder="1, Rajdeep Thorat&#10;2, Parv Oswal" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs font-mono"></textarea>
       <button id="applyBulkRosterBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Import Roster</button>
     </div>
   </div>
@@ -958,7 +1093,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     }
 
     function escapeCsv(v) {
-      const s = String(v ?? "");
+      const raw = String(v ?? "");
+      const s = /^[=+\-@\t]/.test(raw) ? "'" + raw : raw;
       return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
@@ -1082,7 +1218,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
     // ==================== TABS ====================
     function switchTab(tab) {
-      ["homework", "students", "attendance", "dates", "analytics", "settings"].forEach((t) => {
+      ["homework", "edufeed", "students", "attendance", "dates", "analytics", "settings"].forEach((t) => {
         $(`tab-${t}`)?.classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".ttab-btn").forEach((b) => {
@@ -1101,6 +1237,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       if (tab === "attendance") renderAttendance();
       if (tab === "dates") renderCalendar();
       if (tab === "analytics") renderAnalytics();
+      if (tab === "edufeed") loadTeacherEduFeed();
     }
     document.querySelectorAll(".ttab-btn, .ttab-m-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     $("hdrDateBtn").addEventListener("click", () => switchTab("dates"));
@@ -1417,12 +1554,12 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             <span class="text-[11px] font-extrabold text-[#1455e8]">MCQ #${idx + 1}</span>
             <button type="button" data-rm="${idx}" class="rm-mcq-btn text-xs font-bold text-rose-600">Remove</button>
           </div>
-          <input type="text" data-idx="${idx}" class="mcq-q-inp w-full px-2.5 py-1.5 rounded-lg border border-[#d7e3f3] text-xs" placeholder="Question text..." value="${escapeHtml(q.q)}" />
+          <input type="text" data-idx="${idx}" aria-label="MCQ question ${idx + 1}" class="mcq-q-inp w-full px-2.5 py-1.5 rounded-lg border border-[#d7e3f3] text-xs" placeholder="Question text..." value="${escapeHtml(q.q)}" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             ${q.opts.map((o, oi) => `
               <label class="flex items-center gap-1.5 text-xs">
-                <input type="radio" name="mcq-ans-${idx}" value="${oi}" ${q.ans === oi ? "checked" : ""} class="mcq-ans-rad accent-[#13745b]" data-idx="${idx}" />
-                <input type="text" data-idx="${idx}" data-oi="${oi}" class="mcq-opt-inp flex-1 px-2 py-1 rounded-lg border border-[#d7e3f3] text-xs" placeholder="Option ${oi + 1}" value="${escapeHtml(o)}" />
+                <input type="radio" name="mcq-ans-${idx}" value="${oi}" ${q.ans === oi ? "checked" : ""} class="mcq-ans-rad accent-[#13745b]" data-idx="${idx}" aria-label="Mark option ${escapeHtml(String.fromCharCode(65 + oi))} as correct answer for question ${idx + 1}" />
+                <input type="text" data-idx="${idx}" data-oi="${oi}" aria-label="MCQ question ${idx + 1} option ${String.fromCharCode(65 + oi)}" class="mcq-opt-inp flex-1 px-2 py-1 rounded-lg border border-[#d7e3f3] text-xs" placeholder="Option ${oi + 1}" value="${escapeHtml(o)}" />
               </label>
             `).join("")}
           </div>
@@ -1806,6 +1943,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       const lowBtn = $("scFilterLowXp");
       const sumBadge = $("scAckSummaryBadge");
       if (waitBtn) {
+        waitBtn.setAttribute("aria-pressed", String(mode === "waiting"));
         waitBtn.textContent = `⏳ Awaiting Parent (${waitingCnt})`;
         waitBtn.className = mode === "waiting"
           ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-600 text-white border border-amber-600"
@@ -1823,18 +1961,21 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         }
       }
       if (allBtn) {
+        allBtn.setAttribute("aria-pressed", String(mode === "all"));
         allBtn.textContent = `All (${baseList.length})`;
         allBtn.className = mode === "all"
           ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#1455e8] text-white border border-[#1455e8]"
           : "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-[#10234b] border border-[#d7e3f3]";
       }
       if (flgBtn) {
+        flgBtn.setAttribute("aria-pressed", String(mode === "flagged"));
         flgBtn.textContent = `🚩 Flagged (${flaggedCnt})`;
         flgBtn.className = mode === "flagged"
           ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-rose-600 text-white border border-rose-600"
           : "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#f8fbff] text-rose-700 border border-rose-200";
       }
       if (lowBtn) {
+        lowBtn.setAttribute("aria-pressed", String(mode === "lowxp"));
         lowBtn.textContent = `⚡ Low XP <100 (${lowXpCnt})`;
         lowBtn.className = mode === "lowxp"
           ? "sc-chip px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500 text-white border border-amber-500"
@@ -2172,7 +2313,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <td class="py-2 pr-3 font-bold">${escapeHtml(s.full_name)}</td>
           <td class="py-2 pr-3 text-[#526583]">${rate === null ? "—" : `${rate}%`}</td>
           <td class="py-2 text-right">
-            <button type="button" data-sid="${escapeHtml(s.id)}" class="att-toggle px-3 py-1 rounded-xl text-xs font-extrabold ${status === "present" ? "bg-[#e6f6f1] text-[#13745b] border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${status === "present" ? "✓ Present" : "✕ Absent"}</button>
+            <button type="button" data-sid="${escapeHtml(s.id)}" aria-pressed="${status === "present"}" aria-label="Toggle attendance for ${escapeHtml(s.full_name || "student")}" class="att-toggle px-3 py-1 rounded-xl text-xs font-extrabold ${status === "present" ? "bg-[#e6f6f1] text-[#13745b] border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"}">${status === "present" ? "✓ Present" : "✕ Absent"}</button>
           </td>
         </tr>`;
       }).join("");
@@ -2261,11 +2402,21 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       if (!f) return;
       const r = new FileReader();
       r.onload = () => { $("bulkRosterInput").value = String(r.result || ""); };
+      r.onerror = () => { showToast("Could not read roster file."); };
       r.readAsText(f);
     });
     $("applyBulkRosterBtn").addEventListener("click", async () => {
+      if (!state.teacher?.is_verified_teacher && state.liveMode) {
+        showToast("Only Verified Class Teachers can import rosters.");
+        return;
+      }
       const raw = $("bulkRosterInput").value.trim();
       const homeroom = state.teacher?.homeroom_class || "Grade 8-A";
+      const hKey = normalizeClassKey(homeroom);
+      const hmMatch = homeroom.match(/(\d+)\s*[- ]\s*([A-Za-z]+)/);
+      const secMap = { A: "Lilac", B: "Pansy", C: "Tulip", D: "Zinnia" };
+      const parsedGrade = hmMatch ? `Grade ${hmMatch[1]}` : state.activeGrade;
+      const parsedSection = hmMatch ? (secMap[hmMatch[2].toUpperCase()] || hmMatch[2]) : "";
       const parsed = raw.split(/\r?\n/).map((line, i) => {
         const parts = line.split(/[,\t]+/).map((p) => p.trim()).filter(Boolean);
         if (!parts.length) return null;
@@ -2278,8 +2429,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           roll_number: Number.isNaN(roll) ? i + 1 : roll,
           full_name: name,
           class_name: homeroom,
-          grade: state.activeGrade,
-          section: "Lilac",
+          grade: parsedGrade,
+          section: parsedSection,
           xp: 0,
           streak_count: 0
         };
@@ -2288,7 +2439,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       let failedUpdates = 0;
       const merged = [...(state.students || [])];
       for (const item of parsed) {
-        const existing = merged.find((s) => Number(s.roll_number) === item.roll_number);
+        const existing = merged.find((s) =>
+          (!hKey || normalizeClassKey(s.class_name) === hKey) && Number(s.roll_number) === item.roll_number
+        );
         if (existing) {
           const prevName = existing.full_name;
           existing.full_name = item.full_name;
@@ -2589,13 +2742,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <div class="kpi"><div class="lbl">Incomplete Flags</div><div class="val">${flags.length}</div><div style="font-size:10px;color:#526583;font-weight:700;margin-top:2px;">✓ ${ackedFlagCount} ack'd · ⏳ ${waitingFlagCount} waiting</div></div>
         </div>
         <h2>Assignment Completion Summary</h2>
-        <table>
-          <thead><tr><th>Class</th><th>Subject</th><th>Title</th><th>Due Date</th><th>Completed</th><th>Incomplete Flags</th></tr></thead>
+        <table aria-label="Assignment completion summary">
+          <thead><tr><th scope="col">Class</th><th scope="col">Subject</th><th scope="col">Title</th><th scope="col">Due Date</th><th scope="col">Completed</th><th scope="col">Incomplete Flags</th></tr></thead>
           <tbody>${hwRows}</tbody>
         </table>
         <h2>Students Needing Attention</h2>
-        <table>
-          <thead><tr><th>Roll</th><th>Student Name</th><th>Class</th><th>Reason</th><th>Parent Ack</th><th>XP</th><th>Streak</th></tr></thead>
+        <table aria-label="Students needing attention">
+          <thead><tr><th scope="col">Roll</th><th scope="col">Student Name</th><th scope="col">Class</th><th scope="col">Reason</th><th scope="col">Parent Ack</th><th scope="col">XP</th><th scope="col">Streak</th></tr></thead>
           <tbody>${attentionRows}</tbody>
         </table>
       </body></html>`;
@@ -2605,9 +2758,11 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         showToast("Popup blocked — please allow popups to print the Class Digest.");
         return;
       }
+      try { win.opener = null; } catch (_) {}
       win.document.open();
       win.document.write(html);
       win.document.close();
+      win.focus();
     }
     $("printDigestBtn").addEventListener("click", () => openTeacherClassDigest());
 
@@ -2765,38 +2920,30 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       });
       const badge = document.getElementById("borderThemeActiveBadge");
       if (badge) badge.textContent = t.label;
-      if (save) {
-        try { localStorage.setItem("lv_teacher_border_theme", activeKey); } catch {}
-      }
+      if (save) safeSet("lv_teacher_border_theme", activeKey);
     }
 
     function applyCompactMode(enabled, save = true) {
       document.body.classList.toggle("lv-compact-mode", Boolean(enabled));
       const sw = document.getElementById("compactModeToggle");
       if (sw) sw.setAttribute("aria-checked", String(Boolean(enabled)));
-      if (save) {
-        try { localStorage.setItem("lv_teacher_compact", enabled ? "1" : "0"); } catch {}
-      }
+      if (save) safeSet("lv_teacher_compact", enabled ? "1" : "0");
     }
 
     function applyReduceMotion(enabled, save = true) {
       document.body.classList.toggle("lv-reduce-motion", Boolean(enabled));
       const sw = document.getElementById("reduceMotionToggle");
       if (sw) sw.setAttribute("aria-checked", String(Boolean(enabled)));
-      if (save) {
-        try { localStorage.setItem("lv_teacher_reduce_motion", enabled ? "1" : "0"); } catch {}
-      }
+      if (save) safeSet("lv_teacher_reduce_motion", enabled ? "1" : "0");
     }
 
     (function initAppearanceSettings() {
       let savedBorder = "green";
       let savedCompact = false;
       let savedMotion = false;
-      try {
-        savedBorder = localStorage.getItem("lv_teacher_border_theme") || "green";
-        savedCompact = localStorage.getItem("lv_teacher_compact") === "1";
-        savedMotion = localStorage.getItem("lv_teacher_reduce_motion") === "1";
-      } catch {}
+      savedBorder = safeGet("lv_teacher_border_theme") || "green";
+      savedCompact = safeGet("lv_teacher_compact") === "1";
+      savedMotion = safeGet("lv_teacher_reduce_motion") === "1";
       applyBorderTheme(savedBorder, false);
       applyCompactMode(savedCompact, false);
       applyReduceMotion(savedMotion, false);
@@ -2854,6 +3001,199 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       st.className = "text-xs font-semibold text-[#13745b] min-h-[1rem]";
       if (typeof showToast === "function") showToast("Profile updated!");
     });
+
+
+    // ==================== EDUFEED CURATOR & PINNING PANEL (Task 69) ====================
+    const EF_BLOCKED_KEYWORDS = [
+      "gaming", "prank", "roast", "vlog", "meme", "gossip",
+      "trailer", "reaction", "unboxing", "gambling"
+    ];
+    const EF_YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+    let efTeacherItems = [];
+
+    function extractEduFeedYouTubeId(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (EF_YT_ID_RE.test(s)) return s;
+      try {
+        const u = new URL(s);
+        const host = u.hostname.replace(/^www\./, "").toLowerCase();
+        if (host === "youtu.be") {
+          const seg = u.pathname.split("/").filter(Boolean)[0] || "";
+          return EF_YT_ID_RE.test(seg) ? seg : null;
+        }
+        if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+          const v = u.searchParams.get("v");
+          if (v && EF_YT_ID_RE.test(v)) return v;
+          const m = u.pathname.match(/\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})/);
+          if (m) return m[1];
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function isEduFeedSafeTextTeacher(title, summary) {
+      const hay = `${title || ""} ${summary || ""}`.toLowerCase();
+      return !EF_BLOCKED_KEYWORDS.some((kw) => new RegExp(`\\b${kw}\\b`, "i").test(hay));
+    }
+
+    async function loadTeacherEduFeed() {
+      const listEl = $("efCuratorList");
+      const badge = $("efCountBadge");
+      if (!listEl) return;
+      if (!state.teacher?.is_verified_teacher) {
+        listEl.innerHTML = `<p class="text-xs font-semibold text-rose-700">Verified teacher access is required to manage EduFeed items.</p>`;
+        return;
+      }
+      if (typeof sb === "undefined" || !sb) return;
+      listEl.innerHTML = `<p class="text-xs text-[#526583] font-semibold">Loading EduFeed items...</p>`;
+      try {
+        const [itemsRes, intsRes] = await Promise.all([
+          sb.from("edufeed_items").select("*").order("is_teacher_pinned", { ascending: false }).order("created_at", { ascending: false }).limit(60),
+          sb.from("edufeed_interactions").select("item_id,action").eq("action", "completed").limit(1000)
+        ]);
+        if (itemsRes.error) {
+          listEl.innerHTML = `<p class="text-xs text-rose-700 font-semibold">Could not load EduFeed items: ${escapeHtml(itemsRes.error.message)}</p>`;
+          return;
+        }
+        const compMap = {};
+        if (!intsRes.error && Array.isArray(intsRes.data)) {
+          for (const row of intsRes.data) {
+            compMap[row.item_id] = (compMap[row.item_id] || 0) + 1;
+          }
+        }
+        efTeacherItems = itemsRes.data || [];
+        if (badge) badge.textContent = `${efTeacherItems.length} item${efTeacherItems.length === 1 ? "" : "s"}`;
+        if (!efTeacherItems.length) {
+          listEl.innerHTML = `<p class="text-xs text-[#526583] font-semibold">No items published yet. Use the form above to add your first safe micro-lesson!</p>`;
+          return;
+        }
+        listEl.innerHTML = efTeacherItems.map((it) => {
+          const typeTag = it.content_type === "video_short" ? "🎬 Video" : (it.content_type === "edu_news" ? "📰 News" : "💡 Card");
+          const doneCount = compMap[it.id] || 0;
+          return `
+            <div class="rounded-2xl border border-[#d7e3f3] bg-white p-3 flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] text-[10px] font-extrabold">${escapeHtml(it.subject)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] text-[10px] font-bold">G${Number(it.min_grade)}–${Number(it.max_grade)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[10px] font-bold">${typeTag}</span>
+                  ${it.is_teacher_pinned ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">📌 Pinned</span>` : ""}
+                  <span class="text-[10px] font-bold text-[#13745b]">✓ ${doneCount} completed</span>
+                </div>
+                <p class="font-extrabold text-[#10234b] truncate">${escapeHtml(it.title)}</p>
+                <p class="text-[11px] text-[#526583]">Added ${escapeHtml(formatDisplayDate(it.created_at))}${it.target_class_name ? ` · ${escapeHtml(it.target_class_name)}` : ""}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" class="ef-pin-btn px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold border ${it.is_teacher_pinned ? "bg-amber-100 border-amber-200 text-amber-800" : "bg-white border-[#d7e3f3] text-[#526583]"}" data-ef-id="${escapeHtml(it.id)}" data-pinned="${it.is_teacher_pinned ? "1" : "0"}">${it.is_teacher_pinned ? "Unpin" : "Pin"}</button>
+                <button type="button" class="ef-del-btn px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold bg-rose-50 border border-rose-200 text-rose-700" data-ef-id="${escapeHtml(it.id)}" aria-label="Delete EduFeed item ${escapeHtml(it.title)}">Delete</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        listEl.querySelectorAll(".ef-pin-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!state.teacher?.is_verified_teacher) return;
+            const nextPinned = btn.dataset.pinned !== "1";
+            const { error } = await sb.from("edufeed_items").update({ is_teacher_pinned: nextPinned }).eq("id", btn.dataset.efId);
+            if (error) { showToast(`Pin failed: ${error.message}`); return; }
+            showToast(nextPinned ? "Pinned as Teacher Pick!" : "Unpinned item.");
+            loadTeacherEduFeed();
+          });
+        });
+        listEl.querySelectorAll(".ef-del-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!state.teacher?.is_verified_teacher) return;
+            const { error } = await sb.from("edufeed_items").delete().eq("id", btn.dataset.efId);
+            if (error) { showToast(`Delete failed: ${error.message}`); return; }
+            showToast("EduFeed item deleted.");
+            loadTeacherEduFeed();
+          });
+        });
+      } catch (err) {
+        listEl.innerHTML = `<p class="text-xs text-rose-700 font-semibold">Error loading EduFeed items.</p>`;
+      }
+    }
+
+    $("efRefreshListBtn")?.addEventListener("click", loadTeacherEduFeed);
+    $("efCuratorForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.teacher?.is_verified_teacher) {
+        showToast("Only verified teachers can publish to EduFeed.");
+        return;
+      }
+      const contentType = $("efContentType")?.value || "concept_card";
+      const subject = $("efSubject")?.value || "Mathematics";
+      const targetClass = ($("efTargetClass")?.value || "").trim() || null;
+      const title = ($("efTitle")?.value || "").trim();
+      const summary = ($("efSummary")?.value || "").trim();
+      const minGrade = Number($("efMinGrade")?.value || 6);
+      const maxGrade = Number($("efMaxGrade")?.value || 10);
+      const rawYt = ($("efYoutubeInput")?.value || "").trim();
+      const extUrl = ($("efExternalUrl")?.value || "").trim() || null;
+      const takeawaysRaw = ($("efTakeaways")?.value || "").trim();
+      const isPinned = Boolean($("efPinnedChk")?.checked);
+
+      if (title.length < 3 || summary.length < 10) {
+        showToast("Enter a title (3+ chars) and summary (10+ chars).");
+        return;
+      }
+      if (!isEduFeedSafeTextTeacher(title, summary)) {
+        showToast("Blocked: contains non-educational keyword.");
+        return;
+      }
+      if (!Number.isFinite(minGrade) || !Number.isFinite(maxGrade) || minGrade < 1 || maxGrade > 10 || maxGrade < minGrade) {
+        showToast("Grade range must be between 1 and 10 (max >= min).");
+        return;
+      }
+      let ytId = null;
+      if (rawYt) {
+        const extracted = extractEduFeedYouTubeId(rawYt);
+        if (!extracted) {
+          showToast("Invalid YouTube ID or URL (must resolve to 11-char ID).");
+          return;
+        }
+        ytId = extracted;
+      }
+      if (extUrl && !/^https:\/\//i.test(extUrl)) {
+        showToast("External source URL must start with https://");
+        return;
+      }
+      const keyTakeaways = takeawaysRaw ? takeawaysRaw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 4) : [];
+      const btn = $("efPublishBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await sb.from("edufeed_items").insert({
+          school_name: state.teacher?.school_name || null,
+          created_by_teacher_id: state.teacher?.id || null,
+          content_type: contentType,
+          title,
+          summary,
+          subject,
+          min_grade: minGrade,
+          max_grade: maxGrade,
+          target_class_name: targetClass,
+          youtube_video_id: ytId,
+          external_url: extUrl,
+          key_takeaways: keyTakeaways,
+          is_teacher_pinned: isPinned,
+          is_approved: true
+        });
+        if (error) {
+          showToast(`Publish failed: ${error.message}`);
+          return;
+        }
+        $("efCuratorForm")?.reset();
+        if ($("efMinGrade")) $("efMinGrade").value = "6";
+        if ($("efMaxGrade")) $("efMaxGrade").value = "10";
+        if ($("efPinnedChk")) $("efPinnedChk").checked = true;
+        showToast("Published safely to EduFeed!");
+        loadTeacherEduFeed();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    // ==================== END EDUFEED CURATOR ====================
 
 </script>
 </body>

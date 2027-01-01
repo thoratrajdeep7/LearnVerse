@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Learnverse — School Homework, Parent PIN &amp; Attendance Portal</title>
+  <meta name="description" content="Learnverse Student &amp; Parent PWA for daily homework, MCQs, attendance tracking, Parent PIN controls, and teacher-to-parent notes." />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="manifest" href="manifest.json" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#1455e8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -183,7 +187,7 @@
       border: 1.5px solid var(--border);
       box-shadow: 0 12px 32px -16px rgba(16, 35, 75, 0.14);
     }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
@@ -276,6 +280,30 @@
     body.theme-neon-black .text-emerald-700,
     body.theme-neon-black .text-emerald-800 {
       color: #6ee7b7 !important;
+    }
+    body.theme-neon-black .bg-orange-50,
+    body.theme-neon-black .bg-orange-100 {
+      background: rgba(249, 115, 22, 0.16) !important;
+      border-color: rgba(251, 146, 60, 0.42) !important;
+    }
+    body.theme-neon-black .text-orange-700 { color: #fdba74 !important; }
+    body.theme-neon-black .bg-indigo-50 {
+      background: rgba(99, 102, 241, 0.18) !important;
+      border-color: rgba(129, 140, 248, 0.42) !important;
+    }
+    body.theme-neon-black .hover\:bg-indigo-100:hover {
+      background: rgba(99, 102, 241, 0.28) !important;
+    }
+    body.theme-neon-black .text-indigo-800 { color: #c7d2fe !important; }
+    body.theme-neon-black .bg-slate-100 {
+      background: rgba(148, 163, 184, 0.16) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(148, 163, 184, 0.3) !important;
+    }
+    body.theme-neon-black .bg-blue-50,
+    body.theme-neon-black .bg-blue-100 {
+      background: rgba(59, 130, 246, 0.18) !important;
+      border-color: rgba(96, 165, 250, 0.42) !important;
     }
     body.theme-neon-black .bg-amber-50 {
     body.theme-neon-black .bg-rose-100 { background-color: rgba(225, 29, 72, 0.2) !important; }
@@ -612,9 +640,10 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 </style>
 </head>
 <body class="pb-24 md:pb-16">
+  <a href="#mainContent" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:px-3 focus:py-2 focus:rounded-xl focus:bg-[#1455e8] focus:text-white focus:text-xs focus:font-bold focus:shadow-lg">Skip to main content</a>
   <div id="lvOfflineBanner" role="status" aria-live="polite" class="hidden no-print fixed top-2 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shadow-lg max-w-[94vw] text-center transition-all"></div>
   <!-- Toast Banner (replaces alert/confirm) -->
-  <div id="toastBanner" class="hidden fixed bottom-36 md:bottom-24 left-3 right-3 sm:left-auto sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm px-4 py-3 rounded-2xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b] shadow-xl"></div>
+  <div id="toastBanner" role="status" aria-live="polite" class="hidden fixed bottom-36 md:bottom-24 left-3 right-3 sm:left-auto sm:right-5 z-[60] max-w-[calc(100vw-1.5rem)] sm:max-w-sm px-4 py-3 rounded-2xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b] shadow-xl"></div>
 
   <!-- Compact Single-Row Header (Matches Teacher App with Blue Accents) -->
   <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-[#bfd4f8] px-3 py-2 w-full">
@@ -628,7 +657,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </svg>
         </button>
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 text-left min-w-0">
-          <img src="logo.png" alt="Learnverse Ecosystem" class="w-[54px] h-9 shrink-0 rounded-xl object-cover shadow-sm border border-[#bfd4f8]" />
+          <img decoding="async" src="logo.png" alt="Learnverse Ecosystem" class="w-[54px] h-9 shrink-0 rounded-xl object-cover shadow-sm border border-[#bfd4f8]" />
           <div class="min-w-0 leading-tight">
             <h1 class="text-sm font-extrabold text-[#10234b] truncate">Learnverse</h1>
             <p id="headerSubtitle" class="text-[10px] text-[#526583] truncate">School Ecosystem</p>
@@ -636,7 +665,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </button>
       </div>
 
-      <nav id="homeTopNav" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#526583]">
+      <nav id="homeTopNav" aria-label="Primary navigation" class="hidden md:flex items-center gap-6 text-sm font-medium text-[#526583]">
         <a href="#home-features" class="hover:text-[#1455e8] transition-colors">Features</a>
         <a href="#home-journey" class="hover:text-[#1455e8] transition-colors">Workflow</a>
         <a href="#home-faq" class="hover:text-[#1455e8] transition-colors">FAQ</a>
@@ -659,6 +688,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </div>
   </header>
 
+  <main id="mainContent" tabindex="-1">
   <!-- ==================== VIEW 1: 3D HOME PAGE ==================== -->
   <section id="view-home" class="w-full max-w-5xl mx-auto px-3 sm:px-4 pt-8 sm:pt-10 space-y-14 sm:space-y-16 perspective-stage overflow-x-clip">
     <!-- Hero 2-Column Split -->
@@ -960,7 +990,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <!-- Footer -->
     <footer class="bg-[#f8fbff] border border-[#d7e3f3] rounded-2xl px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#526583]">
       <div class="flex items-center gap-2.5">
-        <img src="logo.png" alt="Learnverse Ecosystem" class="w-12 h-8 shrink-0 rounded-lg object-cover shadow-sm border border-[#bfd4f8]" />
+        <img decoding="async" src="logo.png" alt="Learnverse Ecosystem" class="w-12 h-8 shrink-0 rounded-lg object-cover shadow-sm border border-[#bfd4f8]" />
         <span class="font-bold text-[#10234b]">Learnverse</span>
         <span>• School Homework &amp; Attendance Ecosystem</span>
       </div>
@@ -978,7 +1008,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <!-- Clean VisionaryCourses-style Left Sidebar -->
       <aside id="studentTabBar" class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
         <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1 flex items-center gap-2.5">
-          <img src="logo.png" alt="Learnverse" class="w-12 h-8 shrink-0 rounded-lg object-cover shadow-sm border border-[#bfd4f8]" />
+          <img decoding="async" src="logo.png" alt="Learnverse" class="w-12 h-8 shrink-0 rounded-lg object-cover shadow-sm border border-[#bfd4f8]" />
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-widest text-[#1455e8]">Student Portal</p>
             <p id="sidebarStudentSchool" class="text-xs font-semibold text-[#526583] truncate mt-0.5">Learnverse Academy</p>
@@ -986,6 +1016,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </div>
         <button type="button" data-stab="homework" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1455e8] text-white pill-3d text-left">
           <span>📚</span><span>Homework</span>
+        </button>
+        <button type="button" data-stab="edufeed" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
+          <span>🎬</span><span>EduFeed</span>
         </button>
         <button type="button" data-stab="history" class="stab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#526583] hover:text-[#10234b] text-left">
           <span>🕘</span><span>History</span>
@@ -1033,8 +1066,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </div>
       </div>
       <div class="flex flex-col sm:flex-row gap-2">
-        <input id="studentHwSearch" type="search" placeholder="Search homework title or topic..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b]" />
-        <select id="studentHwSubjectFilter" class="px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold text-[#10234b]">
+        <input id="studentHwSearch" maxlength="120" type="search" autocomplete="off" spellcheck="false" aria-label="Search homework" placeholder="Search homework title or topic..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-semibold text-[#10234b]" />
+        <select id="studentHwSubjectFilter" aria-label="Filter homework by subject" class="px-3 py-2 rounded-xl bg-white border border-[#d7e3f3] text-xs font-bold text-[#10234b]">
           <option value="ALL">All Subjects</option>
         </select>
       </div>
@@ -1070,23 +1103,46 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </div>
 
     <!-- Sub-tab: Parent -->
+    <!-- Sub-tab: EduFeed (Task 68 — Distraction-Free Micro-Learning Feed) -->
+    <div id="stab-edufeed" class="hidden space-y-3">
+      <div class="card-3d rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#10234b] flex items-center gap-2"><span>🎬</span> EduFeed</h2>
+          <p class="text-[11px] font-semibold text-[#526583]">Strictly educational, Grades 1–10 safe micro-lessons &amp; quizzes.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="eduFeedProgressPill" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#13745b] text-[11px] font-extrabold">0/10 today · +0/10 XP</span>
+          <span id="eduFeedModeBadge" class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-extrabold">Video + Cards</span>
+          <button id="eduFeedRefreshBtn" type="button" aria-label="Refresh EduFeed" class="btn-3d px-2.5 py-1 rounded-xl bg-white border border-[#d7e3f3] text-[#1455e8] text-[11px] font-extrabold">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div id="eduFeedDisabledBanner" class="hidden card-3d rounded-3xl p-6 text-center space-y-2 border border-amber-200 bg-amber-50">
+        <p class="text-2xl">🔒</p>
+        <p class="text-sm font-extrabold text-amber-800">EduFeed is paused by Parent Controls</p>
+        <p class="text-xs font-semibold text-amber-700">Ask your parent to unlock the Parent tab (4-digit PIN) to turn EduFeed back on.</p>
+      </div>
+
+      <div id="eduFeedDeck" class="edufeed-snap-wrap space-y-4 pr-0.5" aria-label="EduFeed learning cards"></div>
+    </div>
+
     <div id="stab-parent" class="hidden space-y-4">
       <div id="parentSetupScreen" class="hidden card-3d rounded-2xl p-6 max-w-sm mx-auto text-center space-y-4 border-[#d7e3f3]">
         <div class="w-12 h-12 rounded-2xl bg-[#eaf1fb] border border-[#d7e3f3] flex items-center justify-center mx-auto text-2xl">🛡️</div>
         <div>
           <h2 class="text-lg font-bold">Activate Parent Privacy</h2>
-          <p class="text-xs text-[#526583] mt-1">Seeded students: use <code class="font-bold">parent0001</code>–<code class="font-bold">parent0010</code>. New Google/Email users: enter any Parent ID (e.g. <code class="font-bold">parent0001</code>).</p>
+          <p class="text-xs text-[#526583] mt-1">Seeded students: use <code class="font-bold">parent0001</code>–<code class="font-bold">parent0010</code>. Enter the Parent ID assigned by your school (e.g. <code class="font-bold">parent0001</code>).</p>
         </div>
         <form id="parentIdVerifyForm" class="space-y-3 text-left">
-          <input id="parentIdInput" type="text" required placeholder="Parent ID (e.g., parent0001)"
+          <input id="parentIdInput" maxlength="64" aria-label="Assigned Parent ID" type="text" required placeholder="Parent ID (e.g., parent0001)"
             class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
           <p id="parentIdError" class="text-xs text-rose-600 min-h-[1rem]"></p>
           <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Submit Parent ID</button>
         </form>
         <form id="parentSetupForm" class="hidden space-y-3 text-left">
-          <input id="setupPin1" type="password" autocomplete="off" inputmode="numeric" maxlength="4" required placeholder="Create 4-digit PIN"
+          <input id="setupPin1" aria-label="New 4-digit Parent PIN" type="password" autocomplete="off" inputmode="numeric" maxlength="4" required placeholder="Create 4-digit PIN"
             class="w-full text-center tracking-[0.4em] text-lg font-extrabold bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] rounded-xl py-2" />
-          <input id="setupPin2" type="password" autocomplete="off" inputmode="numeric" maxlength="4" required placeholder="Confirm 4-digit PIN"
+          <input id="setupPin2" aria-label="Confirm 4-digit Parent PIN" type="password" autocomplete="off" inputmode="numeric" maxlength="4" required placeholder="Confirm 4-digit PIN"
             class="w-full text-center tracking-[0.4em] text-lg font-extrabold bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] rounded-xl py-2" />
           <p id="setupPinError" class="text-xs text-rose-600 min-h-[1rem]"></p>
           <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Create 4-Digit Parent PIN</button>
@@ -1103,7 +1159,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#1455e8] bg-transparent transition-all"></span>
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#1455e8] bg-transparent transition-all"></span>
         </div>
-        <input id="pinInput" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="••••"
+        <input id="pinInput" aria-label="Enter 4-digit Parent PIN" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="••••"
           class="w-36 mx-auto block text-center tracking-[0.6em] text-xl font-extrabold bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] rounded-xl py-2" />
         <p id="pinError" class="text-xs text-rose-600 min-h-[1rem]"></p>
         <div class="grid grid-cols-3 gap-2 max-w-[220px] mx-auto">
@@ -1153,6 +1209,40 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             <h3 class="text-sm font-bold text-[#13745b]">📅 Attendance</h3>
             <div id="parentAttendanceList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
           </div>
+          <div id="parentEduFeedControlsCard" class="card-3d rounded-2xl p-4 space-y-3 border border-[#c6e4da]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-[#13745b]">🎬 Parent EduFeed Controls</h3>
+                <p class="text-[11px] font-semibold text-[#526583]">Healthy daily limits for the distraction-free learning feed.</p>
+              </div>
+              <span id="parentEduFeedWeeklySummary" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#13745b] text-[10px] font-extrabold">0 cards (7d) · +0 XP</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-[#d7e3f3] cursor-pointer">
+                <input id="parentEduFeedEnabledToggle" type="checkbox" checked aria-label="Enable EduFeed for student" class="w-4 h-4 accent-[#13745b]" />
+                <span class="font-bold text-[#10234b]">EduFeed Enabled</span>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Daily Card Limit</span>
+                <select id="parentEduFeedLimitSelect" aria-label="Daily EduFeed card limit" class="px-2.5 py-2 rounded-xl border border-[#d7e3f3] bg-white text-xs font-bold text-[#10234b]">
+                  <option value="5">5 cards / day</option>
+                  <option value="10" selected>10 cards / day</option>
+                  <option value="15">15 cards / day</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#526583]">Content Mode</span>
+                <select id="parentEduFeedModeSelect" aria-label="EduFeed content mode" class="px-2.5 py-2 rounded-xl border border-[#d7e3f3] bg-white text-xs font-bold text-[#10234b]">
+                  <option value="mixed" selected>Video + Reading Cards</option>
+                  <option value="cards_only">Reading Cards Only</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button id="parentEduFeedSaveBtn" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-[#13745b] text-white text-xs font-extrabold">Save EduFeed Controls</button>
+            </div>
+          </div>
+
         </div>
 
         <div id="parentAnalyticsView" class="hidden space-y-4 tab-animate">
@@ -1333,8 +1423,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </div>
 
     <!-- Mobile App Bottom Dock (Student) -->
-    <nav id="studentMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-6 gap-0.5">
+    <nav id="studentMobileDock" aria-label="Student and parent navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-7 gap-0.5">
       <button type="button" data-stab="homework" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-sm">📚</span><span>HW</span></button>
+      <button type="button" data-stab="edufeed" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">🎬</span><span>Feed</span></button>
       <button type="button" data-stab="history" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">🕘</span><span>Hist</span></button>
       <button type="button" data-stab="dates" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📅</span><span>Dates</span></button>
       <button type="button" data-stab="analytics" class="stab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-sm">📊</span><span>Stats</span></button>
@@ -1348,7 +1439,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     <div class="flex flex-col md:flex-row gap-6 items-start">
       <aside id="teacherTabBar" class="hidden md:block w-full md:w-60 shrink-0 card-3d rounded-3xl p-3.5 space-y-1.5 md:sticky md:top-24">
         <div class="px-3 py-2 border-b border-[#d7e3f3] mb-1 flex items-center gap-2.5">
-          <img src="logo.png" alt="Learnverse" class="w-12 h-8 shrink-0 rounded-lg object-cover shadow-sm border border-[#bfd4f8]" />
+          <img decoding="async" src="logo.png" alt="Learnverse" class="w-12 h-8 shrink-0 rounded-lg object-cover shadow-sm border border-[#bfd4f8]" />
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-widest text-[#13745b]">Teacher Portal</p>
             <p class="text-xs font-semibold text-[#526583] mt-0.5">Class &amp; Grade Control</p>
@@ -1404,7 +1495,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <div class="grid sm:grid-cols-3 gap-3">
           <div>
             <label for="hwClassSection" class="block text-xs text-[#526583] mb-1">Class</label>
-            <select id="hwClassSection" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
+            <select id="hwClassSection" aria-label="Homework class section" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
               <option value="Lilac">Lilac</option>
               <option value="Pansy">Pansy</option>
               <option value="Tulip">Tulip</option>
@@ -1413,34 +1504,34 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </div>
           <div>
             <label for="hwSubject" class="block text-xs text-[#526583] mb-1">Subject</label>
-            <input id="hwSubject" type="text" required value="Mathematics" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+            <input id="hwSubject" maxlength="80" aria-label="Homework subject" type="text" required value="Mathematics" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
           </div>
           <div>
             <label for="hwDueDate" class="block text-xs text-[#526583] mb-1">Due Date</label>
-            <input id="hwDueDate" type="date" required value="2026-12-13" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+            <input id="hwDueDate" aria-label="Homework due date" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
           </div>
         </div>
         <!-- Task 20: Teacher Multi-Division Bulk Homework Posting -->
         <div id="hwMultiDivWrap" class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3]">
           <span class="text-[11px] font-bold text-[#526583]">Also post to:</span>
           <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
-            <input type="checkbox" value="Lilac" class="hw-div-chk accent-[#1455e8]" /> Lilac
+            <input type="checkbox" value="Lilac" class="hw-div-chk accent-[#1455e8]" aria-label="Post homework to Lilac division" /> Lilac
           </label>
           <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
-            <input type="checkbox" value="Pansy" class="hw-div-chk accent-[#1455e8]" /> Pansy
+            <input type="checkbox" value="Pansy" class="hw-div-chk accent-[#1455e8]" aria-label="Post homework to Pansy division" /> Pansy
           </label>
           <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
-            <input type="checkbox" value="Tulip" class="hw-div-chk accent-[#1455e8]" /> Tulip
+            <input type="checkbox" value="Tulip" class="hw-div-chk accent-[#1455e8]" aria-label="Post homework to Tulip division" /> Tulip
           </label>
           <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#10234b] text-xs font-semibold cursor-pointer">
-            <input type="checkbox" value="Zinnia" class="hw-div-chk accent-[#1455e8]" /> Zinnia
+            <input type="checkbox" value="Zinnia" class="hw-div-chk accent-[#1455e8]" aria-label="Post homework to Zinnia division" /> Zinnia
           </label>
           <button id="hwAllDivsBtn" type="button" class="ml-auto px-2.5 py-1 rounded-lg bg-white border border-[#d7e3f3] text-[#1455e8] text-[11px] font-bold hover:bg-[#eaf1fb]">Select All</button>
           <span id="hwDivCountBadge" class="text-[11px] font-extrabold text-[#13745b]">1 div</span>
         </div>
-        <input id="hwTitle" type="text" required placeholder="Assignment Title (e.g., Linear Equations — Ex 2.2)"
+        <input id="hwTitle" maxlength="160" aria-label="Homework title" type="text" required placeholder="Assignment Title (e.g., Linear Equations — Ex 2.2)"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
-        <textarea id="hwTasks" rows="2" required placeholder="Notebook instructions..."
+        <textarea id="hwTasks" aria-label="Homework instructions" rows="2" maxlength="4000" required placeholder="Notebook instructions..."
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></textarea>
 
         <div class="space-y-2 pt-2 border-t border-[#d7e3f3]">
@@ -1460,9 +1551,9 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <div class="card-3d rounded-2xl p-4 space-y-3">
         <h3 class="text-sm font-bold text-[#10234b]">Posted Homework History</h3>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
+          <table aria-label="Posted homework history" class="w-full text-left text-xs">
             <thead class="text-[#526583] border-b border-[#d7e3f3]">
-              <tr><th class="py-2 pr-3">Class</th><th class="py-2 pr-3">Subject</th><th class="py-2 pr-3">Title</th><th class="py-2 pr-3">Due</th><th class="py-2 pr-3">Progress</th><th class="py-2 text-right">Actions</th></tr>
+              <tr><th class="py-2 pr-3" scope="col">Class</th><th class="py-2 pr-3" scope="col">Subject</th><th class="py-2 pr-3" scope="col">Title</th><th class="py-2 pr-3" scope="col">Due</th><th class="py-2 pr-3" scope="col">Progress</th><th class="py-2 text-right" scope="col">Actions</th></tr>
             </thead>
             <tbody id="hwHistoryBody" class="divide-y divide-[#d7e3f3]"></tbody>
           </table>
@@ -1475,11 +1566,11 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <div class="card-3d rounded-2xl p-4 grid sm:grid-cols-3 gap-3">
         <div>
           <label for="scGradeSelect" class="block text-xs font-bold text-[#1455e8] mb-1">1. Assigned Grade</label>
-          <select id="scGradeSelect" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></select>
+          <select id="scGradeSelect" aria-label="Filter by grade" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></select>
         </div>
         <div>
           <label for="scClassSelect" class="block text-xs font-bold text-[#1455e8] mb-1">2. Class</label>
-          <select id="scClassSelect" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
+          <select id="scClassSelect" aria-label="Filter by division" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
             <option value="Lilac">Lilac</option>
             <option value="Pansy">Pansy</option>
             <option value="Tulip">Tulip</option>
@@ -1488,7 +1579,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </div>
         <div>
           <label for="studentSearchInput" class="block text-xs font-bold text-[#1455e8] mb-1">3. Search Student</label>
-          <input id="studentSearchInput" type="search" placeholder="Name or roll #..."
+          <input id="studentSearchInput" aria-label="Search students by name or roll number" maxlength="120" type="search" autocomplete="off" spellcheck="false" placeholder="Name or roll #..."
             class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
       </div>
@@ -1500,11 +1591,11 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <div class="card-3d rounded-2xl p-4 grid sm:grid-cols-3 gap-3 items-end">
         <div>
           <label for="inClassDate" class="block text-xs font-bold text-[#1455e8] mb-1">📅 Date</label>
-          <input id="inClassDate" type="date" value="2026-12-12" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+          <input id="inClassDate" aria-label="Incomplete Notebook date" type="date" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
         <div>
           <label for="inClassRollInput" class="block text-xs font-bold text-[#1455e8] mb-1">🔢 Roll Number</label>
-          <input id="inClassRollInput" type="number" min="1" placeholder="e.g., 1" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
+          <input id="inClassRollInput" type="number" min="1" max="200" inputmode="numeric" aria-label="Student roll number" placeholder="e.g., 1" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
         <button id="inClassJumpBtn" type="button" class="btn-3d py-2 px-4 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Highlight Roll #</button>
       </div>
@@ -1573,12 +1664,12 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="tQuickPinNew" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">New 4-Digit PIN</label>
-            <input id="tQuickPinNew" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+            <input id="tQuickPinNew" aria-label="New 4-digit Teacher quick-switch PIN" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
               class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-bold tracking-[0.35em]" />
           </div>
           <div>
             <label for="tQuickPinConfirm" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Confirm 4-Digit PIN</label>
-            <input id="tQuickPinConfirm" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+            <input id="tQuickPinConfirm" aria-label="Confirm 4-digit Teacher quick-switch PIN" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
               class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-bold tracking-[0.35em]" />
           </div>
         </div>
@@ -1645,7 +1736,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <div id="tSelectedDateDetails" class="card-3d rounded-3xl p-5 space-y-2 text-xs"></div>
     </div>
 
-    <nav id="teacherMobileDock" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-6 gap-0.5">
+    <nav id="teacherMobileDock" aria-label="Teacher navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bottom-dock px-1 py-1.5 grid grid-cols-6 gap-0.5">
       <button type="button" data-ttab="homework" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-extrabold text-[#1455e8] bg-[#eaf1fb]"><span class="text-base">📝</span><span>HW</span></button>
       <button type="button" data-ttab="students" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">🎓</span><span>Students</span></button>
       <button type="button" data-ttab="inclass" class="ttab-m-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-bold text-[#526583]"><span class="text-base">📋</span><span>In-Class</span></button>
@@ -1655,8 +1746,10 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </nav>
   </section>
 
+  </main>
+
   <!-- ==================== MODALS ==================== -->
-  <!-- Student Sign-In Modal (Google + Email OTP) -->
+  <!-- Student Sign-In Modal (Assigned ID + Password) -->
     <!-- ==================== GET STARTED: 3D ROLE CHOOSER SCREEN ==================== -->
   <div id="roleChooserScreen" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 sm:p-6" style="background: radial-gradient(circle at 20% 20%, rgba(20,85,232,0.22), transparent 55%), rgba(12,27,58,0.68); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);" role="dialog" aria-modal="true" aria-labelledby="roleChooserTitle">
     <div id="roleChooserCard" class="w-full max-w-xl rounded-[2rem] bg-white p-6 sm:p-8 space-y-6 relative" style="border: 2px solid #d7e3f3; box-shadow: 0 28px 70px rgba(10, 22, 50, 0.34), 0 10px 0 rgba(20, 85, 232, 0.14), inset 0 1px 0 rgba(255,255,255,0.95);">
@@ -1691,7 +1784,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </div>
   </div>
 
-<div id="studentAuthModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="studentAuthModal" role="dialog" aria-modal="true" aria-label="Student Sign In" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Student Sign In</h3>
@@ -1701,13 +1794,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <form id="studentAuthForm" class="space-y-3">
         <div>
           <label for="stuLoginEmail" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Student ID</label>
-          <input id="stuLoginEmail" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., rajdeepthorat0001"
+          <input id="stuLoginEmail" maxlength="100" aria-label="Student ID" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., rajdeepthorat0001"
             class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
         <div>
           <label for="stuLoginPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
           <div class="relative">
-            <input id="stuLoginPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+            <input id="stuLoginPass" aria-label="Student password" type="password" required autocomplete="current-password" placeholder="Enter your password"
               class="w-full px-3 pr-16 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
             <button type="button" data-pwd-toggle="stuLoginPass" aria-label="Show password" aria-pressed="false"
               class="pwd-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold border border-[#d7e3f3]">Show</button>
@@ -1723,7 +1816,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Teacher Sign-In Modal (Email + Password) -->
-  <div id="teacherAuthModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="teacherAuthModal" role="dialog" aria-modal="true" aria-label="Teacher Sign In" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-2xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Teacher Sign In</h3>
@@ -1733,13 +1826,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <form id="teacherAuthForm" class="space-y-3">
         <div>
           <label for="tchLoginEmail" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Teacher ID</label>
-          <input id="tchLoginEmail" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., teacher01"
+          <input id="tchLoginEmail" maxlength="100" aria-label="Teacher ID" type="text" required autocomplete="username" autocapitalize="none" placeholder="e.g., teacher01"
             class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
         <div>
           <label for="tchLoginPass" class="block text-[11px] font-bold uppercase tracking-wider text-[#526583] mb-1">Password</label>
           <div class="relative">
-            <input id="tchLoginPass" type="password" required autocomplete="current-password" placeholder="Enter your password"
+            <input id="tchLoginPass" aria-label="Teacher password" type="password" required autocomplete="current-password" placeholder="Enter your password"
               class="w-full px-3 pr-16 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
             <button type="button" data-pwd-toggle="tchLoginPass" aria-label="Show password" aria-pressed="false"
               class="pwd-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold border border-[#d7e3f3]">Show</button>
@@ -1758,7 +1851,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- 3D Animated Profile Setup Popup (Name, School, Grade, Division, Roll # + Matching) -->
-  <div id="profileSetupModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="profileSetupModal" role="dialog" aria-modal="true" aria-label="Set Up Your Student Profile" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-2xl p-6 sm:p-7 w-full max-w-md space-y-4">
       <div class="flex items-center gap-3">
         <span class="w-11 h-11 rounded-xl bg-[#eaf1fb] text-[#1455e8] flex items-center justify-center text-xl">🎒</span>
@@ -1770,18 +1863,18 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       <form id="profileSetupForm" class="space-y-3">
         <div>
           <label for="setupFullName" class="block text-xs font-bold text-[#526583] mb-1">Full Name</label>
-          <input id="setupFullName" type="text" required placeholder="e.g., Rajdeep Thorat"
+          <input id="setupFullName" maxlength="100" aria-label="Student full name" type="text" required placeholder="e.g., Rajdeep Thorat"
             class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
         <div>
           <label for="setupSchoolName" class="block text-xs font-bold text-[#526583] mb-1">School Name</label>
-          <input id="setupSchoolName" type="text" required placeholder="e.g., Learnverse Public School"
+          <input id="setupSchoolName" maxlength="120" aria-label="School name" type="text" required placeholder="e.g., Learnverse Public School"
             class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm" />
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label for="setupGrade" class="block text-xs font-bold text-[#526583] mb-1">Grade</label>
-            <select id="setupGrade" class="w-full px-2.5 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold">
+            <select id="setupGrade" aria-label="Select student grade" class="w-full px-2.5 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold">
               <option value="Grade 1">Grade 1</option><option value="Grade 2">Grade 2</option>
               <option value="Grade 3">Grade 3</option><option value="Grade 4">Grade 4</option>
               <option value="Grade 5">Grade 5</option><option value="Grade 6">Grade 6</option>
@@ -1791,7 +1884,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </div>
           <div>
             <label for="setupDivision" class="block text-xs font-bold text-[#526583] mb-1">Division</label>
-            <select id="setupDivision" class="w-full px-2.5 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold">
+            <select id="setupDivision" aria-label="Select student division" class="w-full px-2.5 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold">
               <option value="Lilac">Lilac (A)</option>
               <option value="Pansy">Pansy (B)</option>
               <option value="Tulip">Tulip (C)</option>
@@ -1800,7 +1893,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </div>
           <div>
             <label for="setupRollNumber" class="block text-xs font-bold text-[#526583] mb-1">Roll # <span class="text-rose-600">*</span></label>
-            <input id="setupRollNumber" type="number" min="1" required placeholder="1"
+            <input id="setupRollNumber" type="number" min="1" max="200" inputmode="numeric" aria-label="Student roll number" required placeholder="1"
               class="w-full px-2.5 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold" />
             <p id="setupRollError" class="hidden text-[10px] font-bold text-rose-600 mt-1">This must be filled.</p>
           </div>
@@ -1814,7 +1907,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- 3D Animated Parent Profile Setup Popup (with Set Up Later) -->
-  <div id="parentProfileModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="parentProfileModal" role="dialog" aria-modal="true" aria-label="Parent Profile Setup" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-2xl p-6 sm:p-7 w-full max-w-sm space-y-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] flex items-center justify-center mx-auto text-2xl">🛡️</div>
       <div>
@@ -1822,12 +1915,12 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <p class="text-xs text-[#526583] mt-1">Create a 4-digit Parent PIN to keep teacher notes and attendance private—or set it up later.</p>
       </div>
       <form id="parentProfileModalForm" class="space-y-3 text-left">
-        <input id="modalParentId" type="text" placeholder="Parent ID (e.g., parent0001)"
+        <input id="modalParentId" maxlength="64" aria-label="Assigned Parent ID" type="text" placeholder="Parent ID (e.g., parent0001)"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm font-semibold" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="modalParentPin1" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"
+          <input id="modalParentPin1" aria-label="New 4-digit Parent PIN" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"
             class="w-full text-center tracking-[0.35em] text-base font-extrabold bg-[#f8fbff] border border-[#d7e3f3] rounded-xl py-2" />
-          <input id="modalParentPin2" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="Confirm"
+          <input id="modalParentPin2" aria-label="Confirm 4-digit Parent PIN" type="password" autocomplete="off" inputmode="numeric" maxlength="4" placeholder="Confirm"
             class="w-full text-center tracking-[0.35em] text-base font-extrabold bg-[#f8fbff] border border-[#d7e3f3] rounded-xl py-2" />
         </div>
         <p id="modalParentErr" class="text-xs text-rose-600 min-h-[1rem]"></p>
@@ -1842,14 +1935,14 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Private Note Modal -->
-  <div id="noteModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="noteModal" role="dialog" aria-modal="true" aria-label="Private Note" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-2xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="noteModalTitle" class="text-base font-bold">Private Note</h3>
         <button id="closeNoteModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
       <form id="noteForm" class="space-y-3">
-        <select id="noteAudience" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
+        <select id="noteAudience" aria-label="Note recipient audience" class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm">
           <option value="parent">🔒 Teacher-to-Parent (PIN-Locked)</option>
           <option value="student">💬 Teacher-to-Student</option>
         </select>
@@ -1860,7 +1953,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold hover:bg-amber-100" data-msg="You were absent today. Please catch up on class notes and today's homework.">📝 Absent catch-up</button>
           <button type="button" class="note-tpl-btn px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold hover:bg-indigo-100" data-audience="parent" data-msg="Please review your child's recent homework and notebook progress at home.">🤝 Parent follow-up</button>
         </div>
-        <textarea id="noteText" rows="3" required placeholder="Write note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></textarea>
+        <textarea id="noteText" rows="3" maxlength="2000" aria-label="Note message" required placeholder="Write note..." class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-sm"></textarea>
         <button type="submit" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">Send Note</button>
       </form>
       <div class="pt-3 border-t border-[#d7e3f3] space-y-2">
@@ -1871,7 +1964,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Parent Incomplete Notebook Alert Popup -->
-  <div id="parentIncompleteAlertModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background: rgba(12,27,58,0.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);" role="dialog" aria-modal="true" aria-labelledby="parentIncompleteAlertTitle">
+  <div id="parentIncompleteAlertModal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background: rgba(12,27,58,0.68); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);" role="dialog" aria-modal="true" aria-labelledby="parentIncompleteAlertTitle">
     <div class="w-full max-w-md rounded-3xl bg-white p-6 space-y-4 border-2 border-rose-200 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -1891,7 +1984,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Incomplete Notebook Direct Flag & Undo Modal (No Assignment Required) -->
-  <div id="blankCopyModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="blankCopyModal" role="dialog" aria-modal="true" aria-label="Incomplete Notebook Check" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-3xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -1905,7 +1998,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <label for="blankReasonInput" class="text-[11px] font-bold uppercase tracking-wider text-[#526583]">Write a Note for Parents (Optional)</label>
           <span id="blankReasonCount" class="text-[10px] font-bold text-[#526583]">0/280</span>
         </div>
-        <textarea id="blankReasonInput" rows="3" maxlength="280" placeholder="Write a short note for the parent, e.g., Science CW notebook is incomplete. Please check and sign." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold resize-none focus:outline-none focus:ring-2 focus:ring-[#1455e8]"></textarea>
+        <textarea id="blankReasonInput" aria-label="Incomplete Notebook reason" rows="3" maxlength="280" placeholder="Write a short note for the parent, e.g., Science CW notebook is incomplete. Please check and sign." class="w-full px-3 py-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold resize-none focus:outline-none focus:ring-2 focus:ring-[#1455e8]"></textarea>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1455e8] text-[10px] font-bold transition" data-note="Notebook incomplete">Notebook incomplete</button>
           <button type="button" class="blank-note-chip px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1455e8] text-[10px] font-bold transition" data-note="Please check &amp; sign">Please check &amp; sign</button>
@@ -1922,7 +2015,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- 4-Digit Teacher Quick-Switch PIN Modal (Shared Device) -->
-  <div id="teacherQuickPinModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="teacherQuickPinModal" role="dialog" aria-modal="true" aria-label="Teacher 4-Digit PIN" class="hidden fixed inset-0 z-50 bg-[#10234b]/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -1931,7 +2024,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         </div>
         <button id="closeTeacherQuickPinModal" type="button" aria-label="Close modal" class="text-[#526583] hover:text-[#10234b] text-sm">✕</button>
       </div>
-      <input id="teacherQuickPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
+      <input id="teacherQuickPinInput" aria-label="Enter 4-digit Teacher quick-switch PIN" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"
         class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b]" />
       <p id="teacherQuickPinError" class="text-xs font-semibold text-rose-600 min-h-[1rem] text-center"></p>
       <button id="unlockTeacherQuickPinBtn" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-[#13745b] text-white font-extrabold text-sm">
@@ -1945,7 +2038,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
   <!-- Task Completion Congratulations Modal -->
   <!-- Verified Teacher Parent PIN Reset Modal -->
-  <div id="resetPinModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="resetPinModal" role="dialog" aria-modal="true" aria-label="Reset Parent PIN" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 max-w-sm w-full space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -1966,7 +2059,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Task 12: Edit Homework Modal -->
-  <div id="editHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="editHwModal" role="dialog" aria-modal="true" aria-label="Edit Assignment" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <form id="editHwForm" class="modal-3d-enter card-3d rounded-3xl p-6 max-w-md w-full space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -1977,19 +2070,19 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       </div>
       <div>
         <label for="editHwSubject" class="block text-xs font-semibold text-[#526583] mb-1">Subject</label>
-        <input id="editHwSubject" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+        <input id="editHwSubject" maxlength="80" aria-label="Edit homework subject" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
       </div>
       <div>
         <label for="editHwTitle" class="block text-xs font-semibold text-[#526583] mb-1">Title</label>
-        <input id="editHwTitle" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+        <input id="editHwTitle" maxlength="160" aria-label="Edit homework title" type="text" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
       </div>
       <div>
         <label for="editHwDueDate" class="block text-xs font-semibold text-[#526583] mb-1">Due Date</label>
-        <input id="editHwDueDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
+        <input id="editHwDueDate" aria-label="Edit homework due date" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" />
       </div>
       <div>
         <label for="editHwTasks" class="block text-xs font-semibold text-[#526583] mb-1">Instructions</label>
-        <textarea id="editHwTasks" rows="3" required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs"></textarea>
+        <textarea id="editHwTasks" aria-label="Edit homework instructions" rows="3" maxlength="4000" placeholder="Notebook instructions..." required class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs"></textarea>
       </div>
       <div class="flex gap-2 pt-1">
         <button type="submit" class="flex-1 btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-xs">Save Changes</button>
@@ -1999,7 +2092,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Task 12: Delete Homework Confirmation Modal -->
-  <div id="deleteHwModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="deleteHwModal" role="dialog" aria-modal="true" aria-label="Delete Assignment" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-6 max-w-sm w-full space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-rose-700">Delete Assignment?</h3>
@@ -2014,7 +2107,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Task 17: Assignment Submission Roster Modal -->
-  <div id="hwSubmissionsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="hwSubmissionsModal" role="dialog" aria-modal="true" aria-label="Assignment Submissions" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
@@ -2036,7 +2129,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
   </div>
 
   <!-- Task 19: Class Teacher Bulk Roll-Number Roster Import Modal -->
-  <div id="bulkRosterModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="bulkRosterModal" role="dialog" aria-modal="true" aria-label="Import Roll-Number Roster" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-3d-enter card-3d rounded-3xl p-5 sm:p-6 max-w-md w-full space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
@@ -2047,12 +2140,12 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       </div>
       <div class="space-y-2">
         <p class="text-[11px] text-[#526583]">Paste from Excel/Sheets or CSV (one student per line: <code class="px-1 py-0.5 rounded bg-[#eaf1fb] text-[#1455e8]">Roll, Student Name</code>):</p>
-        <textarea id="bulkRosterInput" rows="7" placeholder="1, Aarav Sharma&#10;2, Diya Patil&#10;3, Kabir Nair"
+        <textarea id="bulkRosterInput" aria-label="Bulk student roster CSV" rows="7" maxlength="10000" placeholder="1, Aarav Sharma&#10;2, Diya Patil&#10;3, Kabir Nair"
           class="w-full px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-mono"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] font-bold hover:bg-[#dce8fb]">
             📄 Upload CSV / TXT
-            <input id="bulkRosterFile" type="file" accept=".csv,.txt" class="hidden" />
+            <input id="bulkRosterFile" type="file" aria-label="Upload roster CSV or text file" accept=".csv,.txt" class="hidden" />
           </label>
           <span id="bulkRosterPreviewCount" class="font-bold text-[#13745b]">0 students parsed</span>
         </div>
@@ -2064,7 +2157,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
     </div>
   </div>
 
-  <div id="congratsModal" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="congratsModal" role="dialog" aria-modal="true" aria-label="Congratulations" class="hidden fixed inset-0 z-50 bg-[#10234b]/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-3d rounded-2xl p-6 sm:p-8 w-full max-w-sm text-center space-y-4">
       <div class="w-16 h-16 rounded-2xl bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] flex items-center justify-center mx-auto text-3xl">
         🎉
@@ -2078,7 +2171,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         <span class="text-[#d7e3f3]">|</span>
         <span class="text-[#1455e8]">⚡ <span id="congratsXp">0</span> XP</span>
       </div>
-      <button id="closeCongratsModal" type="button" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">
+      <button id="closeCongratsModal" type="button" aria-label="Close congratulations dialog" class="w-full btn-3d py-2.5 rounded-xl bg-[#1455e8] text-white font-extrabold text-sm">
         Continue
       </button>
     </div>
@@ -2229,7 +2322,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       noteTargetStudent: null
     };
     try {
-      const savedAtt = localStorage.getItem("learnverse_attendance_v1");
+      const savedAtt = safeStorage.getItem("learnverse_attendance_v1");
       if (savedAtt) state.attendanceRecords = JSON.parse(savedAtt);
     } catch (_) {}
 
@@ -2398,7 +2491,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${(q.options_json || []).map((opt, oi) => `
                 <label class="flex items-center gap-2 text-xs p-2.5 rounded-xl border border-[#d7e3f3] hover:border-[#1455e8] has-[:checked]:border-[#1455e8] has-[:checked]:bg-[#eaf1fb] has-[:checked]:font-bold cursor-pointer bg-white transition-all shadow-sm">
-                  <input type="radio" name="mcq-${hw.id}-${q.id}" value="${oi}" class="accent-[#1455e8]" ${hw.done ? "disabled" : ""} />
+                  <input type="radio" name="mcq-${hw.id}-${q.id}" value="${oi}" class="accent-[#1455e8]" aria-label="Select option ${escapeHtml(String.fromCharCode(65 + oi))}" ${hw.done ? "disabled" : ""} />
                   <span>${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</span>
                 </label>
               `).join("")}
@@ -2424,7 +2517,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           ${hw.incomplete_notebook ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">⚠️ Incomplete Notebook — Marked by Teacher${hw.flagged_at ? ` (${formatDisplayDate(hw.flagged_at)})` : ""}. Please finish in your notebook and re-submit.</div>` : ""}
           ${mcqsHtml}
           <div class="flex justify-end">
-            <button type="button" data-id="${hw.id}" ${hw.done ? "disabled" : ""} class="mark-done-btn btn-3d px-4 py-2 rounded-xl text-xs font-extrabold ${
+            <button type="button" data-id="${escapeHtml(hw.id)}" ${hw.done ? "disabled" : ""} class="mark-done-btn btn-3d px-4 py-2 rounded-xl text-xs font-extrabold ${
               hw.done ? "bg-emerald-50 text-[#13745b] border border-emerald-200" : "bg-[#13745b] text-white"
             }">
               ${hw.done ? "✅ Completed (+50 XP)" : "✓ Submit Check & Mark Done"}
@@ -2449,14 +2542,17 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       });
       if (state.liveMode && sb) {
         try {
-          await sb.from("profiles").upsert({
+          const { error: profUpErr } = await sb.from("profiles").upsert({
             id: state.profile.id,
             full_name: state.profile.full_name || "Student",
             role: "student",
             class_name: state.profile.class_name || "Grade 8-A",
             roll_number: state.profile.roll_number || 1
           }, { onConflict: "id" });
-        } catch (_) {}
+          if (profUpErr) console.warn("Profile pre-sync warning:", profUpErr);
+        } catch (profErr) {
+          console.warn("Profile pre-sync exception:", profErr);
+        }
 
         const { error } = await sb.from("submissions").upsert(
           { assignment_id: hw.id, student_id: state.profile.id, mcq_score: score, marked_done: true },
@@ -2509,11 +2605,15 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           Number(freshProf.streak_count || 0) !== expectedStreak ||
           String(freshProf.last_active_date || "").slice(0, 10) !== todayStr
         ) {
-          await sb.from("profiles").update({
+          const { error: xpSyncErr } = await sb.from("profiles").update({
             xp: finalXp,
             streak_count: expectedStreak,
             last_active_date: todayStr
           }).eq("id", state.profile.id);
+          if (xpSyncErr) {
+            console.warn("XP/streak sync warning:", xpSyncErr);
+            showToast("Homework saved, but XP/streak sync failed. Pull to refresh later.");
+          }
         }
         hw._isNewStreakDay = isNewStreakDay;
       } else {
@@ -2701,7 +2801,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         label.className = `flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
           checked ? "bg-[#eaf1fb] border-[#1455e8] text-[#1455e8]" : "bg-slate-950/60 border-[#d7e3f3] text-[#526583]"
         }`;
-        label.innerHTML = `<input type="checkbox" value="${g}" class="grade-chk accent-[#1455e8] w-4 h-4" ${checked ? "checked" : ""} /><span>${g}</span>`;
+        label.innerHTML = `<input type="checkbox" value="${g}" class="grade-chk accent-[#1455e8] w-4 h-4" aria-label="Assign ${escapeHtml(String(g))}" ${checked ? "checked" : ""} /><span>${g}</span>`;
         box.appendChild(label);
       });
       document.querySelectorAll(".grade-chk").forEach((chk) => {
@@ -2748,12 +2848,12 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         const card = document.createElement("div");
         card.className = "p-3 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] space-y-2";
         card.innerHTML = `
-          <input type="text" data-q="${idx}" class="mcq-q w-full px-3 py-2 rounded-lg bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" placeholder="Question ${idx + 1}..." value="${m.question_text}" />
+          <input type="text" data-q="${idx}" aria-label="MCQ question ${idx + 1}" class="mcq-q w-full px-3 py-2 rounded-lg bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" placeholder="Question ${idx + 1}..." value="${m.question_text}" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${[0, 1, 2, 3].map((oi) => `
               <div class="flex items-center gap-2">
-                <input type="radio" name="correct-${idx}" value="${oi}" class="mcq-correct accent-emerald-400" data-q="${idx}" ${m.correct_index === oi ? "checked" : ""} />
-                <input type="text" data-q="${idx}" data-o="${oi}" class="mcq-opt w-full px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" placeholder="Option ${String.fromCharCode(65 + oi)}" value="${m.options_json[oi]}" />
+                <input type="radio" name="correct-${idx}" value="${oi}" class="mcq-correct accent-emerald-400" data-q="${idx}" aria-label="Mark option ${escapeHtml(String.fromCharCode(65 + oi))} as correct answer for question ${idx + 1}" ${m.correct_index === oi ? "checked" : ""} />
+                <input type="text" data-q="${idx}" data-o="${oi}" aria-label="MCQ question ${idx + 1} option ${String.fromCharCode(65 + oi)}" class="mcq-opt w-full px-2.5 py-1.5 rounded-lg bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs" placeholder="Option ${String.fromCharCode(65 + oi)}" value="${m.options_json[oi]}" />
               </div>
             `).join("")}
           </div>
@@ -2792,8 +2892,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                 ${flagCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">🚩 ${flagCount}</span>` : ""}
               </td>
               <td class="py-2 text-right whitespace-nowrap">
-                <button type="button" data-id="${h.id}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] hover:opacity-90 mr-1">📋 Roster</button>
-                <button type="button" data-id="${h.id}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] hover:bg-[#dce8fb] mr-1">✏️ Edit</button>
+                <button type="button" data-id="${escapeHtml(h.id)}" class="view-subs-btn px-2 py-1 rounded-lg bg-[#e6e1ff] text-[#46358d] font-bold text-[11px] hover:opacity-90 mr-1">📋 Roster</button>
+                <button type="button" data-id="${escapeHtml(h.id)}" class="edit-hw-btn px-2 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] font-bold text-[11px] hover:bg-[#dce8fb] mr-1">✏️ Edit</button>
                 <button type="button" data-id="${escapeHtml(h.id)}" aria-label="Delete homework" class="delete-hw-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] hover:bg-rose-100">🗑️</button>
               </td>
             </tr>`;
@@ -2841,8 +2941,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] border border-[#d7e3f3] text-[11px] font-bold">⏳ Pending</span>`;
 
           const actionBtn = isFlagged
-            ? `<button type="button" data-sid="${s.id}" data-flag="0" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-bold hover:bg-[#dce8fb]">↩️ Undo</button>`
-            : `<button type="button" data-sid="${s.id}" data-flag="1" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">🚩 Flag Incomplete</button>`;
+            ? `<button type="button" data-sid="${escapeHtml(s.id)}" data-flag="0" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-[#eaf1fb] text-[#1455e8] border border-[#d7e3f3] text-[11px] font-bold hover:bg-[#dce8fb]">↩️ Undo</button>`
+            : `<button type="button" data-sid="${escapeHtml(s.id)}" data-flag="1" class="hw-sub-flag-btn px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">🚩 Flag Incomplete</button>`;
 
           return `<div class="p-3 rounded-2xl bg-[#f8fbff] border border-[#d7e3f3] flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
@@ -2984,7 +3084,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         card.innerHTML = `
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${s.roll_number}</span>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#eaf1fb] text-[#10234b]">Roll #${escapeHtml(String(s.roll_number ?? ""))}</span>
               <h3 class="text-sm font-bold text-[#10234b]">${escapeHtml(s.full_name)}</h3>
               ${s.blank_flagged ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white shadow-sm">🚩 Incomplete Notebook Marked</span>` : ""}
             </div>
@@ -2993,7 +3093,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           <div class="flex flex-wrap gap-2">
             <button type="button" data-id="${escapeHtml(s.id)}" class="flag-blank-btn btn-3d px-3 py-1.5 rounded-xl ${s.blank_flagged ? "bg-amber-600 ring-2 ring-rose-300" : "bg-rose-600"} text-white text-xs font-bold transition-all active:scale-95">${s.blank_flagged ? "🚩 Marked Incomplete (Manage)" : "🚩 Incomplete Notebook"}</button>
             <button type="button" data-id="${escapeHtml(s.id)}" class="open-note-btn btn-3d px-3 py-1.5 rounded-xl bg-[#1455e8] text-white text-xs font-bold">💬 Notes</button>
-            <button type="button" data-id="${s.id}" class="reset-pin-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
+            <button type="button" data-id="${escapeHtml(s.id)}" class="reset-pin-btn btn-3d px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">🔑 Reset PIN</button>
           </div>
         `;
         box.appendChild(card);
@@ -3222,7 +3322,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
     function persistLocalAttendance() {
       try {
-        localStorage.setItem("learnverse_attendance_v1", JSON.stringify(state.attendanceRecords));
+        safeStorage.setItem("learnverse_attendance_v1", JSON.stringify(state.attendanceRecords));
       } catch (_) {}
     }
 
@@ -3282,7 +3382,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
               <p class="text-xs text-[#526583]">All marked dates are retained. Click any date pill below to mark or review.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="attMonthInput" type="month" value="${ym}" class="px-3 py-1.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold" />
+              <input id="attMonthInput" type="month" aria-label="Attendance month" value="${ym}" class="px-3 py-1.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-[#10234b] text-xs font-semibold" />
               <button id="attSelectAllBtn" type="button" class="btn-3d px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#10234b] border border-[#d7e3f3] text-xs font-bold">☑ Select All Present</button>
             </div>
           </div>
@@ -3326,13 +3426,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-[#d7e3f3] bg-slate-950/60">
-            <table class="w-full text-left text-xs">
+            <table aria-label="Class attendance register" class="w-full text-left text-xs">
               <thead class="text-[#526583] border-b border-[#d7e3f3]">
                 <tr>
-                  <th class="py-2 px-3">Roll #</th>
-                  <th class="py-2 px-3">Student</th>
-                  <th class="py-2 px-3 text-center">Present (${activeDayObj.day} ${activeDayObj.weekday})</th>
-                  <th class="py-2 px-3 text-right">Month Present</th>
+                  <th class="py-2 px-3" scope="col">Roll #</th>
+                  <th class="py-2 px-3" scope="col">Student</th>
+                  <th class="py-2 px-3 text-center" scope="col">Present (${activeDayObj.day} ${activeDayObj.weekday})</th>
+                  <th class="py-2 px-3 text-right" scope="col">Month Present</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#d7e3f3]">
@@ -3347,10 +3447,10 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
                   const stuRate = studentMarked ? Math.round((monthPresent / studentMarked) * 100) : null;
                   return `
                     <tr>
-                      <td class="py-2 px-3 font-bold">${s.roll_number}</td>
+                      <td class="py-2 px-3 font-bold">${escapeHtml(String(s.roll_number ?? ""))}</td>
                       <td class="py-2 px-3">${escapeHtml(s.full_name)}</td>
                       <td class="py-2 px-3 text-center">
-                        <input type="checkbox" data-id="${s.id}" class="att-chk w-4 h-4 accent-emerald-400 cursor-pointer" ${isPresent ? "checked" : ""} />
+                        <input type="checkbox" data-id="${escapeHtml(s.id)}" class="att-chk w-4 h-4 accent-emerald-400 cursor-pointer" aria-label="Mark ${escapeHtml(s.full_name || "student")} present" ${isPresent ? "checked" : ""} />
                       </td>
                       <td class="py-2 px-3 text-right font-bold text-[#13745b]">${monthPresent} / ${studentMarked || 0}${stuRate !== null ? ` (${stuRate}%)` : ""}</td>
                     </tr>
@@ -3435,13 +3535,17 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             else if (st === "absent") aCount++;
             return st || "-";
           });
-          const safeCsvName = String(s.full_name || "").replace(/"/g, '""').replace(/[\r\n]+/g, " ");
+          const rawCsvName = String(s.full_name || "").replace(/[\r\n]+/g, " ");
+          const guardedCsvName = /^[=+\-@\t]/.test(rawCsvName) ? "'" + rawCsvName : rawCsvName;
+          const safeCsvName = guardedCsvName.replace(/"/g, '""');
           lines.push([s.roll_number, `"${safeCsvName}"`, ...statuses, pCount, aCount].join(","));
         });
+        const csvUrl = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+        a.href = csvUrl;
         a.download = `attendance_${ym}.csv`;
         a.click();
+        URL.revokeObjectURL(csvUrl);
         showToast(`Exported full ${ym} attendance CSV!`);
       });
     }
@@ -3571,7 +3675,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           streak_count: 0
         };
         try {
-          await sb.from("profiles").upsert({
+          const { error: initProfErr } = await sb.from("profiles").upsert({
             id: prof.id,
             full_name: prof.full_name,
             student_code: prof.student_code,
@@ -3579,7 +3683,13 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
             class_name: "Grade 8-A",
             roll_number: 1
           }, { onConflict: "id" });
-        } catch (_) {}
+          if (initProfErr) {
+            console.warn("Initial profile upsert warning:", initProfErr);
+            showToast("Profile sync warning: please complete Profile Setup or contact your teacher.");
+          }
+        } catch (initProfEx) {
+          console.warn("Initial profile upsert exception:", initProfEx);
+        }
       }
       const role = expectedRole || (prof.role === "teacher" && prof.is_verified_teacher ? "teacher" : "student");
       if (role === "teacher" && (prof.role !== "teacher" || !prof.is_verified_teacher)) {
@@ -3834,22 +3944,31 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           $("profileSetupStatus").textContent = `Profile saved for ${schoolName} (${className}).`;
         }
 
+        let profileSaveErr = null;
         if (state.liveMode && sb && state.profile.id) {
           try {
-            const up = await sb.from("profiles").update({
+            let up = await sb.from("profiles").update({
               full_name: state.profile.full_name,
               class_name: state.profile.class_name,
               school_name: state.profile.school_name,
               roll_number: state.profile.roll_number
             }).eq("id", state.profile.id);
             if (up.error && String(up.error.message || "").includes("school_name")) {
-              await sb.from("profiles").update({
+              up = await sb.from("profiles").update({
                 full_name: state.profile.full_name,
                 class_name: state.profile.class_name,
                 roll_number: state.profile.roll_number
               }).eq("id", state.profile.id);
             }
-          } catch (_) {}
+            if (up.error) profileSaveErr = up.error;
+          } catch (err) {
+            profileSaveErr = err;
+          }
+          if (profileSaveErr) {
+            console.warn("Profile save failed:", profileSaveErr);
+            showToast(`Could not save profile: ${profileSaveErr.message || "Please try again."}`);
+            return;
+          }
           await loadStudentLiveFeed(state.profile);
         }
         safeStorage.setItem(`learnverse_profile_done_${state.profile.id || "demo"}`, "1");
@@ -3954,7 +4073,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
       $("goToStudentsBtn").addEventListener("click", () => setView("student"));
 
       const TEACHER_QUICKSTART_STEPS = [
-        { id: "signin", label: "Sign in with Google or Email OTP (Verified Teacher badge active)" },
+        { id: "signin", label: "Sign in with your assigned Teacher ID and password (Verified Teacher badge active)" },
         { id: "grades", label: "Confirm Assigned Grades & School in the Homework tab" },
         { id: "posthw", label: "Post today's Homework + 2 MCQs (or ask Learny to draft it)" },
         { id: "roster", label: "Open 📋 Roster in Posted Homework History to track Done / Flag Incomplete Notebook" },
@@ -3987,7 +4106,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           const checked = Boolean(saved[step.id]);
           if (checked) doneCount++;
           return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] cursor-pointer hover:border-[#1455e8]/40">
-            <input type="checkbox" data-step="${step.id}" class="t-quickstart-chk mt-0.5 rounded border-[#d7e3f3] text-[#13745b]" ${checked ? "checked" : ""} />
+            <input type="checkbox" data-step="${step.id}" class="t-quickstart-chk mt-0.5 rounded border-[#d7e3f3] text-[#13745b]" aria-label="${escapeHtml(step.label || "Quick-start step")}" ${checked ? "checked" : ""} />
             <span class="text-xs font-semibold ${checked ? "line-through text-[#526583]" : "text-[#10234b]"}">${step.label}</span>
           </label>`;
         }).join("");
@@ -4011,15 +4130,19 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           `Assigned Grades: ${(t.assigned_grades || ["Grade 8"]).join(", ")}`,
           "",
           "Daily 5-Step Classroom Flow:",
-          "1. Open the link and tap Teacher Portal -> Sign in with your verified Google/Email account.",
+          "1. Open Learnverse Teacher and sign in with your assigned Teacher ID and password.",
           "2. Select your Assigned Grade and post Homework + 2 quick MCQs (or tap Ask Learny to Draft HW).",
           "3. Click 📋 Roster on Posted Homework History to see who finished and flag/undo Incomplete Notebook.",
           "4. Use Student Control to send private Teacher-to-Parent notes (with Parent Seen receipts) or reset forgotten Parent PINs.",
           "5. Open In-Class to take Roll-Number Attendance and export CSV/Excel in 1 click."
         ].filter(Boolean).join("\n");
         try {
-          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
-          showToast("Teacher onboarding summary copied!");
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(summary);
+            showToast("Teacher onboarding summary copied!");
+          } else {
+            showToast("Ready to share: https://thoratrajdeep7.github.io/LearnVerse/");
+          }
         } catch (_) {
           showToast("Ready to share: https://thoratrajdeep7.github.io/LearnVerse/");
         }
@@ -4034,7 +4157,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
 
       // Student Sidebar Tabs
       function switchStudentTab(tabName) {
-        ["homework", "history", "dates", "analytics", "parent", "settings"].forEach((t) => {
+        ["homework", "edufeed", "history", "dates", "analytics", "parent", "settings"].forEach((t) => {
           const el = $(`stab-${t}`);
           el.classList.toggle("hidden", t !== tabName);
           if (t === tabName) el.classList.add("tab-animate");
@@ -4057,6 +4180,8 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         if (tabName === "history") renderHistoryTab();
         if (tabName === "analytics") renderStudentAnalytics();
         if (tabName === "dates") renderDateStreakTab("student");
+        if (tabName === "edufeed") renderEduFeed();
+        if (tabName === "parent") renderParentEduFeedControls();
       }
       $("mobileSidebarBtn")?.addEventListener("click", () => toggleMobileSidebar());
       document.querySelectorAll(".stab-btn, .stab-m-btn").forEach((btn) => {
@@ -4998,10 +5123,10 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
         if (badge) {
           badge.textContent = isNeon ? "Neon Black ON" : "Daylight";
         }
-        try { localStorage.setItem("learnverse_theme_v1", isNeon ? "neon-black" : "light"); } catch (_) {}
+        safeStorage.setItem("learnverse_theme_v1", isNeon ? "neon-black" : "light");
       }
       try {
-        const savedTheme = localStorage.getItem("learnverse_theme_v1");
+        const savedTheme = safeStorage.getItem("learnverse_theme_v1");
         if (savedTheme === "neon-black") applyTheme("neon-black");
       } catch (_) {}
       $("neonThemeToggleBtn").addEventListener("click", () => {
@@ -5252,7 +5377,7 @@ body.lv-reduce-motion *, body.lv-reduce-motion *::before, body.lv-reduce-motion 
           `To see your full profile, class, XP, and records:\n` +
           `1. Tap "Open Student / Parent Portal" (for Students & Parents), OR\n` +
           `2. Tap "Open Teacher Portal" (for Verified Teachers).\n` +
-          `3. Sign in with Google or Email OTP (6-digit code).\n\nAsk "How to sign in?" anytime for step-by-step instructions!`;
+          `3. Sign in with your assigned ID and password.\n\nAsk "How to sign in?" anytime for step-by-step instructions!`;
       }
 
       function answerLearnverseAppGuide(q, isTeacher) {
@@ -5777,9 +5902,19 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         handleLearnySend(q);
       });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !$("learnyPanel")?.classList.contains("hidden")) {
+        if (e.key !== "Escape") return;
+        if (!$("learnyPanel")?.classList.contains("hidden")) {
           toggleLearny(false);
         }
+        [
+          "studentAuthModal", "teacherAuthModal", "noteModal",
+          "parentIncompleteAlertModal", "blankCopyModal", "teacherQuickPinModal",
+          "resetPinModal", "editHwModal", "deleteHwModal",
+          "hwSubmissionsModal", "bulkRosterModal", "congratsModal"
+        ].forEach((id) => {
+          const el = $(id);
+          if (el && !el.classList.contains("hidden")) el.classList.add("hidden");
+        });
       });
 
       // ==================== ANALYTICS ENGINES (STUDENT, PARENT, TEACHER) ====================
@@ -5835,8 +5970,8 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
         const parentNotesSection = includeParentDetails ? `
           <h2>Teacher-to-Parent Notes &amp; Acknowledgments</h2>
-          <table>
-            <thead><tr><th>Date</th><th>Note</th><th>Acknowledgment</th></tr></thead>
+          <table aria-label="Teacher-to-parent notes and acknowledgments">
+            <thead><tr><th scope="col">Date</th><th scope="col">Note</th><th scope="col">Acknowledgment</th></tr></thead>
             <tbody>
               ${parentNotes.length ? parentNotes.map((n) => {
                 const ack = n.parent_acknowledged_at ? `✓ Acknowledged (${esc(formatDisplayDate(n.parent_acknowledged_at))})` : "Pending";
@@ -5864,7 +5999,43 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             .print-btn{padding:8px 14px;border:none;border-radius:8px;background:#1455e8;color:#fff;font-weight:700;cursor:pointer}
             .ok{color:#13745b;font-size:12px}.warn{color:#b45309;font-size:12px}
             @media print{.no-print{display:none!important}body{margin:10px}}
-          </style></head><body>
+        
+    /* EduFeed Vertical Swipe-Card Styles (Task 68) */
+    .edufeed-snap-wrap {
+      scroll-snap-type: y mandatory;
+      overflow-y: auto;
+      max-height: calc(100dvh - 13.5rem);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 768px) {
+      .edufeed-snap-wrap {
+        max-height: calc(100dvh - 10.5rem);
+      }
+    }
+    .edufeed-card {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    body.theme-neon-black .edufeed-card {
+      background: #0d1117;
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+    body.theme-neon-black .edufeed-quiz-opt {
+      background: #161b22;
+      border-color: #30363d;
+      color: #e6edf3;
+    }
+    body.theme-neon-black .edufeed-takeaway-box {
+      background: rgba(20, 85, 232, 0.14);
+      border-color: rgba(96, 165, 250, 0.35);
+      color: #dbeafe;
+    }
+    body.theme-neon-black .edufeed-video-poster {
+      background: linear-gradient(135deg, #0b1220 0%, #111827 100%);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+  </style></head><body>
           <div class="top">
             <div>
               <h1>Learnverse Weekly Progress Report</h1>
@@ -5880,10 +6051,12 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
             <div class="kpi"><div class="lbl">Attendance</div><div class="val">${esc(attRateText.split(" ")[0])}</div><div class="meta">${esc(attRateText)}</div></div>
           </div>
           <h2>Subject-Wise Mastery</h2>
-          <table><thead><tr><th>Subject</th><th>Done / Total</th><th>Completion</th><th>MCQ Score</th></tr></thead><tbody>${subjectRows}</tbody></table>
+          <table aria-label="Subject-wise mastery"><thead><tr><th scope="col">Subject</th><th scope="col">Done / Total</th><th scope="col">Completion</th><th scope="col">MCQ Score</th></tr></thead><tbody>${subjectRows}</tbody></table>
           <h2>Recent Assignments</h2>
-          <table><thead><tr><th>Subject</th><th>Title</th><th>Due Date</th><th>Status</th><th>MCQ</th></tr></thead><tbody>${hwRows}</tbody></table>
+          <table aria-label="Recent assignments"><thead><tr><th scope="col">Subject</th><th scope="col">Title</th><th scope="col">Due Date</th><th scope="col">Status</th><th scope="col">MCQ</th></tr></thead><tbody>${hwRows}</tbody></table>
           ${parentNotesSection}
+          <h2>EduFeed Micro-Learning Summary (Last 7 Days)</h2>
+          <p class="meta">Completed <strong>${typeof getEduFeedWeeklyCompletedCount === "function" ? getEduFeedWeeklyCompletedCount() : 0}</strong> safe educational card(s) in the last 7 days IST (capped at +10 XP/day).</p>
           <p class="meta" style="margin-top:20px">Generated by Learnverse Ecosystem • Physical notebook work verified in class.</p>
           </body></html>`;
 
@@ -5892,6 +6065,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
           showToast("Please allow pop-ups to print/save the weekly report.");
           return;
         }
+        try { win.opener = null; } catch (_) {}
         win.document.open();
         win.document.write(reportHtml);
         win.document.close();
@@ -6229,13 +6403,13 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         </div>
         <p class="meta">Active Incomplete Notebook Flags: <span class="${flaggedStudents.length ? "warn" : "ok"}">${flaggedStudents.length}</span></p>
         <h2>Assignment Completion Summary</h2>
-        <table>
-          <thead><tr><th>Class</th><th>Subject</th><th>Title</th><th>Due Date</th><th>Completed</th><th>Incomplete Flags</th></tr></thead>
+        <table aria-label="Assignment completion summary">
+          <thead><tr><th scope="col">Class</th><th scope="col">Subject</th><th scope="col">Title</th><th scope="col">Due Date</th><th scope="col">Completed</th><th scope="col">Incomplete Flags</th></tr></thead>
           <tbody>${hwRows}</tbody>
         </table>
         <h2>Students Needing Attention</h2>
-        <table>
-          <thead><tr><th>Roll</th><th>Student Name</th><th>Class</th><th>Reason</th><th>XP</th><th>Streak</th></tr></thead>
+        <table aria-label="Students needing attention">
+          <thead><tr><th scope="col">Roll</th><th scope="col">Student Name</th><th scope="col">Class</th><th scope="col">Reason</th><th scope="col">XP</th><th scope="col">Streak</th></tr></thead>
           <tbody>${attentionRows}</tbody>
         </table>
       </body></html>`;
@@ -6245,9 +6419,11 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
         showToast("Popup blocked — please allow popups to print the Class Digest.");
         return;
       }
+      try { win.opener = null; } catch (_) {}
       win.document.open();
       win.document.write(digestHtml);
       win.document.close();
+      win.focus();
     }
     $("teacherPrintDigestBtn")?.addEventListener("click", () => { openTeacherClassDigest(); });
 
@@ -6771,6 +6947,934 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
 
 
 
+
+    // ==================== EDUFEED RANKING ENGINE & OFFLINE SEED DECK (Task 67) ====================
+    const EDUFEED_ALLOWED_SUBJECTS = [
+      "Mathematics", "Science", "Physics", "Chemistry", "Biology",
+      "English", "Social Studies", "Computer Science", "General Knowledge", "Study Skills"
+    ];
+    const EDUFEED_BLOCKED_KEYWORDS = [
+      "gaming", "prank", "roast", "vlog", "meme", "gossip",
+      "trailer", "reaction", "unboxing", "gambling"
+    ];
+    const EDUFEED_CONTENT_TYPES = ["video_short", "concept_card", "edu_news"];
+    const EDUFEED_YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+    const EDUFEED_DAILY_XP_CAP = 10;
+    const EDUFEED_XP_PER_CARD = 2;
+    const EDUFEED_DEFAULT_DAILY_LIMIT = 10;
+    const EDUFEED_INTERACTIONS_KEY = "lv_edufeed_interactions_v1";
+    const EDUFEED_PREFS_KEY = "lv_edufeed_prefs_v1";
+
+    function isValidEduFeedYouTubeId(id) {
+      return typeof id === "string" && EDUFEED_YOUTUBE_ID_RE.test(id.trim());
+    }
+
+    function getEduFeedEmbedUrl(videoId) {
+      const clean = String(videoId || "").trim();
+      if (!isValidEduFeedYouTubeId(clean)) return "";
+      return `https://www.youtube-nocookie.com/embed/${clean}?rel=0&modestbranding=1&playsinline=1`;
+    }
+
+    function isEduFeedTextSafe(title, summary) {
+      const hay = `${title || ""} ${summary || ""}`.toLowerCase();
+      return !EDUFEED_BLOCKED_KEYWORDS.some((kw) => new RegExp(`\\b${kw}\\b`, "i").test(hay));
+    }
+
+    function isEduFeedHttpsUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return true;
+      try {
+        const u = new URL(s);
+        return u.protocol === "https:";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isEduFeedItemSafe(item, studentGrade) {
+      if (!item || typeof item !== "object") return false;
+      if (item.is_approved === false) return false;
+      if (!EDUFEED_CONTENT_TYPES.includes(item.content_type)) return false;
+      if (!EDUFEED_ALLOWED_SUBJECTS.includes(item.subject)) return false;
+      const minG = Number(item.min_grade);
+      const maxG = Number(item.max_grade);
+      if (!Number.isFinite(minG) || !Number.isFinite(maxG) || minG < 1 || maxG > 10 || maxG < minG) return false;
+      const g = Number(studentGrade);
+      if (Number.isFinite(g) && g >= 1 && g <= 10 && (g < minG || g > maxG)) return false;
+      const title = String(item.title || "").trim();
+      const summary = String(item.summary || "").trim();
+      if (title.length < 3 || summary.length < 10) return false;
+      if (!isEduFeedTextSafe(title, summary)) return false;
+      if (item.content_type === "video_short" && item.youtube_video_id && !isValidEduFeedYouTubeId(item.youtube_video_id)) return false;
+      if (item.youtube_video_id && !isValidEduFeedYouTubeId(item.youtube_video_id)) return false;
+      if (item.external_url && !isEduFeedHttpsUrl(item.external_url)) return false;
+      return true;
+    }
+
+    function parseEduFeedGradeNumber(val) {
+      if (typeof val === "number" && Number.isFinite(val)) return Math.min(10, Math.max(1, Math.round(val)));
+      const m = String(val || "").match(/\b(10|[1-9])\b/);
+      return m ? Number(m[1]) : 8;
+    }
+
+    function eduFeedToIsoDate(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const plain = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (plain) return `${plain[1]}-${plain[2]}-${plain[3]}`;
+      const d = val instanceof Date ? val : new Date(s);
+      if (Number.isNaN(d.getTime())) return "";
+      const istMs = d.getTime() + (5.5 * 3600000);
+      const ist = new Date(istMs);
+      const y = ist.getUTCFullYear();
+      const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(ist.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function eduFeedDaysBetweenIST(isoDateA, isoDateB) {
+      if (!isoDateA || !isoDateB) return 999;
+      const a = Date.parse(`${isoDateA}T00:00:00+05:30`);
+      const b = Date.parse(`${isoDateB}T00:00:00+05:30`);
+      if (Number.isNaN(a) || Number.isNaN(b)) return 999;
+      return Math.max(0, Math.round((b - a) / 86400000));
+    }
+
+    function eduFeedTokenOverlap(item, hw) {
+      const tags = Array.isArray(item.chapter_tags) ? item.chapter_tags : [];
+      const hwText = `${hw?.title || ""} ${hw?.tasks || ""}`.toLowerCase();
+      if (!hwText || !tags.length) return false;
+      return tags.some((t) => {
+        const clean = String(t || "").trim().toLowerCase();
+        return clean.length >= 3 && hwText.includes(clean);
+      });
+    }
+
+    function scoreEduFeedItem(item, ctx) {
+      const context = ctx || {};
+      const studentGrade = parseEduFeedGradeNumber(context.studentGrade);
+      const studentClass = String(context.studentClass || "").trim().toLowerCase();
+      const todayIST = context.todayIST || eduFeedToIsoDate(new Date());
+      const assignments = Array.isArray(context.assignments) ? context.assignments : [];
+      const submissions = Array.isArray(context.submissions) ? context.submissions : [];
+      const interactions = Array.isArray(context.interactions) ? context.interactions : [];
+      const incompleteSubjects = context.incompleteSubjects instanceof Set
+        ? context.incompleteSubjects
+        : new Set(Array.isArray(context.incompleteSubjects) ? context.incompleteSubjects : []);
+
+      const isColdStart = submissions.length === 0 && interactions.length === 0;
+      const itemSubject = String(item.subject || "").trim();
+      const itemSubjLower = itemSubject.toLowerCase();
+
+      // 1. Grade Match (G)
+      const minG = Number(item.min_grade || 1);
+      const maxG = Number(item.max_grade || 10);
+      let G = 0;
+      if (studentGrade >= minG && studentGrade <= maxG) {
+        const mid = (minG + maxG) / 2;
+        G = Math.min(1.0, Math.abs(studentGrade - mid) <= 1.0 ? 1.0 : 0.85);
+      }
+
+      // 2. Homework Relevance (H) — next 72h IST active homework
+      let H = 0;
+      for (const hw of assignments) {
+        if (!hw || hw.done) continue;
+        const hwSubj = String(hw.subject || "").trim().toLowerCase();
+        if (!hwSubj || hwSubj !== itemSubjLower) continue;
+        const dueIso = eduFeedToIsoDate(hw.due_date);
+        const daysAway = dueIso ? eduFeedDaysBetweenIST(todayIST, dueIso) : 3;
+        if (dueIso && daysAway <= 3 && eduFeedTokenOverlap(item, hw)) {
+          H = 1.0;
+          break;
+        }
+        if (H < 0.6) H = 0.6;
+      }
+
+      // 3. Weak-Topic Boost (W) — MCQ accuracy < 75% in subject
+      let W = 0;
+      const subjScores = context.subjectAccuracyMap && context.subjectAccuracyMap[itemSubjLower];
+      if (subjScores && subjScores.count >= 1 && subjScores.avg < 0.75) {
+        W = Math.max(0, Math.min(1, 1.0 - subjScores.avg));
+      }
+
+      // 4. Incomplete Notebook Recovery (N)
+      const N = incompleteSubjects.has(itemSubjLower) ? 1.0 : 0.0;
+
+      // 5. Teacher-Pinned Boost (T)
+      let T = 0;
+      if (item.is_teacher_pinned) {
+        const targetClass = String(item.target_class_name || "").trim().toLowerCase();
+        T = targetClass && studentClass && targetClass === studentClass ? 1.0 : 0.5;
+      }
+
+      // 6. Freshness Decay (F) — exp(-0.08 * ageDaysIST)
+      const itemIso = eduFeedToIsoDate(item.created_at) || todayIST;
+      const ageDays = eduFeedDaysBetweenIST(itemIso, todayIST);
+      const F = Math.exp(-0.08 * ageDays);
+
+      // 7. Personal Engagement (E) — smoothed subject affinity
+      let subjDoneOrSaved = 0;
+      let totalDoneOrSaved = 0;
+      let itemCompletedRecently = false;
+      let itemViewedRecently = false;
+      let itemNotHelpful = false;
+      let itemCompletedDaysAgo = null;
+      let skippedSameSubjToday = 0;
+
+      for (const act of interactions) {
+        if (!act) continue;
+        const aType = act.action;
+        const aIso = eduFeedToIsoDate(act.created_at);
+        const aAge = aIso ? eduFeedDaysBetweenIST(aIso, todayIST) : 999;
+        const aSubj = String(act.subject || "").trim().toLowerCase();
+        if (aType === "completed" || aType === "saved") {
+          totalDoneOrSaved += 1;
+          if (aSubj && aSubj === itemSubjLower) subjDoneOrSaved += 1;
+        }
+        if (act.item_id === item.id) {
+          if (aType === "not_helpful") itemNotHelpful = true;
+          if (aType === "completed") {
+            if (aAge <= 14) itemCompletedRecently = true;
+            if (itemCompletedDaysAgo === null || aAge < itemCompletedDaysAgo) itemCompletedDaysAgo = aAge;
+          }
+          if (aType === "viewed" && aAge <= 2) itemViewedRecently = true;
+        }
+        if (aType === "skipped" && aAge === 0 && aSubj && aSubj === itemSubjLower) {
+          skippedSameSubjToday += 1;
+        }
+      }
+      const E = (subjDoneOrSaved + 1) / (totalDoneOrSaved + 10);
+
+      // Penalties
+      let P_seen = 0;
+      if (itemCompletedRecently) P_seen = 0.85;
+      else if (itemViewedRecently) P_seen = 0.45;
+
+      let P_skip = 0;
+      if (itemNotHelpful) P_skip = 0.90;
+      else if (skippedSameSubjToday >= 2) P_skip = 0.15;
+
+      // Combine weights
+      let score;
+      if (isColdStart) {
+        const curatedDiversity = (itemSubject === "Study Skills" || itemSubject === "General Knowledge") ? 0.9 : 0.7;
+        score = (0.35 * G) + (0.25 * T) + (0.20 * H) + (0.20 * curatedDiversity) - P_seen - P_skip;
+      } else {
+        score = (0.22 * G) + (0.20 * H) + (0.18 * W) + (0.10 * N) + (0.15 * T) + (0.08 * F) + (0.07 * E) - P_seen - P_skip;
+      }
+
+      return {
+        item,
+        score: Number(score.toFixed(4)),
+        isColdStart,
+        isCompletedForReview: itemCompletedDaysAgo !== null && itemCompletedDaysAgo >= 7,
+        isNotHelpful: itemNotHelpful,
+        signals: { G, H, W, N, T, F: Number(F.toFixed(4)), E: Number(E.toFixed(4)), P_seen, P_skip }
+      };
+    }
+
+    function applyNoBackToBackSubject(ordered, maxSwapDelta = 0.18) {
+      const result = ordered.slice();
+      for (let i = 1; i < result.length; i++) {
+        if (result[i].item.subject !== result[i - 1].item.subject) continue;
+        const baseScore = result[i].score;
+        let swapIdx = -1;
+        for (let j = i + 1; j < result.length; j++) {
+          if (result[j].item.subject !== result[i - 1].item.subject && Math.abs(baseScore - result[j].score) <= maxSwapDelta) {
+            swapIdx = j;
+            break;
+          }
+        }
+        if (swapIdx !== -1) {
+          const tmp = result[i];
+          result[i] = result[swapIdx];
+          result[swapIdx] = tmp;
+        }
+      }
+      return result;
+    }
+
+    function rankEduFeedItems(rawItems, ctx, requestedLimit) {
+      const context = ctx || {};
+      const studentGrade = parseEduFeedGradeNumber(context.studentGrade);
+      const limit = [5, 10, 15].includes(Number(requestedLimit)) ? Number(requestedLimit) : EDUFEED_DEFAULT_DAILY_LIMIT;
+      const cardsOnly = context.contentMode === "cards_only";
+
+      const eligible = (Array.isArray(rawItems) ? rawItems : []).filter((it) => {
+        if (!isEduFeedItemSafe(it, studentGrade)) return false;
+        if (cardsOnly && it.content_type === "video_short") return false;
+        return true;
+      });
+
+      const scored = eligible
+        .map((it) => scoreEduFeedItem(it, context))
+        .filter((entry) => !entry.isNotHelpful)
+        .sort((a, b) => b.score - a.score);
+
+      const usedIds = new Set();
+      const reviewTarget = Math.max(0, Math.round(limit * 0.10));
+      const exploreTarget = Math.max(1, Math.round(limit * 0.20));
+      const coreTarget = Math.max(1, limit - exploreTarget - reviewTarget);
+
+      const coreBucket = [];
+      const exploreBucket = [];
+      const reviewBucket = [];
+
+      // Spaced review (completed >= 7 days ago, concept_card preferred)
+      const reviewPool = scored
+        .filter((e) => e.isCompletedForReview)
+        .sort((a, b) => (b.item.content_type === "concept_card" ? 1 : 0) - (a.item.content_type === "concept_card" ? 1 : 0));
+      for (const e of reviewPool) {
+        if (reviewBucket.length >= reviewTarget) break;
+        reviewBucket.push(e);
+        usedIds.add(e.item.id);
+      }
+
+      // Core / Exploit (highest-scoring items)
+      for (const e of scored) {
+        if (coreBucket.length >= coreTarget) break;
+        if (usedIds.has(e.item.id)) continue;
+        coreBucket.push(e);
+        usedIds.add(e.item.id);
+      }
+
+      // Curious / Explore (prefer General Knowledge, Study Skills, or unseen subjects)
+      const coreSubjects = new Set(coreBucket.map((e) => e.item.subject));
+      const explorePool = scored.filter((e) => !usedIds.has(e.item.id));
+      explorePool.sort((a, b) => {
+        const aExplore = (!coreSubjects.has(a.item.subject) || a.item.subject === "General Knowledge" || a.item.subject === "Study Skills") ? 1 : 0;
+        const bExplore = (!coreSubjects.has(b.item.subject) || b.item.subject === "General Knowledge" || b.item.subject === "Study Skills") ? 1 : 0;
+        if (bExplore !== aExplore) return bExplore - aExplore;
+        return b.score - a.score;
+      });
+      for (const e of explorePool) {
+        if (exploreBucket.length >= exploreTarget) break;
+        exploreBucket.push(e);
+        usedIds.add(e.item.id);
+      }
+
+      // Fill any shortfall up to limit
+      const combined = [...coreBucket, ...exploreBucket, ...reviewBucket];
+      if (combined.length < limit) {
+        for (const e of scored) {
+          if (combined.length >= limit) break;
+          if (usedIds.has(e.item.id)) continue;
+          combined.push(e);
+          usedIds.add(e.item.id);
+        }
+      }
+
+      const finalOrder = applyNoBackToBackSubject(combined, 0.18).slice(0, limit);
+      return {
+        items: finalOrder.map((e) => ({ ...e.item, _edufeedScore: e.score, _edufeedSignals: e.signals })),
+        totalCandidates: scored.length,
+        dailyLimit: limit,
+        buckets: {
+          core: coreBucket.length,
+          explore: exploreBucket.length,
+          review: reviewBucket.length
+        }
+      };
+    }
+
+    function loadEduFeedLocalInteractions() {
+      try {
+        const raw = safeStorage.getItem(EDUFEED_INTERACTIONS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveEduFeedLocalInteraction(entry) {
+      const list = loadEduFeedLocalInteractions();
+      list.push({
+        item_id: String(entry.item_id || ""),
+        subject: String(entry.subject || ""),
+        action: String(entry.action || "viewed"),
+        watch_seconds: Math.max(0, Math.min(600, Number(entry.watch_seconds || 0))),
+        quiz_correct: typeof entry.quiz_correct === "boolean" ? entry.quiz_correct : null,
+        created_at: entry.created_at || new Date().toISOString()
+      });
+      const trimmed = list.slice(-500);
+      try {
+        safeStorage.setItem(EDUFEED_INTERACTIONS_KEY, JSON.stringify(trimmed));
+      } catch (_) {}
+      return trimmed;
+    }
+
+    function getEduFeedTodayCompletedCount(interactions, todayIST) {
+      const today = todayIST || eduFeedToIsoDate(new Date());
+      const seen = new Set();
+      for (const act of (Array.isArray(interactions) ? interactions : loadEduFeedLocalInteractions())) {
+        if (act && act.action === "completed" && eduFeedToIsoDate(act.created_at) === today) {
+          seen.add(act.item_id);
+        }
+      }
+      return seen.size;
+    }
+
+    function getEduFeedTodayXpEarned(interactions, todayIST) {
+      const count = getEduFeedTodayCompletedCount(interactions, todayIST);
+      return Math.min(EDUFEED_DAILY_XP_CAP, count * EDUFEED_XP_PER_CARD);
+    }
+
+    function loadEduFeedLocalPrefs() {
+      const defaults = { feed_enabled: true, daily_card_limit: EDUFEED_DEFAULT_DAILY_LIMIT, content_mode: "mixed" };
+      try {
+        const raw = safeStorage.getItem(EDUFEED_PREFS_KEY);
+        const p = raw ? JSON.parse(raw) : {};
+        return {
+          feed_enabled: p.feed_enabled !== false,
+          daily_card_limit: [5, 10, 15].includes(Number(p.daily_card_limit)) ? Number(p.daily_card_limit) : 10,
+          content_mode: p.content_mode === "cards_only" ? "cards_only" : "mixed"
+        };
+      } catch (_) {
+        return defaults;
+      }
+    }
+
+    const EDUFEED_SEED_DECK = [
+      {
+        id: "seed-math-01",
+        content_type: "concept_card",
+        subject: "Mathematics",
+        chapter_tags: ["linear", "equations", "algebra"],
+        min_grade: 6, max_grade: 10,
+        title: "Balance Method for Linear Equations",
+        summary: "Treat every equation like a weighing scale: whatever operation you apply on the left side, apply the exact same operation on the right side to isolate x cleanly.",
+        key_takeaways: ["Undo addition/subtraction before multiplication/division.", "Substitute your answer back to verify LHS = RHS.", "Flip the inequality sign only when multiplying or dividing by a negative number."],
+        quick_quiz_json: { question: "If 3x - 5 = 16, what is x?", options: ["5", "7", "9", "11"], correct_index: 1 },
+        duration_seconds: 60, is_teacher_pinned: true, is_approved: true, created_at: "2027-01-01T06:00:00+05:30"
+      },
+      {
+        id: "seed-phy-01",
+        content_type: "concept_card",
+        subject: "Physics",
+        chapter_tags: ["force", "pressure", "newton"],
+        min_grade: 6, max_grade: 10,
+        title: "Why School Bags Have Wide Straps",
+        summary: "Pressure equals Force divided by Area (P = F / A). Wide straps spread the same bag weight over a larger shoulder area, sharply lowering pressure and discomfort.",
+        key_takeaways: ["Same force over a smaller area creates higher pressure.", "SI unit of pressure is the Pascal (N/m²).", "Knife blades stay sharp to minimize contact area."],
+        quick_quiz_json: { question: "If area doubles while force stays constant, pressure becomes:", options: ["Double", "Half", "Four times", "Zero"], correct_index: 1 },
+        duration_seconds: 55, is_teacher_pinned: false, is_approved: true, created_at: "2027-01-01T05:30:00+05:30"
+      },
+      {
+        id: "seed-chem-01",
+        content_type: "concept_card",
+        subject: "Chemistry",
+        chapter_tags: ["acids", "bases", "ph", "indicators"],
+        min_grade: 6, max_grade: 10,
+        title: "Reading the pH Scale in 30 Seconds",
+        summary: "The pH scale runs from 0 to 14. Pure water sits at neutral 7, acids like lemon juice sit below 7, and bases like soap sit above 7.",
+        key_takeaways: ["pH < 7 = acidic; pH = 7 = neutral; pH > 7 = basic.", "Each 1-step drop in pH means 10x stronger acidity.", "Blue litmus turns red in acid; red litmus turns blue in base."],
+        quick_quiz_json: { question: "Which pH value represents a neutral solution?", options: ["2", "5", "7", "11"], correct_index: 2 },
+        duration_seconds: 60, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-31T18:00:00+05:30"
+      },
+      {
+        id: "seed-bio-01",
+        content_type: "concept_card",
+        subject: "Biology",
+        chapter_tags: ["cell", "mitochondria", "organelles"],
+        min_grade: 6, max_grade: 10,
+        title: "Cell Organelles as a Mini City",
+        summary: "Think of a cell as a tiny city: the nucleus is city hall (stores DNA), mitochondria are power plants (make ATP), and the cell membrane is security.",
+        key_takeaways: ["Plant cells add a rigid cell wall and chloroplasts.", "Ribosomes build proteins needed for growth and repair.", "Vacuoles store water, nutrients, and waste."],
+        quick_quiz_json: { question: "Which organelle produces most of a cell's energy (ATP)?", options: ["Nucleus", "Mitochondria", "Ribosome", "Cell wall"], correct_index: 1 },
+        duration_seconds: 60, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-31T12:00:00+05:30"
+      },
+      {
+        id: "seed-eng-01",
+        content_type: "concept_card",
+        subject: "English",
+        chapter_tags: ["grammar", "tenses", "writing"],
+        min_grade: 6, max_grade: 10,
+        title: "Active vs. Passive Voice Made Simple",
+        summary: "In active voice, the subject performs the action ('Riya solved the puzzle'). In passive voice, the object receives it ('The puzzle was solved by Riya').",
+        key_takeaways: ["Use active voice for clear, punchy essays and answers.", "Use passive voice when the action matters more than the doer.", "Always keep tense consistent when converting voices."],
+        quick_quiz_json: { question: "Which sentence is in the active voice?", options: ["The cake was baked by Arjun.", "Arjun baked the cake.", "The ball was kicked hard.", "The door was left open."], correct_index: 1 },
+        duration_seconds: 50, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-30T16:00:00+05:30"
+      },
+      {
+        id: "seed-ss-01",
+        content_type: "concept_card",
+        subject: "Social Studies",
+        chapter_tags: ["constitution", "rights", "civics"],
+        min_grade: 6, max_grade: 10,
+        title: "Three Branches of Democratic Government",
+        summary: "Democracies split power across three branches so no single group dominates: Legislature makes laws, Executive enforces them, and Judiciary interprets them.",
+        key_takeaways: ["Checks and balances protect citizens' fundamental rights.", "An independent judiciary reviews unfair laws.", "Local self-government brings decisions closer to communities."],
+        quick_quiz_json: { question: "Which branch of government makes the laws?", options: ["Executive", "Legislature", "Judiciary", "Election Commission"], correct_index: 1 },
+        duration_seconds: 60, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-30T10:00:00+05:30"
+      },
+      {
+        id: "seed-cs-01",
+        content_type: "concept_card",
+        subject: "Computer Science",
+        chapter_tags: ["binary", "logic", "algorithms"],
+        min_grade: 6, max_grade: 10,
+        title: "How Computers Count in Binary (0 and 1)",
+        summary: "Computers store everything as switches that are OFF (0) or ON (1). Each place value doubles from right to left: 1, 2, 4, 8, 16.",
+        key_takeaways: ["1010 in binary equals 8 + 2 = 10 in decimal.", "8 bits make 1 byte (256 possible values).", "Text, photos, and music all encode down to bits."],
+        quick_quiz_json: { question: "What is binary 101 in decimal?", options: ["3", "4", "5", "6"], correct_index: 2 },
+        duration_seconds: 60, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-29T17:00:00+05:30"
+      },
+      {
+        id: "seed-study-01",
+        content_type: "concept_card",
+        subject: "Study Skills",
+        chapter_tags: ["recall", "memory", "revision"],
+        min_grade: 6, max_grade: 10,
+        title: "Active Recall Beats Re-Reading",
+        summary: "Closing your notebook and quizzing yourself builds much stronger memory pathways than highlighting the same paragraph three times.",
+        key_takeaways: ["Write 3 quick questions after each chapter.", "Review missed questions after 1 day, 3 days, and 7 days.", "Explain a concept aloud in your own words (Feynman method)."],
+        quick_quiz_json: { question: "Which habit improves long-term memory the most?", options: ["Highlighting every line", "Self-testing from memory", "Copying notes verbatim", "Cramming at 2 AM"], correct_index: 1 },
+        duration_seconds: 50, is_teacher_pinned: true, is_approved: true, created_at: "2027-01-01T04:00:00+05:30"
+      },
+      {
+        id: "seed-gk-01",
+        content_type: "edu_news",
+        subject: "General Knowledge",
+        chapter_tags: ["space", "isro", "science"],
+        min_grade: 6, max_grade: 10,
+        title: "Why Rockets Launch Eastward Near the Equator",
+        summary: "Earth spins west-to-east fastest at the equator. Launching eastward gives rockets a free speed boost, saving tons of fuel to reach orbit.",
+        key_takeaways: ["Earth's rotation adds ~1,670 km/h at the equator.", "Coastal launch pads keep rocket stages safely over the ocean.", "Less fuel needed means more room for scientific satellites."],
+        quick_quiz_json: { question: "Which direction do most orbital rockets launch?", options: ["Northward", "Southward", "Eastward", "Straight down"], correct_index: 2 },
+        duration_seconds: 55, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-31T08:00:00+05:30"
+      },
+      {
+        id: "seed-math-02",
+        content_type: "concept_card",
+        subject: "Mathematics",
+        chapter_tags: ["pythagoras", "triangles", "geometry"],
+        min_grade: 7, max_grade: 10,
+        title: "Spot Pythagorean Triples Instantly",
+        summary: "In any right-angled triangle, a² + b² = c². Memorizing common triples like (3, 4, 5) and (5, 12, 13) speeds up exam calculations dramatically.",
+        key_takeaways: ["The hypotenuse (c) is always opposite the 90° angle.", "Multiples of (3, 4, 5) like (6, 8, 10) also work.", "Check c² = a² + b² to test if a triangle is right-angled."],
+        quick_quiz_json: { question: "If the two legs are 6 cm and 8 cm, the hypotenuse is:", options: ["9 cm", "10 cm", "12 cm", "14 cm"], correct_index: 1 },
+        duration_seconds: 55, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-28T15:00:00+05:30"
+      },
+      {
+        id: "seed-sci-01",
+        content_type: "concept_card",
+        subject: "Science",
+        chapter_tags: ["photosynthesis", "plants", "energy"],
+        min_grade: 6, max_grade: 10,
+        title: "Photosynthesis in One Balanced Formula",
+        summary: "Green leaves turn carbon dioxide and water into glucose and oxygen using sunlight trapped by chlorophyll: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.",
+        key_takeaways: ["Sunlight supplies the energy; chlorophyll captures it.", "Stomata regulate CO₂ intake and O₂ release.", "Extra glucose is stored inside plants as starch."],
+        quick_quiz_json: { question: "Which gas is released during photosynthesis?", options: ["Nitrogen", "Carbon dioxide", "Oxygen", "Hydrogen"], correct_index: 2 },
+        duration_seconds: 60, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-27T11:00:00+05:30"
+      },
+      {
+        id: "seed-study-02",
+        content_type: "concept_card",
+        subject: "Study Skills",
+        chapter_tags: ["focus", "pomodoro", "planning"],
+        min_grade: 6, max_grade: 10,
+        title: "The 25-5 Study Sprint Rule",
+        summary: "Study with full focus for 25 minutes on one single topic, then rest your eyes away from screens for 5 minutes. Four sprints beat three unfocused hours.",
+        key_takeaways: ["Put notifications away during the 25-minute block.", "Drink water and stretch during the 5-minute break.", "End each sprint by writing the next line you'll start on."],
+        quick_quiz_json: { question: "What is the best break after a 25-minute study sprint?", options: ["Scrolling short videos", "5-minute stretch & water", "Starting another exam", "Skipping sleep"], correct_index: 1 },
+        duration_seconds: 45, is_teacher_pinned: false, is_approved: true, created_at: "2026-12-26T14:00:00+05:30"
+      }
+    ];
+    // ==================== END EDUFEED RANKING ENGINE ====================
+
+    // ==================== EDUFEED STUDENT UI & PARENT CONTROLS (Tasks 68 & 70) ====================
+    let eduFeedRemoteItems = null;
+    let eduFeedRemoteInteractions = null;
+    let eduFeedPrefsCache = null;
+
+    function getEduFeedActiveInteractions() {
+      const local = loadEduFeedLocalInteractions();
+      if (!Array.isArray(eduFeedRemoteInteractions) || !eduFeedRemoteInteractions.length) return local;
+      const seen = new Set();
+      const merged = [];
+      for (const x of [...eduFeedRemoteInteractions, ...local]) {
+        const key = `${x.item_id}|${x.action}|${eduFeedToIsoDate(x.created_at)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(x);
+      }
+      return merged;
+    }
+
+    function getEduFeedWeeklyCompletedCount(interactions) {
+      const list = Array.isArray(interactions) ? interactions : getEduFeedActiveInteractions();
+      const todayIST = eduFeedToIsoDate(new Date());
+      const seen = new Set();
+      for (const act of list) {
+        if (!act || act.action !== "completed") continue;
+        const iso = eduFeedToIsoDate(act.created_at);
+        if (iso && eduFeedDaysBetweenIST(iso, todayIST) <= 7) {
+          seen.add(act.item_id);
+        }
+      }
+      return seen.size;
+    }
+
+    function getEduFeedActivePrefs() {
+      return eduFeedPrefsCache || loadEduFeedLocalPrefs();
+    }
+
+    function saveEduFeedLocalPrefs(prefs) {
+      const clean = {
+        feed_enabled: prefs.feed_enabled !== false,
+        daily_card_limit: [5, 10, 15].includes(Number(prefs.daily_card_limit)) ? Number(prefs.daily_card_limit) : 10,
+        content_mode: prefs.content_mode === "cards_only" ? "cards_only" : "mixed"
+      };
+      eduFeedPrefsCache = clean;
+      try { safeStorage.setItem(EDUFEED_PREFS_KEY, JSON.stringify(clean)); } catch (_) {}
+      return clean;
+    }
+
+    async function loadEduFeedRemoteData() {
+      if (typeof sb === "undefined" || !sb || !state.profile?.id) return;
+      try {
+        const [itemsRes, intsRes, prefsRes] = await Promise.all([
+          sb.from("edufeed_items").select("*").eq("is_approved", true).order("created_at", { ascending: false }).limit(120),
+          sb.from("edufeed_interactions").select("item_id,action,watch_seconds,quiz_correct,created_at").eq("student_id", state.profile.id).order("created_at", { ascending: false }).limit(200),
+          sb.from("edufeed_preferences").select("feed_enabled,daily_card_limit,content_mode").eq("student_id", state.profile.id).maybeSingle()
+        ]);
+        if (!itemsRes.error && Array.isArray(itemsRes.data) && itemsRes.data.length) {
+          eduFeedRemoteItems = itemsRes.data;
+        }
+        if (!intsRes.error && Array.isArray(intsRes.data)) {
+          eduFeedRemoteInteractions = intsRes.data;
+        }
+        if (!prefsRes.error && prefsRes.data) {
+          saveEduFeedLocalPrefs(prefsRes.data);
+        }
+      } catch (err) {
+        console.warn("EduFeed remote load fallback:", err);
+      }
+    }
+
+    function buildEduFeedContext() {
+      const prefs = getEduFeedActivePrefs();
+      const todayIST = eduFeedToIsoDate(new Date());
+      const subjectAccuracyMap = {};
+      const incompleteSubjects = new Set();
+
+      for (const a of (state.assignments || [])) {
+        const subj = String(a?.subject || "").trim().toLowerCase();
+        if (!subj) continue;
+        if (a.blank_copy_flagged || a.incomplete_notebook) incompleteSubjects.add(subj);
+        const qLen = (a.mcq_questions || []).length;
+        if (typeof a.mcq_score === "number" && qLen > 0) {
+          if (!subjectAccuracyMap[subj]) subjectAccuracyMap[subj] = { earned: 0, total: 0, count: 0, avg: 0 };
+          subjectAccuracyMap[subj].earned += a.mcq_score;
+          subjectAccuracyMap[subj].total += qLen;
+          subjectAccuracyMap[subj].count += 1;
+          subjectAccuracyMap[subj].avg = subjectAccuracyMap[subj].earned / subjectAccuracyMap[subj].total;
+        }
+      }
+      return {
+        studentGrade: parseEduFeedGradeNumber(state.profile?.grade || state.profile?.class_name || 8),
+        studentClass: state.profile?.class_name || "Grade 8-A",
+        todayIST,
+        assignments: state.assignments || [],
+        submissions: (state.assignments || []).filter((a) => a.done),
+        interactions: getEduFeedActiveInteractions(),
+        subjectAccuracyMap,
+        incompleteSubjects,
+        contentMode: prefs.content_mode
+      };
+    }
+
+    async function recordEduFeedAction(item, action, quizCorrect) {
+      if (!item || !item.id) return;
+      const entry = {
+        item_id: item.id,
+        subject: item.subject || "",
+        action,
+        watch_seconds: action === "completed" ? Number(item.duration_seconds || 45) : 0,
+        quiz_correct: typeof quizCorrect === "boolean" ? quizCorrect : null,
+        created_at: new Date().toISOString()
+      };
+      saveEduFeedLocalInteraction(entry);
+      if (typeof sb !== "undefined" && sb && state.profile?.id && /^[0-9a-f-]{36}$/i.test(String(item.id))) {
+        try {
+          const { error } = await sb.from("edufeed_interactions").insert({
+            student_id: state.profile.id,
+            item_id: item.id,
+            action: entry.action,
+            watch_seconds: entry.watch_seconds,
+            quiz_correct: entry.quiz_correct
+          });
+          if (error) console.warn("EduFeed interaction sync error:", error);
+        } catch (err) {
+          console.warn("EduFeed interaction exception:", err);
+        }
+      }
+    }
+
+    function renderEduFeedCardHtml(item, idx, total, savedIds, doneTodayIds) {
+      const esc = (v) => (typeof escapeHtml === "function" ? escapeHtml(String(v ?? "")) : String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
+      const isSaved = savedIds.has(item.id);
+      const isDone = doneTodayIds.has(item.id);
+      const typeLabel = item.content_type === "video_short" ? "🎬 Short Video" : (item.content_type === "edu_news" ? "📰 Edu News" : "💡 Concept Card");
+      const embedUrl = item.content_type === "video_short" ? getEduFeedEmbedUrl(item.youtube_video_id) : "";
+      const extUrl = item.external_url && isEduFeedHttpsUrl(item.external_url) ? safeHttpUrl(item.external_url) : "";
+      const takeaways = Array.isArray(item.key_takeaways) ? item.key_takeaways.slice(0, 4) : [];
+      const quiz = item.quick_quiz_json && Array.isArray(item.quick_quiz_json.options) && item.quick_quiz_json.options.length === 4 ? item.quick_quiz_json : null;
+
+      return `
+        <article class="edufeed-card card-3d rounded-3xl p-4 sm:p-5 space-y-3 border border-[#d7e3f3]" data-ef-idx="${idx}" data-ef-id="${esc(item.id)}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#eaf1fb] text-[#1455e8] text-[10px] font-extrabold">${esc(item.subject)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[#526583] text-[10px] font-bold">Grades ${Number(item.min_grade)}–${Number(item.max_grade)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[10px] font-bold">${typeLabel}</span>
+              ${item.is_teacher_pinned ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">📌 Teacher Pick</span>` : ""}
+            </div>
+            <span class="text-[10px] font-bold text-[#526583]">${idx + 1} / ${total} · ~${Number(item.duration_seconds || 60)}s</span>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-[#10234b] leading-snug">${esc(item.title)}</h3>
+          <p class="text-xs sm:text-sm text-[#334155] leading-relaxed">${esc(item.summary)}</p>
+
+          ${embedUrl ? `
+            <div class="edufeed-video-slot rounded-2xl overflow-hidden border border-[#bfd4f8]" data-embed-url="${esc(embedUrl)}">
+              <button type="button" class="edufeed-play-btn edufeed-video-poster w-full py-10 px-4 flex flex-col items-center justify-center gap-2 text-center bg-gradient-to-br from-[#0f172a] to-[#1e3a8a] text-white" aria-label="Load educational video for ${esc(item.title)}">
+                <span class="text-3xl">▶️</span>
+                <span class="text-xs font-extrabold">Tap to Load Safe Video</span>
+                <span class="text-[10px] text-blue-200">youtube-nocookie.com · Saves mobile data</span>
+              </button>
+            </div>
+          ` : ""}
+
+          ${takeaways.length ? `
+            <div class="edufeed-takeaway-box rounded-2xl p-3 bg-blue-50 border border-blue-100 space-y-1">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#1455e8]">Key Takeaways</p>
+              <ul class="list-disc pl-4 space-y-0.5 text-xs text-[#1e3a8a] font-medium">
+                ${takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
+
+          ${extUrl ? `
+            <a href="${esc(extUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1455e8] underline">🔗 Read verified source</a>
+          ` : ""}
+
+          ${quiz ? `
+            <details class="rounded-2xl border border-[#d7e3f3] bg-slate-50/70 p-3">
+              <summary class="text-xs font-extrabold text-[#10234b] cursor-pointer">⚡ Quick 1-Question Self-Check</summary>
+              <div class="mt-2 space-y-2">
+                <p class="text-xs font-bold text-[#10234b]">${esc(quiz.question)}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${quiz.options.map((opt, oi) => `
+                    <button type="button" class="edufeed-quiz-opt text-left px-3 py-2 rounded-xl border border-[#d7e3f3] bg-white text-xs font-semibold text-[#10234b] hover:border-[#1455e8]" data-ef-id="${esc(item.id)}" data-opt="${oi}" data-correct="${Number(quiz.correct_index)}">${esc(opt)}</button>
+                  `).join("")}
+                </div>
+                <p class="edufeed-quiz-fb hidden text-[11px] font-extrabold"></p>
+              </div>
+            </details>
+          ` : ""}
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e2e8f0]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="edufeed-save-btn btn-3d px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${isSaved ? "bg-indigo-100 text-indigo-800 border border-indigo-200" : "bg-white border border-[#d7e3f3] text-[#526583]"}" data-ef-id="${esc(item.id)}" aria-pressed="${isSaved}">${isSaved ? "🔖 Saved" : "🔖 Save"}</button>
+              <button type="button" class="edufeed-done-btn btn-3d px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${isDone ? "bg-emerald-100 text-[#13745b] border border-emerald-200" : "bg-[#13745b] text-white"}" data-ef-id="${esc(item.id)}" ${isDone ? "disabled" : ""}>${isDone ? "✓ Done today" : "✓ Done (+2 XP)"}</button>
+              <button type="button" class="edufeed-nah-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200" data-ef-id="${esc(item.id)}">👎 Not helpful</button>
+            </div>
+            <button type="button" class="edufeed-next-btn px-3 py-1.5 rounded-xl bg-[#eaf1fb] text-[#1455e8] text-[11px] font-extrabold" data-next-idx="${idx + 1}">Next ↓</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderEduFeed() {
+      const deck = $("eduFeedDeck");
+      const disabledBanner = $("eduFeedDisabledBanner");
+      const progressPill = $("eduFeedProgressPill");
+      const modeBadge = $("eduFeedModeBadge");
+      if (!deck) return;
+
+      const prefs = getEduFeedActivePrefs();
+      if (modeBadge) modeBadge.textContent = prefs.content_mode === "cards_only" ? "Reading Cards Only" : "Video + Cards";
+
+      if (!prefs.feed_enabled) {
+        deck.classList.add("hidden");
+        disabledBanner?.classList.remove("hidden");
+        return;
+      }
+      deck.classList.remove("hidden");
+      disabledBanner?.classList.add("hidden");
+
+      const ctx = buildEduFeedContext();
+      const interactions = ctx.interactions;
+      const doneTodayCount = getEduFeedTodayCompletedCount(interactions, ctx.todayIST);
+      const earnedXp = getEduFeedTodayXpEarned(interactions, ctx.todayIST);
+      if (progressPill) progressPill.textContent = `${doneTodayCount}/${prefs.daily_card_limit} today · +${earnedXp}/${EDUFEED_DAILY_XP_CAP} XP`;
+
+      const pool = (Array.isArray(eduFeedRemoteItems) && eduFeedRemoteItems.length) ? eduFeedRemoteItems : EDUFEED_SEED_DECK;
+      const ranked = rankEduFeedItems(pool, ctx, prefs.daily_card_limit);
+      const byId = new Map(ranked.items.map((it) => [it.id, it]));
+
+      const savedIds = new Set();
+      const doneTodayIds = new Set();
+      for (const act of interactions) {
+        if (!act) continue;
+        if (act.action === "saved") savedIds.add(act.item_id);
+        if (act.action === "unsaved") savedIds.delete(act.item_id);
+        if (act.action === "completed" && eduFeedToIsoDate(act.created_at) === ctx.todayIST) doneTodayIds.add(act.item_id);
+      }
+
+      if (!ranked.items.length) {
+        deck.innerHTML = `<div class="card-3d rounded-3xl p-6 text-center text-xs font-semibold text-[#526583]">No matching safe cards right now. Tap Refresh or ask your teacher to pin lessons for your grade.</div>`;
+        return;
+      }
+
+      const cardsHtml = ranked.items.map((item, idx) => renderEduFeedCardHtml(item, idx, ranked.items.length, savedIds, doneTodayIds)).join("");
+      const brakeHtml = `
+        <div class="edufeed-card card-3d rounded-3xl p-6 text-center space-y-2 border border-emerald-200 bg-emerald-50" data-ef-idx="${ranked.items.length}">
+          <p class="text-3xl">🎉</p>
+          <h3 class="text-base font-extrabold text-[#13745b]">You reached today's ${ranked.dailyLimit}-card learning session!</h3>
+          <p class="text-xs font-semibold text-[#13745b]">Great focus! Take a quick eye break or switch back to Homework &amp; notebook revision.</p>
+          <button type="button" id="eduFeedBackToHwBtn" class="btn-3d mt-2 px-4 py-2 rounded-xl bg-[#13745b] text-white text-xs font-extrabold">📚 Back to Homework</button>
+        </div>`;
+
+      deck.innerHTML = cardsHtml + brakeHtml;
+
+      deck.querySelector("#eduFeedBackToHwBtn")?.addEventListener("click", () => switchStudentTab("homework"));
+      deck.querySelectorAll(".edufeed-play-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slot = btn.closest(".edufeed-video-slot");
+          const url = slot?.dataset?.embedUrl || "";
+          if (!slot || !url.startsWith("https://www.youtube-nocookie.com/embed/")) return;
+          const ifr = document.createElement("iframe");
+          ifr.src = url;
+          ifr.className = "w-full aspect-video border-0";
+          ifr.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+          ifr.allowFullscreen = true;
+          ifr.loading = "lazy";
+          ifr.title = btn.getAttribute("aria-label") || "Educational video";
+          slot.innerHTML = "";
+          slot.appendChild(ifr);
+        });
+      });
+
+      deck.querySelectorAll(".edufeed-quiz-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wrap = btn.closest("details");
+          const fb = wrap?.querySelector(".edufeed-quiz-fb");
+          const chosen = Number(btn.dataset.opt);
+          const correct = Number(btn.dataset.correct);
+          const ok = chosen === correct;
+          wrap?.querySelectorAll(".edufeed-quiz-opt").forEach((b) => {
+            b.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+          });
+          btn.classList.add(ok ? "border-emerald-500" : "border-rose-500", ok ? "bg-emerald-50" : "bg-rose-50");
+          if (fb) {
+            fb.classList.remove("hidden", "text-emerald-700", "text-rose-700");
+            fb.classList.add(ok ? "text-emerald-700" : "text-rose-700");
+            fb.textContent = ok ? "✓ Correct! Tap Done below to log today's learning." : "Not quite — review the key takeaways above and try again!";
+          }
+        });
+      });
+
+      deck.querySelectorAll(".edufeed-save-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const it = byId.get(btn.dataset.efId);
+          if (!it) return;
+          const currentlySaved = btn.getAttribute("aria-pressed") === "true";
+          await recordEduFeedAction(it, currentlySaved ? "unsaved" : "saved");
+          if (typeof showToast === "function") showToast(currentlySaved ? "Removed from saved cards." : "Saved for quick revision!");
+          renderEduFeed();
+        });
+      });
+
+      deck.querySelectorAll(".edufeed-done-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const it = byId.get(btn.dataset.efId);
+          if (!it) return;
+          const prevXp = getEduFeedTodayXpEarned(getEduFeedActiveInteractions(), ctx.todayIST);
+          await recordEduFeedAction(it, "completed");
+          const nextXp = getEduFeedTodayXpEarned(getEduFeedActiveInteractions(), ctx.todayIST);
+          const gained = Math.max(0, nextXp - prevXp);
+          if (typeof showToast === "function") showToast(gained > 0 ? `✓ Card complete! +${gained} EduFeed XP` : "✓ Card complete! (Daily +10 XP cap reached)");
+          renderEduFeed();
+        });
+      });
+
+      deck.querySelectorAll(".edufeed-nah-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const it = byId.get(btn.dataset.efId);
+          if (!it) return;
+          await recordEduFeedAction(it, "not_helpful");
+          if (typeof showToast === "function") showToast("Got it — we'll show fewer cards like that.");
+          renderEduFeed();
+        });
+      });
+
+      deck.querySelectorAll(".edufeed-next-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetIdx = Number(btn.dataset.nextIdx);
+          const targetCard = deck.querySelector(`[data-ef-idx="${targetIdx}"]`);
+          if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function renderParentEduFeedControls() {
+      const toggle = $("parentEduFeedEnabledToggle");
+      const limitSel = $("parentEduFeedLimitSelect");
+      const modeSel = $("parentEduFeedModeSelect");
+      const summary = $("parentEduFeedWeeklySummary");
+      if (!toggle || !limitSel || !modeSel) return;
+      const prefs = getEduFeedActivePrefs();
+      toggle.checked = prefs.feed_enabled;
+      limitSel.value = String(prefs.daily_card_limit);
+      modeSel.value = prefs.content_mode;
+      if (summary) {
+        const weekly = getEduFeedWeeklyCompletedCount();
+        const xpToday = getEduFeedTodayXpEarned(getEduFeedActiveInteractions());
+        summary.textContent = `${weekly} card(s) (7d) · +${xpToday}/${EDUFEED_DAILY_XP_CAP} XP today`;
+      }
+    }
+
+    async function saveParentEduFeedPrefs() {
+      if (!state.parentUnlocked) {
+        if (typeof showToast === "function") showToast("Unlock Parent Dashboard with 4-digit PIN first.");
+        return;
+      }
+      const next = saveEduFeedLocalPrefs({
+        feed_enabled: Boolean($("parentEduFeedEnabledToggle")?.checked),
+        daily_card_limit: Number($("parentEduFeedLimitSelect")?.value || 10),
+        content_mode: $("parentEduFeedModeSelect")?.value === "cards_only" ? "cards_only" : "mixed"
+      });
+      if (typeof sb !== "undefined" && sb && state.profile?.id) {
+        try {
+          const { error } = await sb.from("edufeed_preferences").upsert({
+            student_id: state.profile.id,
+            feed_enabled: next.feed_enabled,
+            daily_card_limit: next.daily_card_limit,
+            content_mode: next.content_mode,
+            updated_by_user_id: state.profile.id,
+            updated_at: new Date().toISOString()
+          });
+          if (error) console.warn("EduFeed prefs upsert warning:", error);
+        } catch (err) {
+          console.warn("EduFeed prefs sync exception:", err);
+        }
+      }
+      renderParentEduFeedControls();
+      if (typeof showToast === "function") showToast("EduFeed Parent Controls saved!");
+    }
+
+    $("eduFeedRefreshBtn")?.addEventListener("click", async () => {
+      await loadEduFeedRemoteData();
+      renderEduFeed();
+      if (typeof showToast === "function") showToast("EduFeed refreshed!");
+    });
+    $("parentEduFeedSaveBtn")?.addEventListener("click", saveParentEduFeedPrefs);
+    // ==================== END EDUFEED STUDENT UI & PARENT CONTROLS ====================
+
+
     function syncMobileStatsMini() {
       const s = document.getElementById("streakCount");
       const x = document.getElementById("xpCount");
@@ -6808,7 +7912,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       <div id="learnyChips" class="px-3 pb-2 flex flex-wrap gap-1.5 border-t border-[#d7e3f3]/70 pt-2"></div>
 
       <form id="learnyForm" class="p-3 pt-1 flex items-center gap-2">
-        <input id="learnyInput" type="text" placeholder="Ask Learny anything (homework, math, science, app)..." class="flex-1 px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs text-[#10234b]" required />
+        <input id="learnyInput" maxlength="500" type="text" aria-label="Ask Learny" placeholder="Ask Learny anything (homework, math, science, app)..." class="flex-1 px-3 py-2 rounded-xl bg-[#f8fbff] border border-[#d7e3f3] text-xs text-[#10234b]" required />
         <button type="submit" class="btn-3d px-3.5 py-2 rounded-xl bg-[#1455e8] text-white text-xs font-extrabold shrink-0">Ask</button>
       </form>
     </div>
@@ -6878,7 +7982,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
   </div>
 
   <!-- Duolingo-Style Streak Fire Celebration Overlay -->
-  <div id="streakCelebrateOverlay" class="hidden fixed inset-0 z-[70] bg-[#0b1020]/70 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+  <div id="streakCelebrateOverlay" role="dialog" aria-modal="true" aria-label="Streak celebration" class="hidden fixed inset-0 z-[70] bg-[#0b1020]/70 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
     <div class="lv-flame-enter max-w-xs w-full rounded-3xl bg-white p-7 text-center shadow-2xl border-b-4 border-orange-500 space-y-3 relative overflow-hidden">
       <div class="relative mx-auto w-24 h-24 flex items-center justify-center">
         <span class="lv-flame-ring absolute inset-0 rounded-full border-4 border-orange-400"></span>
@@ -6956,7 +8060,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       const badge = document.getElementById("borderThemeActiveBadge");
       if (badge) badge.textContent = t.label;
       if (save) {
-        try { localStorage.setItem("lv_student_border_theme", activeKey); } catch {}
+        safeStorage.setItem("lv_student_border_theme", activeKey);
       }
     }
 
@@ -6965,7 +8069,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       const sw = document.getElementById("compactModeToggle");
       if (sw) sw.setAttribute("aria-checked", String(Boolean(enabled)));
       if (save) {
-        try { localStorage.setItem("lv_student_compact", enabled ? "1" : "0"); } catch {}
+        safeStorage.setItem("lv_student_compact", enabled ? "1" : "0");
       }
     }
 
@@ -6974,7 +8078,7 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       const sw = document.getElementById("reduceMotionToggle");
       if (sw) sw.setAttribute("aria-checked", String(Boolean(enabled)));
       if (save) {
-        try { localStorage.setItem("lv_student_reduce_motion", enabled ? "1" : "0"); } catch {}
+        safeStorage.setItem("lv_student_reduce_motion", enabled ? "1" : "0");
       }
     }
 
@@ -6983,9 +8087,9 @@ Review it on the left and click "Publish Homework" whenever you're ready!`;
       let savedCompact = false;
       let savedMotion = false;
       try {
-        savedBorder = localStorage.getItem("lv_student_border_theme") || "blue";
-        savedCompact = localStorage.getItem("lv_student_compact") === "1";
-        savedMotion = localStorage.getItem("lv_student_reduce_motion") === "1";
+        savedBorder = safeStorage.getItem("lv_student_border_theme") || "blue";
+        savedCompact = safeStorage.getItem("lv_student_compact") === "1";
+        savedMotion = safeStorage.getItem("lv_student_reduce_motion") === "1";
       } catch {}
       applyBorderTheme(savedBorder, false);
       applyCompactMode(savedCompact, false);
